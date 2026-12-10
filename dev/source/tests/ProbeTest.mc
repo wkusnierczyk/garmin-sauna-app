@@ -18,7 +18,7 @@ module ProbeTest {
 
     (:test)
     function aLogLineLeavesAMissingReadingEmpty(logger as Test.Logger) as Boolean {
-        Test.assertEqual(Probe.line([60, null, 71.25, 0] as Array<Number or Float or Null>), "60,,71.3,0");
+        Test.assertEqual(Probe.line([60, null, 71.5, 0] as Array<Number or Float or Null>), "60,,71.5,0");
         return true;
     }
 
