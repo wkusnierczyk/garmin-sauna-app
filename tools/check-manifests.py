@@ -33,7 +33,7 @@ PINNED = {
     PREMIUM: '3acb72bc-e85b-4273-9fae-ba12927eaa34',
     DEV: '9f9332f1-3760-48dd-b508-e697d3c5c79a',
 }
-PERMISSIONS = []
+PERMISSIONS = ['Sensor', 'UserProfile']
 JUNGLES = {'lite.jungle': LITE, 'premium.jungle': PREMIUM, 'dev.jungle': DEV}
 
 fail = []
@@ -73,6 +73,10 @@ for path in (PREMIUM, DEV):
     if lite != other:
         sys.stdout.writelines(difflib.unified_diff(
             lite.splitlines(keepends=True), other.splitlines(keepends=True), fromfile=LITE, tofile=path))
+
+# The capture build's (capture.jungle) has an entry and an id of its own, and is in no store.
+capture = re.sub(r'entry="CaptureApp"', 'entry="App"', shared(open('manifest-capture.xml', encoding='utf-8').read()))
+ok(capture == lite, 'manifest-capture.xml must match manifest.xml in everything but id, version and entry')
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)

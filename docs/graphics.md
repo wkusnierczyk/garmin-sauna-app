@@ -63,3 +63,11 @@ Each supported product is mapped to the icon its device asks for:
 | fr255m              | 40 x 40 |
 | fr955               | 40 x 40 |
 
+## Screens
+
+`docs/images/screens-amoled.png` and `screens-mip.png` show every screen on the epix Pro (Gen 2) 47 mm and
+on the fēnix 7X, drawn by the app itself from made-up sessions. `make screens` captures them in the
+tester image, so it needs Docker and nothing opens on the desktop. No check can tell that they are out
+of date: rerun it after any change to what a screen draws.
+
+![The screens on the fēnix 7X](images/screens-mip.png)

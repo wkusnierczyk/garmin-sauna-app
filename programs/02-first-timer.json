@@ -1,0 +1,20 @@
+{
+  "id": "b_first_timer",
+  "schema": 1,
+  "rev": 1,
+  "name": "First timer",
+  "origin": "builtin",
+  "copiedFrom": null,
+  "author": null,
+  "createdAt": "2026-12-10T00:00:00Z",
+  "updatedAt": "2026-12-10T00:00:00Z",
+  "steps": [
+    {"kind": "heat", "label": "Sauna", "dur": 480, "round": 1, "sauna": {"type": "finnish", "tempC": 70}},
+    {"kind": "cold", "label": "Cold shower", "dur": 60, "round": 1, "water": {"type": "shower", "tempC": 16}},
+    {"kind": "rest", "label": "Rest", "dur": 720, "round": 1},
+    {"kind": "heat", "label": "Sauna", "dur": 480, "round": 2, "sauna": {"type": "finnish", "tempC": 70}},
+    {"kind": "cold", "label": "Cold shower", "dur": 60, "round": 2, "water": {"type": "shower", "tempC": 16}},
+    {"kind": "rest", "label": "Rest", "dur": 720, "round": 2}
+  ],
+  "tags": ["gentle"]
+}

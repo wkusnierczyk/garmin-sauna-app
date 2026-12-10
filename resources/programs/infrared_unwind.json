@@ -1,0 +1,8 @@
+{"id": "b_infrared_unwind", "rev": 1, "name": "Infrared unwind", "steps": [
+  ["heat", 1200, 1, "Infrared", "55°C · infrared", 55],
+  ["cold", 60, 1, "Cold shower", "18°C water", 18],
+  ["rest", 600, 1, "Rest", "Room air", null],
+  ["heat", 1200, 2, "Infrared", "55°C · infrared", 55],
+  ["cold", 60, 2, "Cold shower", "18°C water", 18],
+  ["rest", 600, 2, "Rest", "Room air", null]
+]}

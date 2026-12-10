@@ -1,0 +1,208 @@
+using Toybox.Application;
+using Toybox.Graphics;
+using Toybox.System;
+using Toybox.Timer;
+using Toybox.WatchUi;
+
+import Toybox.Lang;
+
+
+// The app's screens one after another, each held for HOLD ms, drawn by the app's own code from
+// sessions run at once from made-up heart rates.
+class CaptureApp extends Application.AppBase {
+
+    function initialize() {
+        AppBase.initialize();
+    }
+
+    function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
+        return [new CaptureView()];
+    }
+
+}
+
+
+class CaptureView extends WatchUi.View {
+
+    // How long a pose is held, and how often its sessions are moved on until it is ready, in ms: a
+    // call may run only so long before the watchdog ends the app.
+    static const HOLD = 4000;
+    static const WORK = 50;
+    static const SECONDS = 100;
+
+    private var _screens as Screens? = null;
+    private var _flow as Flow? = null;
+    private var _ready as Flow? = null;
+    private var _pose as Number = 0;
+    private var _shown as Number = 0;
+    private var _acts as Array<Act> = [] as Array<Act>;
+    private var _held as Number = HOLD;
+    private var _timer as Timer.Timer = new Timer.Timer();
+
+    function initialize() {
+        View.initialize();
+    }
+
+    function onLayout(dc as Graphics.Dc) as Void {
+        _screens = new Screens(dc.getWidth());
+        take(0);
+        _timer.start(method(:onTimer), WORK, true);
+    }
+
+    private function take(pose as Number) as Void {
+        _pose = pose;
+        _flow = Poses.flow(pose);
+        _acts = Poses.acts(pose);
+    }
+
+    function onTimer() as Void {
+        var flow = _flow;
+        _held += WORK;
+        if (flow == null) {
+            return;
+        }
+        if (_acts.size() > 0) {
+            if (Poses.play(flow, _acts[0], SECONDS)) {
+                _acts = _acts.slice(1, null);
+            }
+        } else if (_held >= HOLD) {
+            _held = 0;
+            _ready = flow;
+            _shown = _pose;
+            take((_pose + 1) % Poses.COUNT);
+            WatchUi.requestUpdate();
+        }
+    }
+
+    function onUpdate(dc as Graphics.Dc) as Void {
+        var screens = _screens, flow = _ready;
+        if (screens != null && flow != null) {
+            screens.draw(dc, flow, Poses.now(_shown));
+        }
+    }
+
+}
+
+
+// Something done to a flow: a button pressed, or seconds gone by while the heart rate goes from one
+// value to another, both 0 for no signal.
+class Act {
+
+    var button as Number?;
+    var from as Number;
+    var to as Number;
+    var seconds as Number;
+    var done as Number = 0;
+
+    function initialize(button as Number?, from as Number, to as Number, seconds as Number) {
+        self.button = button;
+        self.from = from;
+        self.to = to;
+        self.seconds = seconds;
+    }
+
+}
+
+
+// The simulator shakes its picture of the watch at a vibration, and the capture loses it.
+class Silence extends Signals {
+
+    function initialize() {
+        Signals.initialize();
+    }
+
+    function moved() as Void {
+    }
+
+    function warning() as Void {
+    }
+
+}
+
+
+module Poses {
+
+    const COUNT = 14;
+
+    // When a pose is looked at, on the flow's clock: in the first banner's time, or long after it;
+    // even quarters of a second, where the warning's flash is lit.
+    function now(pose as Number) as Number {
+        return pose == 4 ? 1000 : 100000;
+    }
+
+    function flow(pose as Number) as Flow {
+        var settings = new Settings();
+        if (pose >= 1 && pose <= 2 || pose >= 4 && pose <= 7) {
+            settings.programs = [0, 1, 2, 3, 4] as Array<Number>;
+        }
+        settings.zoneStrip = pose == 13 ? Settings.BOTH : Settings.PER_ZONE;
+        return new Flow(settings, Zones.fromMax(175), new Recorder(), new Silence());
+    }
+
+    // Up to so many seconds of an act; whether it is over.
+    function play(flow as Flow, act as Act, seconds as Number) as Boolean {
+        var button = act.button;
+        if (button != null) {
+            flow.press(button, 0);
+            return true;
+        }
+        for (var i = 0; i < seconds && act.done < act.seconds; i++) {
+            act.done++;
+            var rate = act.from + (act.to - act.from) * act.done / act.seconds;
+            flow.second(rate > 0 ? rate : null, 50000);
+        }
+        return act.done >= act.seconds;
+    }
+
+    function press(button as Number) as Act {
+        return new Act(button, 0, 0, 0);
+    }
+
+    function heart(from as Number, to as Number, seconds as Number) as Act {
+        return new Act(null, from, to, seconds);
+    }
+
+    function acts(pose as Number) as Array<Act> {
+        var start = press(Flow.START), back = press(Flow.BACK), down = press(Flow.DOWN), rest = heart(71, 71, 3);
+        var program = [rest, down, start, start] as Array<Act>;
+        var round = [heart(74, pose == 13 ? 166 : 149, 700), back, heart(150, 92, 120), back, heart(92, 74, 600), back] as Array<Act>;
+        switch (pose) {
+            case 0:         // the modes
+                return [rest] as Array<Act>;
+            case 1:         // the programs
+                return [rest, down, start, down, down, down] as Array<Act>;
+            case 2:         // a program
+                return program;
+            case 3:         // the tracker, ready
+                return [rest, start] as Array<Act>;
+            case 4:         // a program's first step, with its banner
+                return program.add(start);
+            case 5:         // and some way in
+                return program.addAll([start, heart(71, 128, 400)] as Array<Act>);
+            case 6:         // the warning
+                return program.addAll([start, heart(71, 162, 560)] as Array<Act>);
+            case 7:         // the cold step, without a signal
+                return program.addAll([start, heart(71, 150, 720), heart(150, 110, 30), heart(0, 0, 20)] as Array<Act>);
+            case 8:         // a tracker's third phase
+            case 9:         // and the session's totals
+                var acts = [rest, start, start, heart(71, 152, 660), press(Flow.BACK), heart(152, 96, 95), press(Flow.BACK), heart(96, 72, 420)] as Array<Act>;
+                return pose == 9 ? acts.add(down) : acts;
+        }
+        // 10 paused, 11 discard, 12 and 13 saved, the last with a warning and both strips
+        var all = [rest, start, start] as Array<Act>;
+        for (var r = 0; r < (pose == 13 ? 2 : 1); r++) {
+            all.addAll(round);
+            round = [heart(74, 166, 700), press(Flow.BACK), heart(150, 92, 120), press(Flow.BACK), heart(92, 74, 600), press(Flow.BACK)] as Array<Act>;
+        }
+        all.add(press(Flow.START));
+        if (pose >= 11) {
+            all.add(press(Flow.DOWN));
+            if (pose == 11) {
+                all.add(press(Flow.DOWN));
+            }
+            all.add(press(Flow.START));
+        }
+        return all;
+    }
+
+}

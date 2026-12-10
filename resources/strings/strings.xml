@@ -4,4 +4,59 @@
     <!-- The build stamp's fallbacks, for a build that does not go through make (STAMP in the Makefile). -->
     <string id="AppVersion">Unknown</string>
     <string id="AppCommit">Unknown</string>
+
+    <!-- The screens (source/Screens.mc). Alerts say what was measured, never what to do about it
+         (design/design.md §7.3). -->
+    <string id="ModesTitle">SAUNA</string>
+    <string id="ProgramsTitle">PROGRAMS</string>
+    <string id="PausedTitle">PAUSED</string>
+    <string id="CompleteTitle">COMPLETE</string>
+    <string id="DiscardTitle">DISCARD SESSION?</string>
+    <string id="SessionTitle">SESSION</string>
+    <string id="Tracker">Tracker</string>
+    <string id="TrackerSub">Log phases as you go</string>
+    <string id="Program">Program</string>
+    <string id="ProgramCount">$1$ programs</string>
+    <string id="NoPrograms">No programs chosen</string>
+    <string id="NoProgramsHint">Hold UP for settings</string>
+    <string id="ProgramSize">$1$ rounds · $2$ min</string>
+    <string id="TrackerPhases">Sauna · Cold · Rest</string>
+    <string id="TrackerHint">BACK marks the next phase</string>
+    <string id="StartHint">START to begin</string>
+    <string id="WristReady">Wrist HR ready</string>
+    <string id="StrapReady">Chest strap ready</string>
+    <string id="WristWaiting">Looking for wrist HR</string>
+    <string id="StrapWaiting">Looking for the strap</string>
+    <string id="ByWrist">wrist HR</string>
+    <string id="ByStrap">chest strap</string>
+    <string id="PhaseHeat">Sauna</string>
+    <string id="PhaseCold">Cold</string>
+    <string id="PhaseRest">Rest</string>
+    <string id="UpperHeat">SAUNA</string>
+    <string id="UpperCold">COLD</string>
+    <string id="UpperRest">REST</string>
+    <string id="Lap">Lap $1$</string>
+    <string id="Total">Total</string>
+    <string id="RoundStep">Round $1$/$2$ · step $3$/$4$</string>
+    <string id="Next">Next  $1$</string>
+    <string id="LastStep">Last step</string>
+    <string id="NoSignal">no signal</string>
+    <string id="HighHeartRate">HIGH HEART RATE</string>
+    <string id="PhaseStarted">Phase started</string>
+    <string id="Heat">Heat</string>
+    <string id="Cold">Cold</string>
+    <string id="Rest">Rest</string>
+    <string id="MaxHr">Max HR</string>
+    <string id="Saved">Saved: </string>
+    <string id="NotSaved">Not saved: </string>
+    <string id="Time">Time</string>
+    <string id="Rounds">Rounds</string>
+    <string id="HeatLaps">Heat laps</string>
+    <string id="Warnings">Warnings</string>
+    <string id="MeanMaxHr">Avg/max HR</string>
+    <string id="Resume">Resume</string>
+    <string id="Save">Save</string>
+    <string id="Discard">Discard</string>
+    <string id="No">No</string>
+    <string id="YesDiscard">Yes, discard</string>
 </resources>

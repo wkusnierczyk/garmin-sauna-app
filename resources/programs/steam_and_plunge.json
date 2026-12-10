@@ -1,0 +1,11 @@
+{"id": "b_steam_and_plunge", "rev": 1, "name": "Steam and plunge", "steps": [
+  ["heat", 720, 1, "Steam", "46°C · steam", 46],
+  ["cold", 90, 1, "Plunge", "10°C water", 10],
+  ["rest", 480, 1, "Rest", "Room air", null],
+  ["heat", 720, 2, "Steam", "46°C · steam", 46],
+  ["cold", 90, 2, "Plunge", "10°C water", 10],
+  ["rest", 480, 2, "Rest", "Room air", null],
+  ["heat", 720, 3, "Steam", "46°C · steam", 46],
+  ["cold", 90, 3, "Plunge", "10°C water", 10],
+  ["rest", 480, 3, "Rest", "Room air", null]
+]}
