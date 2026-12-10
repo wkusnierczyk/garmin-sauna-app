@@ -26,7 +26,7 @@ class App extends Application.AppBase {
 
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         var settings = new Settings();
-        var flow = new Flow(settings, settings.zones(Sensors.profileZones()), new Recorder(), new Signals());
+        var flow = new Flow(settings, settings.zones(Sensors.profileZones()), new ActivityRecorder(_sensors), new Signals());
         _flow = flow;
         _sensors.start(settings.wear);
         _ticker.restart(System.getTimer());
