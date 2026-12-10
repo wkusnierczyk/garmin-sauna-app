@@ -1,0 +1,8 @@
+<resources>
+    <!-- The same names for the MIP screens that draw 64 colours, each channel 00, 55, AA or FF
+         (monkey.jungle maps those products here: make mip). Left to the screen, the design's
+         colours would snap to the nearest of the 64, and the zones' green would come out teal,
+         beside their blue. The selected row is the darkest grey there is, so its second line
+         is white; the ring's empty track is black. -->
+    <jsonData id="Palette" filename="palette.json"/>
+</resources>

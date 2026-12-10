@@ -1,0 +1,21 @@
+<resources>
+
+    <!-- The app's fonts, each named by its size in pixels at the reference resolution, 416x416
+         (resolutions.json). Labels are Barlow Semi Condensed SemiBold; numbers that tick are
+         Inconsolata Bold, monospaced, so that digits never shift (design/design.md §5.7). make fonts
+         generates the bitmaps for every other resolution. See docs/fonts.md. -->
+    <fonts>
+        <font id="LabelSmall" filename="BarlowSemiCondensed-SemiBold-21.fnt" antialias="true" />
+        <font id="LabelMedium" filename="BarlowSemiCondensed-SemiBold-26.fnt" antialias="true" />
+        <font id="LabelLarge" filename="BarlowSemiCondensed-SemiBold-33.fnt" antialias="true" />
+        <font id="NumberSmall" filename="Inconsolata-Bold-28.fnt" antialias="true" />
+        <font id="NumberMedium" filename="Inconsolata-Bold-53.fnt" antialias="true" />
+        <font id="NumberLong" filename="Inconsolata-Bold-86.fnt" antialias="true" />
+        <font id="NumberLarge" filename="Inconsolata-Bold-114.fnt" antialias="true" />
+    </fonts>
+
+    <!-- garmin-font-scaler's configuration. -->
+    <jsonData id="FontCharsets" filename="charsets.json"/>
+    <jsonData id="ScreenResolutions" filename="resolutions.json" />
+
+</resources>

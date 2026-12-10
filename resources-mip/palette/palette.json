@@ -1,0 +1,23 @@
+{
+  "text": "FFFFFF",
+  "dim": "AAAAAA",
+  "faint": "555555",
+  "selected": "555555",
+  "dimOnSelected": "FFFFFF",
+  "track": "000000",
+  "heat": "FF5500",
+  "cold": "55AAFF",
+  "rest": "AAAAAA",
+  "good": "55FF55",
+  "bad": "FF5555",
+  "below": "555555",
+  "zone1": "AAAAAA",
+  "zone2": "00AAFF",
+  "zone3": "55FF55",
+  "zone4": "FFAA00",
+  "zone5": "FF0000",
+  "flash": "AA0000",
+  "panel": "000000",
+  "toast": "555555",
+  "back": "555555"
+}
