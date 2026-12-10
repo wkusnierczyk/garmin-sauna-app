@@ -1,6 +1,6 @@
 # garmin-sauna-app
 
-What is specific to this repository. The family's rules are in `~/dev/garmin/CLAUDE.md`, and how
+What is specific to this repository. The family's rules are in `~/dev/garmin/CLAUDE.md` (on the owner's machine), and how
 Garmin projects are built, tested, tracked and released is the playbook
 (`wkusnierczyk/garmin-playbook`). Read both; follow the playbook unless `design/design.md` §20 says
 why not.
@@ -42,7 +42,7 @@ with the owner before the first code lands.
   diagnoses or treatment claims in the app, the insights, program descriptions or the store texts.
   Privacy wording promises no more than the code does (`design.md` §17).
 - **Validator limits are placeholders** (`design.md` §11). Do not present them as safe limits.
-- **The owner's watches**: epix Pro (Gen 2) 47 mm (AMOLED, 416 px, the default `DEVICE`) and fēnix
+- **The owner's watches**: epix Pro (Gen 2) 47 mm (AMOLED, 416 px, to be the default `DEVICE`) and fēnix
   7X Solar (MIP, 280 px). Both kinds of display matter from the start (`design.md` §5.9).
 - **Keep `README.md` in step** with any change to what the project is or how to open, build or run it.
 - **Design document headings** stay valid anchors: no em or en dashes, slashes or colons; separate

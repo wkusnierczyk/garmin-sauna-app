@@ -11,7 +11,7 @@ Companion simulator: [simulations/companion.html](simulations/companion.html), a
 
 The product name is open. "Sauna" is used as a working title throughout. See [Risks and open questions](#21-risks-and-open-questions).
 
-Version 0.2 brings the design in line with the playbook, which grew out of the watch faces after 0.1 was written: on-watch settings (§8), storage limits measured on a watch (§12.4), devices and display types (§5.9), fonts (§5.7), testing against the simulator (§19), and a new §20 on the repository, build and release. It also adds BLE beacons in sauna rooms as a later boundary source (§5.6).
+Version 0.2 brings the design in line with the playbook, which grew out of the watch faces after 0.1 was written: on-watch settings (§8), storage limits measured on a watch (§12.4), devices and display types (§5.9), fonts (§5.7), testing against the simulator (§19), the privacy statement for the store (§17.5), and a new §20 on the repository, build and release, which moves the later sections up by one. It also adds BLE beacons in sauna rooms as a later boundary source (§5.6).
 
 ## Contents
 
@@ -200,10 +200,11 @@ While the strap is under water in the cold phase, the watch shows "--" and "no s
 
 **Later: BLE beacons in the rooms.** Once the app works and can be demonstrated, the owner plans to offer a sauna centre a pilot with a BLE beacon in each room. The watch scans for them (`BluetoothLowEnergy` scanning, API 3.1 and later), and the strongest beacon above a signal threshold names the room. That gives three things the sensors cannot: the phase boundary in both wear profiles, the room's kind (Finnish, steam, plunge, rest area), and its temperature as the venue states it (`stated`, §13.3). Questions for the pilot:
 
-- **Heat rating.** Ordinary beacons are rated to about 60 °C, like the watches. A beacon outside the door frame, or low by the floor, may do; inside the room it needs a rating for sauna air.
+- **Heat rating.** Check each beacon's rated operating range against sauna air (70 to 100 °C). A beacon outside the door frame, or low by the floor, may stay within it; inside the room it needs a rating for that heat.
 - **Signal.** Wood, steam, water and bodies attenuate 2.4 GHz. Calibrate the threshold per room, and require the room to win for a few seconds before switching, as the zone hysteresis does (§6.1).
 - **Battery** of the watch while scanning for a whole session. Measure it (§19).
 - **Payload.** A beacon carries an id only; the venue's rooms and temperatures come from the backend (§12) or a venue file in Connect IQ settings.
+- **Location data.** A room id says where the user was and when. Decide what is recorded (the room's kind and temperature only, or the venue too) and what is uploaded, and say so in the privacy statement (§17.5).
 
 ### 5.7 Fonts
 
@@ -223,10 +224,10 @@ The watch app bundles the built-in program library (§10.1). In Watch-only mode 
 
 The device list follows from a display-type policy decided for this app by investigation, not carried over from the faces (`reference/devices.md`). Where this design stands:
 
-- **Solid colours only.** Zone colours, the phase colours and the warning flash are flat fills, with no gradients and no alpha, so nothing rules out MIP. The owner wears an AMOLED watch (epix Pro, Gen 2, 47 mm, 416 px) and a MIP one (fēnix 7X Solar, 280 px), so both kinds matter from the start.
+- **Solid colours only.** Zone colours, the phase colours and the warning flash are flat fills, with no gradients and no alpha, so nothing rules out 8-bit MIP. Six zone colours cannot work on the 1- and 4-bit screens. The owner wears an AMOLED watch (epix Pro, Gen 2, 47 mm, 416 px) and a MIP one (fēnix 7X Solar, 280 px), so both kinds matter from the start.
 - **8-bit MIP snaps colours** to 64 (ARGB2222). Check the six zone colours and the phase colours stay distinct there; if not, a MIP palette resource selected at build time, as Ferrata Time does.
 - **Sizes and positions are fractions of the screen**, never pixels, in this document, in mocks and in code. The watch simulator draws at 454 px; convert its numbers as px ÷ 454.
-- **App type.** This is a device app (`watchApp`) that records an activity, not a watch face. Survey the device definitions for `watchApp` and for `ActivityRecording` and `BluetoothLowEnergy` support, and the per-device `watchdogCount` and memory: the Forerunner 255 and 255S have half the others' budget.
+- **App type.** This is a device app (`watchApp`) that records an activity, not a watch face. Survey the device definitions for `watchApp` and for `ActivityRecording` and `BluetoothLowEnergy` support, and the per-device `watchdogCount` and memory: the Forerunner 255 and 255S (not their Music versions) allow 120,000 instructions a call against 240,000, and 512 KB of app memory against 768 KB.
 - **A store export needs every manifest product's definition downloaded.** Download a definition when its product is added to the manifest.
 - **Selling** is only offered on products at API level 3.4 and later, if an edition is paid (§20.2).
 
@@ -316,9 +317,9 @@ Programs are not edited here. A program is a list of structured steps, and the s
 
 **Every setting is also changeable on the watch** (the playbook's rule, never optional): a sideloaded app gets no phone settings at all. Holding UP in the app's lists (`onMenu`, §5.2) opens a `Menu2` with one item per setting, the current value as its sub-label, and select stepping to the next value. The menu's value lists sit next to each other in the code and follow `settings.xml`'s order. A new setting extends the menu in the same change. Number settings (`maxHr`, `warnBpm`, `defaultSaunaTemp`) step through a list of values on the watch; `builtins` is a submenu with one toggle per program; `pairingCode` is shown, not edited.
 
-- **Read with care.** The property table carries the `settingsSchema` marker and every property has a default, read through `PropertyUtils`: `Properties.getValue` on a missing key ends the app with an error no `catch` stops.
+- **Read with care.** Every property has a default and is read through `PropertyUtils`. `Properties.getValue` on an undeclared key raises an exception a `catch` handles, but with no property table at all (no `properties.xml`, or one declaring nothing) it ends the app with an error no `catch` stops. The table's `settingsSchema` marker keeps it from ever being empty.
 - **A property set on the watch is saved at `onStop()`**, not at `setValue()`. If a background service (§12.4) must see a setting changed on the watch while the app runs, mirror it into `Application.Storage` at once.
-- `onSettingsChanged()` re-runs everything derived from settings: zone cutoffs, the warning level, the font choice.
+- `onSettingsChanged()` re-runs everything derived from settings: zone cutoffs, the warning level, the zone strip.
 
 `recordAs`: depending on the sport type, Garmin may count an HR-heavy sauna session toward training load. Generic is the default; cardio is an explicit opt-in. Verify how Connect IQ sessions affect training load.
 
@@ -447,7 +448,7 @@ On app start and after saving a session, the watch fetches the manifest, downloa
 
 - **Keep every stored value to a few hundred bytes.** A 5,000-byte value ended the app with an Out Of Memory error that no `catch` stops, with about 26 KB free; 372 bytes was fine. So a session is stored as several keys: the summary in one, the laps in one or more, and the trace (§13.2) in pages of at most about 370 bytes. An hour's trace, packed to three bytes a point, is about three pages.
 - **Check free memory before every write** (`System.getSystemStats().freeMemory`) and skip below a margin (Heartrate Time uses 8 KB). A skipped page is written at the next chance.
-- **Each call costs about 15 to 20 ms**, whatever its size: budget reads and writes by count. Write pages as the session runs, not all at the end, so saving is quick and a crash loses little.
+- **Each call costs about 14 ms to read and 18 ms to write**, whatever its size: budget reads and writes by count. Write pages as the session runs, not all at the end, so saving is quick and a crash loses little.
 - **A value read back is a copy.** The unit tests' fake store copies too, or a test passes that the watch fails.
 - The background service can read and write storage but cannot write properties.
 
@@ -578,7 +579,7 @@ No diagnoses, no treatment claims, no instructions framed as medical advice, in 
 
 ### 17.5 The privacy statement and the store listing
 
-- **A data statement opens the store description**: what the watch app records, where it goes in each deployment mode (§4), how long it is kept, how to erase it or stop it, why each permission the store lists is asked for (heart rate, communications, Bluetooth, background), and "not a medical device". Then the features.
+- **A data statement opens the store description**: what the watch app records, where it goes in each deployment mode (§4), how long it is kept, how to erase it or stop it, why each permission the store lists is asked for (heart rate, activity recording, communications, Bluetooth, background), and "not a medical device". Then the features.
 - **Every sentence is a promise the code keeps, as worded, and no stronger.** "Sessions are queued on the watch until the phone is in reach" only if they are; "uploaded within minutes" only if the background service runs that often.
 - **The full statement is `docs/privacy.md`**, linked from the listing's privacy-policy field as its copy on `main`, never a release branch's.
 - **Store texts are plain text**, at `store/<edition>/description.txt` and `whats-new-<version>.txt`. The store refuses some symbols as emoji (the heart `♥` was refused): write them without such symbols.
@@ -598,7 +599,7 @@ The internal sensor is a poor thermometer for the sauna air (it reads a blend of
 - **Unit tests** for the heart rate pipeline (smoothing, step threshold, hysteresis), zone computation, warning on and off, the validator rules, program revision and copy logic, sync manifest diffing, storage paging, and the settings menu's stepping and value lists. The arithmetic lives in pure modules under `source/utils/`, with tests beside it from the first commit, under strict typing.
 - **Golden values from the watch simulator.** The watch is tested against the simulator's own output, never its own: a `make golden` target runs `design/simulations/watch.html` headless with a probe inside the page's script, feeds it fixed inputs (a seed, a scripted heart rate trace, button presses), and writes a `(:test)` Monkey C module of constants: displayed values, zones, ring segments, warning on and off times, summary totals. Climber Time's `tools/make-golden.py` is the example. Pin more than positions: sizes and colours too.
 - **A replay input seam.** The Connect IQ simulator cannot produce a sauna's heart rate or temperature. A replay build (`make run REPLAY=1`) feeds a scripted `[t, hr, temp, motion]` recording through the app's own input in place of the sensors, as Ferrata Time does for GPS. The same recordings drive the golden values.
-- **One device in the simulator:** the owner's watch. Other products build locally and are tested in CI.
+- **One device in the simulator:** the owner's watch. Other products are built, locally and in CI; CI runs the tests on the owner's watch only, and a test that needs another product is a device added to the CI test job.
 - **Hardware probes (M0)**, with the development build (§20.2): `makeWebRequest` size limits, behaviour without a phone, internal temperature in a real sauna, strap dropout under water, wrist detection signal, what an AMOLED watch shows when its screen times out mid-session, and battery over a session.
 - **Measured and published:** time per update, memory at the worst moment, and battery over a session, on the owner's watches, in `docs/performance.md`.
 - **Sync tests:** retries with lost responses must not duplicate sessions; manifest changes must add, update, remove and reorder correctly.
@@ -633,7 +634,7 @@ The playbook lays out Lite and Premium from the first commit, even with Premium 
 
 - `make build`, `sim`, `run`, `test`, `sideload`, `export`, `check-*`, and `make help` from `##` comments, copied from the playbook's sources and adapted (`copy-kit.md`).
 - Strict typing (`project.typecheck = 3`) and an explicit `base.sourcePath` from the first line.
-- `build.yml`: one product per device family, the tests in the family's own tester image, pinned by digest, both editions; `release.yml` with the developer key in a `release` environment that admits only `v*` tags.
+- `build.yml`: one product built per device family, the unit tests run on the owner's watch in the family's tester image, pinned by digest, both editions; `release.yml` with the developer key in a `release` environment that admits only `v*` tags.
 - The companion's jobs are separate and run only when `companion/` changes.
 
 ### 20.4 Release
@@ -642,7 +643,7 @@ Each release goes through a `dev-<version>` branch, ends at a draft GitHub relea
 
 ### 20.5 Tracking
 
-Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the title prefixes, the `category:`, `urgency:`, `importance:`, `edition:` and `progress:` labels, milestones per edition release plus a backlog per edition, and a project board with `Pending`, `Parked`, `Progressing` and `Done`. Work on the companion takes the same labels, with `edition:lite`. None of this is set up in the repository yet.
+Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the title prefixes, the `category:`, `urgency:`, `importance:`, `edition:` and `progress:` labels, milestones per edition release plus a backlog per edition, and a project board with `Pending`, `Parked`, `Progressing` and `Done`. Work on the companion takes the same labels; like other shared work, it carries both `edition:lite` and `edition:premium`. None of this is set up in the repository yet.
 
 ### 20.6 What does not carry over from the faces
 
@@ -676,7 +677,7 @@ Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the tit
 
 | Milestone | Scope | Done when |
 |---|---|---|
-| M0. Probes | Repository layout, editions and the development build (§20); hardware and transport probes (§19) | Limits and sensor behaviour recorded for target devices |
+| M0. Probes | Repository layout, editions and the development build (§20); hardware and transport probes (§19) | The layout and the editions settled, the development build sideloaded, limits and sensor behaviour recorded for target devices |
 | M1. Watch v1 | Tracker and Program modes, built-in programs, HR pipeline, zones, warning, summary, Connect IQ settings and the on-watch menu, FIT fields, CI, golden tests, the privacy statement | Usable on the owner's watches in a real sauna, Watch-only mode, and released to the store |
 | M2. Backend and web app | Accounts, pairing, upload queue and ingest, sessions views, program library, builder, validator, sync | A program built on the web runs on the watch, and the session appears on the web |
 | M3. AI | Insights and suggested programs, evidence corpus, consent | Suggestions pass validation and cite sources |
