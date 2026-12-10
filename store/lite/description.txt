@@ -1,0 +1,33 @@
+YOUR DATA
+The app works on the watch alone: no account, no companion, no access to the internet. It reads your heart rate, your heart rate zones and the temperature inside the watch. When you save a session it becomes a Garmin activity on your watch, which your watch sends to Garmin Connect like any other, if you use it. Discard a session and it is not saved. Delete an activity on the watch or in Garmin Connect. The permissions: Sensor for heart rate and temperature, UserProfile for your zones, Fit and FitContributor to record the activity. The full statement: https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md
+This is not a medical device. It is for wellness and for keeping a log.
+
+SAUNA
+Log or follow a sauna, cold plunge or contrast session.
+
+Tracker: press BACK at each change, and the app logs sauna, cold and rest as they happen.
+Program: pick one of ten plans, and the watch takes you through it, with a vibration at each step.
+
+ON THE SCREEN
+- The time left in the step, or spent in the phase, in large digits
+- Your heart rate, with its zone in colour and as a number
+- A ring that records your zone over the step
+- The session's totals, on a second page
+
+HEART RATE WARNING
+Choose a level, zone 5 at first. When your heart rate reaches it, the watch vibrates and the screen flashes, until it falls again. The warning can be late or fail. Do not rely on it for your safety.
+
+AFTERWARDS
+A summary with your times, your heart rate and the time in each zone. In the activity, a lap for every phase.
+
+WEARING THE WATCH IN A SAUNA
+Garmin rates most of these watches for use up to 45 degrees C, and some up to 50 or 60. A sauna is hotter, and heat can damage a watch. The app says what your watch is rated for before the first session. You can leave the watch outside and wear a chest strap instead. A strap's signal is lost under water.
+
+SETTINGS
+In Garmin Connect, and on the watch: hold UP before a session. Zones, warning level, summary, your usual sauna, which programs are listed, and whether to record as other or cardio.
+
+WATCHES
+Round Garmin watches with five buttons and Connect IQ 5 or newer.
+
+FONTS
+Barlow Semi Condensed and Inconsolata, under the SIL Open Font License.

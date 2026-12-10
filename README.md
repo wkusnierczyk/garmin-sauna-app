@@ -46,6 +46,11 @@ The watches it runs on are in [`docs/devices.md`](docs/devices.md), its settings
 [`docs/settings.md`](docs/settings.md), the typefaces in
 [`docs/fonts.md`](docs/fonts.md), and the icon in [`docs/graphics.md`](docs/graphics.md).
 
+## Privacy
+
+The app sends nothing anywhere. A session you save is a Garmin activity on your watch:
+[`docs/privacy.md`](docs/privacy.md).
+
 ## Licence
 
 [MIT](LICENSE). The typefaces are under the SIL Open Font License, whose texts are beside

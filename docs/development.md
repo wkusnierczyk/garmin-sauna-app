@@ -130,6 +130,7 @@ placeholders, not safe limits.**
 | `resources/`, `resources-round-*/` | strings, settings, colours, and the fonts for each screen |
 | `resources-mip/` | the colours of the 64-colour screens |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |
+| `store/<edition>/` | the store listing's texts |
 | `docs/` | these pages |
 | `tools/` | the checks and generators `make` runs |
 
