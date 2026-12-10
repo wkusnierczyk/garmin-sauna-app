@@ -11,7 +11,7 @@ Companion simulator: [simulations/companion.html](simulations/companion.html), a
 
 The product name is open. "Sauna" is used as a working title throughout. See [Risks and open questions](#21-risks-and-open-questions).
 
-Version 0.2 brings the design in line with the playbook, which grew out of the watch faces after 0.1 was written: on-watch settings (§8), storage limits measured on a watch (§12.4), devices and display types (§5.9), fonts (§5.7), testing against the simulator (§19), the privacy statement for the store (§17.5), and a new §20 on the repository, build and release, which moves the later sections up by one. It also adds BLE beacons in sauna rooms as a later boundary source (§5.6).
+Version 0.2 brings the design in line with the playbook, which grew out of the watch faces after 0.1 was written: on-watch settings (§8), storage limits measured on a watch (§12.4), devices and display types (§5.9), fonts (§5.7), testing against the simulator (§19), the privacy statement for the store (§17.5), and a new §20 on the repository, build and release, which renumbers the former §20 to §22 as §21 to §23. It also adds BLE beacons in sauna rooms as a later boundary source (§5.6).
 
 ## Contents
 
@@ -210,10 +210,10 @@ While the strap is under water in the cold phase, the watch shows "--" and "no s
 
 Ticking numbers (clock, timers, heart rate, totals) use a custom monospaced bitmap font. Labels use a condensed proportional font. Both ship with the app as custom fonts, with sizes per display resolution.
 
-The fonts follow the playbook's pipeline (`reference/fonts.md`): a typeface from `google/fonts` at a pinned commit, its licence committed beside the `.ttf`, bitmaps by `ttf2bmp` and `garmin-font-scaler` with the owner's watch as the reference resolution, and `make check-fonts`. Fits are checked by ink, not by the glyph box.
+The fonts follow the playbook's pipeline (`reference/fonts.md`): a typeface from `google/fonts` at a pinned commit, its licence committed beside the `.ttf`, bitmaps by `ttf2bmp` and `garmin-font-scaler` with the default `DEVICE` (the epix Pro, Gen 2, 47 mm) as the reference resolution, and `make check-fonts`. Fits are checked by ink, not by the glyph box.
 
 - **Licence.** Only typefaces under the OFL or similar. The simulator uses Ubuntu Mono (Ubuntu Font Licence) and Barlow Semi Condensed (OFL) as stand-ins; the watch's typefaces are still to be chosen. A Reserved Font Name means renaming the bitmaps.
-- **Credit.** An OFL font is credited on the app's About page and last in the store description.
+- **Credit.** An OFL font is credited last in the store description, and on an About page if the app gets one (the owner's call).
 - **Glyphs.** Every glyph the app draws must be in the charset: the degree sign, `ö` of löyly and the `·` separator are easy to forget.
 
 ### 5.8 Built-in programs on the watch
@@ -224,7 +224,7 @@ The watch app bundles the built-in program library (§10.1). In Watch-only mode 
 
 The device list follows from a display-type policy decided for this app by investigation, not carried over from the faces (`reference/devices.md`). Where this design stands:
 
-- **Solid colours only.** Zone colours, the phase colours and the warning flash are flat fills, with no gradients and no alpha, so nothing rules out 8-bit MIP. Six zone colours cannot work on the 1- and 4-bit screens. The owner wears an AMOLED watch (epix Pro, Gen 2, 47 mm, 416 px) and a MIP one (fēnix 7X Solar, 280 px), so both kinds matter from the start.
+- **Solid colours only.** Zone colours, the phase colours and the warning flash are flat fills, with no gradients and no alpha, so nothing rules out 8-bit MIP. 1-bit screens cannot show six zone colours; the one 4-bit (16-colour) product is unchecked and left out until looked at. The owner wears an AMOLED watch (epix Pro, Gen 2, 47 mm, 416 px) and a MIP one (fēnix 7X Solar, 280 px), so both kinds matter from the start.
 - **8-bit MIP snaps colours** to 64 (ARGB2222). Check the six zone colours and the phase colours stay distinct there; if not, a MIP palette resource selected at build time, as Ferrata Time does.
 - **Sizes and positions are fractions of the screen**, never pixels, in this document, in mocks and in code. The watch simulator draws at 454 px; convert its numbers as px ÷ 454.
 - **App type.** This is a device app (`watchApp`) that records an activity, not a watch face. Survey the device definitions for `watchApp` and for `ActivityRecording` and `BluetoothLowEnergy` support, and the per-device `watchdogCount` and memory: the Forerunner 255 and 255S (not their Music versions) allow 120,000 instructions a call against 240,000, and 512 KB of app memory against 768 KB.
@@ -579,7 +579,7 @@ No diagnoses, no treatment claims, no instructions framed as medical advice, in 
 
 ### 17.5 The privacy statement and the store listing
 
-- **A data statement opens the store description**: what the watch app records, where it goes in each deployment mode (§4), how long it is kept, how to erase it or stop it, why each permission the store lists is asked for (heart rate, activity recording, communications, Bluetooth, background), and "not a medical device". Then the features.
+- **A data statement opens the store description**: what the watch app records, where it goes in each deployment mode (§4), how long it is kept, how to erase it or stop it, why each permission the store lists is asked for (sensors for heart rate, temperature and motion, the user profile for heart rate zones and max heart rate, activity recording, communications, Bluetooth, background), and "not a medical device". Then the features.
 - **Every sentence is a promise the code keeps, as worded, and no stronger.** "Sessions are queued on the watch until the phone is in reach" only if they are; "uploaded within minutes" only if the background service runs that often.
 - **The full statement is `docs/privacy.md`**, linked from the listing's privacy-policy field as its copy on `main`, never a release branch's.
 - **Store texts are plain text**, at `store/<edition>/description.txt` and `whats-new-<version>.txt`. The store refuses some symbols as emoji (the heart `♥` was refused): write them without such symbols.
@@ -598,8 +598,8 @@ The internal sensor is a poor thermometer for the sauna air (it reads a blend of
 
 - **Unit tests** for the heart rate pipeline (smoothing, step threshold, hysteresis), zone computation, warning on and off, the validator rules, program revision and copy logic, sync manifest diffing, storage paging, and the settings menu's stepping and value lists. The arithmetic lives in pure modules under `source/utils/`, with tests beside it from the first commit, under strict typing.
 - **Golden values from the watch simulator.** The watch is tested against the simulator's own output, never its own: a `make golden` target runs `design/simulations/watch.html` headless with a probe inside the page's script, feeds it fixed inputs (a seed, a scripted heart rate trace, button presses), and writes a `(:test)` Monkey C module of constants: displayed values, zones, ring segments, warning on and off times, summary totals. Climber Time's `tools/make-golden.py` is the example. Pin more than positions: sizes and colours too.
-- **A replay input seam.** The Connect IQ simulator cannot produce a sauna's heart rate or temperature. A replay build (`make run REPLAY=1`) feeds a scripted `[t, hr, temp, motion]` recording through the app's own input in place of the sensors, as Ferrata Time does for GPS. The same recordings drive the golden values.
-- **One device in the simulator:** the owner's watch. Other products are built, locally and in CI; CI runs the tests on the owner's watch only, and a test that needs another product is a device added to the CI test job.
+- **A replay input seam.** Testing needs repeatable sauna sessions: scripted heart rate, temperature and motion traces. The simulator's own sources cannot script temperature and motion for a session; whether a played-back FIT file feeds heart rate to an app is not verified. A replay build (`make run REPLAY=1`) feeds a scripted `[t, hr, temp, motion]` recording through the app's own input in place of the sensors, as Ferrata Time does for GPS. The same recordings drive the golden values.
+- **One device in the simulator:** the default `DEVICE`, the epix Pro (Gen 2) 47 mm. Other products are built, locally and in CI; CI runs the tests on that device only, and a test that needs another product is a device added to the CI test job.
 - **Hardware probes (M0)**, with the development build (§20.2): `makeWebRequest` size limits, behaviour without a phone, internal temperature in a real sauna, strap dropout under water, wrist detection signal, what an AMOLED watch shows when its screen times out mid-session, and battery over a session.
 - **Measured and published:** time per update, memory at the worst moment, and battery over a session, on the owner's watches, in `docs/performance.md`.
 - **Sync tests:** retries with lost responses must not duplicate sessions; manifest changes must add, update, remove and reorder correctly.
@@ -615,7 +615,7 @@ A proposal, to settle before the first code lands:
 
 | Path | Holds |
 |---|---|
-| repository root | the Connect IQ project: `manifest*.xml`, `monkey.jungle` and the edition jungles, `source/`, `resources/`, `Makefile`, `tools/`, as the playbook's copy kit lays them out, so its tooling and CI copy with few changes |
+| repository root | the Connect IQ project: `manifest*.xml`, `monkey.jungle` and the edition jungles, `source/`, `resources/`, `Makefile`, `tools/`, as the playbook's copy kit lays them out, so its tooling and CI copy with few changes; Git LFS for `.ttf` and `.png` from the first commit |
 | `design/` | this document, the earlier notes, `simulations/` |
 | `docs/` | `privacy.md`, `performance.md`, the devices and development pages, and the GitHub Pages landing page |
 | `store/<edition>/` | the store texts (§17.5) |
@@ -634,7 +634,7 @@ The playbook lays out Lite and Premium from the first commit, even with Premium 
 
 - `make build`, `sim`, `run`, `test`, `sideload`, `export`, `check-*`, and `make help` from `##` comments, copied from the playbook's sources and adapted (`copy-kit.md`).
 - Strict typing (`project.typecheck = 3`) and an explicit `base.sourcePath` from the first line.
-- `build.yml`: one product built per device family, the unit tests run on the owner's watch in the family's tester image, pinned by digest, both editions; `release.yml` with the developer key in a `release` environment that admits only `v*` tags.
+- `build.yml`: one product built per device family, the unit tests run on the default `DEVICE` in the tester image, pinned by digest, both editions; `release.yml` with the developer key in a `release` environment that admits only `v*` tags.
 - The companion's jobs are separate and run only when `companion/` changes.
 
 ### 20.4 Release
