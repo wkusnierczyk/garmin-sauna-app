@@ -138,7 +138,7 @@ EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export fonts font-sources check-fonts icons check-icons \
         screens mip check-mip rated check-rated programs check-programs replay golden check-golden \
-        check check-manifests check-lite check-dev-leak check-store test-sideload \
+        check check-manifests check-lite check-dev-leak check-store check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -449,9 +449,21 @@ test-sideload:
 	@echo "Testing the device log step of sideload..."
 	@python3 tools/test-sideload.py
 
+# release.yml runs on tags alone, so no pull request exercises the check in front of it: its
+# refusals are tested here, on made-up trees.
+## Check that a release could be tagged: make check-release VERSION=x.y.z
+check-release:
+	@test -n "$(VERSION)" || { echo "Name the release:  make check-release VERSION=x.y.z"; exit 1; }
+	@python3 tools/release-notes.py "v$(VERSION)"
+
+## Test the refusals of the release check, tools/release-notes.py
+test-release:
+	@echo "Testing the release check..."
+	@python3 tools/test-release-notes.py
+
 # Every check that needs no SDK, so it runs on a bare clone.
 ## Run the consistency checks: the manifests, the fonts, the programs, the rated temperatures, the tests of the tools, and the help
-check: check-manifests check-fonts check-programs check-rated check-dev-leak test-sideload check-help
+check: check-manifests check-fonts check-programs check-rated check-dev-leak test-release test-sideload check-help
 
 ## Remove build output
 clean:

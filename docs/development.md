@@ -132,3 +132,20 @@ placeholders, not safe limits.**
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |
 | `docs/` | these pages |
 | `tools/` | the checks and generators `make` runs |
+
+## CI
+
+`.github/workflows/build.yml` runs on every push to `main` and `dev-*` and on every pull request: the checks
+that need no SDK, all three builds for one product per screen size with the store bundles, and the unit
+tests on an AMOLED and a MIP watch. The last two run in the family's private tester image, so the
+repository needs read access on that package.
+
+## Releases
+
+1. Every edition has its store text, `store/<edition>/description.txt`, and one with a new version its
+   `whats-new-<version>.txt`; `CHANGELOG.md` has a section `## X.Y.Z -- YYYY-MM-DD`. `make check-release
+   VERSION=X.Y.Z` says what is missing.
+2. A `v*` tag on `main` runs `.github/workflows/release.yml`, which exports each edition's bundle into a
+   draft release, signed with the key in the environment `release`: the secret `DEVELOPER_KEY`, base64 of
+   the DER file. The environment admits only `v*` tags.
+3. The owner reads the draft, publishes it, and uploads the bundles. An upload publishes at once.
