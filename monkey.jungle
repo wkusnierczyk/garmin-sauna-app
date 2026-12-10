@@ -94,3 +94,23 @@ fenix9prosolar51mm.resourcePath = $(fenix9prosolar51mm.resourcePath);resources-m
 fr255m.resourcePath = $(fr255m.resourcePath);resources-mip
 fr955.resourcePath = $(fr955.resourcePath);resources-mip
 # END generated MIP palette mapping
+
+# BEGIN generated rated temperature mapping -- tools/rated-jungle.py
+# The products rated above the lowest, 45 °C. Regenerate with: make rated
+descentg2.resourcePath = $(descentg2.resourcePath);resources-rated-60
+fr165.resourcePath = $(fr165.resourcePath);resources-rated-60
+fr165m.resourcePath = $(fr165m.resourcePath);resources-rated-60
+fr170.resourcePath = $(fr170.resourcePath);resources-rated-60
+fr170m.resourcePath = $(fr170m.resourcePath);resources-rated-60
+fr255m.resourcePath = $(fr255m.resourcePath);resources-rated-60
+fr265.resourcePath = $(fr265.resourcePath);resources-rated-50
+fr265s.resourcePath = $(fr265s.resourcePath);resources-rated-50
+fr57042mm.resourcePath = $(fr57042mm.resourcePath);resources-rated-60
+fr57047mm.resourcePath = $(fr57047mm.resourcePath);resources-rated-60
+fr70.resourcePath = $(fr70.resourcePath);resources-rated-60
+fr955.resourcePath = $(fr955.resourcePath);resources-rated-60
+fr965.resourcePath = $(fr965.resourcePath);resources-rated-60
+fr970.resourcePath = $(fr970.resourcePath);resources-rated-60
+instinct3amoled45mm.resourcePath = $(instinct3amoled45mm.resourcePath);resources-rated-60
+instinct3amoled50mm.resourcePath = $(instinct3amoled50mm.resourcePath);resources-rated-60
+# END generated rated temperature mapping

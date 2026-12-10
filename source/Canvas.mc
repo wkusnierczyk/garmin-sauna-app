@@ -102,6 +102,42 @@ class Canvas {
         return text.substring(0, n) + "…";
     }
 
+    // Lines of a text centred one under another from y, step apart, each as long as the round
+    // screen lets it be there. Returns where the next line would go.
+    function paragraph(text as String, y as Numeric, step as Numeric, font as Number, colour as Number) as Numeric {
+        var rest = text;
+        while (rest.length() > 0) {
+            var line = rest, most = chord(y);
+            while (wide(line, font) > most) {
+                var cut = lastSpace(line);
+                if (cut == null) {
+                    line = fit(line, font, most);
+                    break;
+                }
+                line = line.substring(0, cut) as String;
+            }
+            centred(line, y, font, colour);
+            y += step;
+            rest = line.length() < rest.length() ? rest.substring(line.length() + 1, rest.length()) as String : "";
+        }
+        return y;
+    }
+
+    // The room for text at a height, within a margin of the screen's edge.
+    private function chord(y as Numeric) as Float {
+        var off = (y - MIDDLE).abs() + 12.0, r = 206.0;
+        return off < r ? 2 * Math.sqrt(r * r - off * off).toFloat() : 0.0;
+    }
+
+    private static function lastSpace(text as String) as Number? {
+        for (var i = text.length() - 1; i > 0; i--) {
+            if (" ".equals(text.substring(i, i + 1))) {
+                return i;
+            }
+        }
+        return null;
+    }
+
     // ---- shapes
 
     function box(x as Numeric, y as Numeric, w as Numeric, h as Numeric, colour as Number) as Void {

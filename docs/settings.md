@@ -1,0 +1,22 @@
+# Settings
+
+In Garmin Connect, under the app's settings, and on the watch: hold UP in any of the app's lists, before
+a session. There, START steps to the next value.
+
+| Setting | Values | At first |
+|:--|:--|:--|
+| Watch | on the wrist; off the wrist, with a chest strap | on the wrist |
+| Heart rate zones | from Garmin Connect; from the max heart rate | from Garmin Connect |
+| Max heart rate | 120 to 220 bpm, or from Garmin Connect. Counts when the zones come from it | from Garmin Connect |
+| Warn at | off; zone 5; the max heart rate; a level of your own | zone 5 |
+| Your own warning level | 100 to 220 bpm. Counts when the warning is at it | 165 bpm |
+| Zones in the summary | time in each zone; timeline; both | time in each zone |
+| Your usual sauna | Finnish; Finnish, löyly; steam; infrared. Written into the activity in Tracker mode | Finnish |
+| Its temperature | 30 to 120 °C. Written into the activity in Tracker mode, as stated | 85 °C |
+| Record as | other; cardio. Cardio may count towards training load | other |
+| Programs | which of the ten built-in programs are listed, at most eight | the first five |
+
+Zones from the max heart rate start at 50, 60, 70, 80 and 90 % of it.
+
+Before the first session with the watch on the wrist, the app says what temperature Garmin rates the
+watch for ([`docs/devices.md`](devices.md)). START goes on, and it is not said again.

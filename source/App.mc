@@ -1,4 +1,5 @@
 using Toybox.Application;
+using Toybox.Application.Storage;
 using Toybox.Graphics;
 using Toybox.System;
 using Toybox.Timer;
@@ -14,6 +15,9 @@ class App extends Application.AppBase {
     private const CALM = 1000;
     private const LIVELY = 250;
 
+    // Set once the wearer has read what the watch is rated for (Flow.NOTICE).
+    private const NOTICED = "noticed";
+
     private var _flow as Flow? = null;
     private var _sensors as Sensors = new Sensors();
     private var _ticker as Ticker = new Ticker();
@@ -27,6 +31,7 @@ class App extends Application.AppBase {
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         var settings = new Settings();
         var flow = new Flow(settings, settings.zones(Sensors.profileZones()), new ActivityRecorder(_sensors), new Signals());
+        flow.noticed = Storage.getValue(NOTICED) != null;
         _flow = flow;
         _sensors.start(settings.wear);
         _ticker.restart(System.getTimer());
@@ -84,8 +89,11 @@ class App extends Application.AppBase {
         if (flow == null) {
             return;
         }
-        var now = System.getTimer(), was = flow.screen;
+        var now = System.getTimer(), was = flow.screen, noticed = flow.noticed;
         flow.press(button, now);
+        if (flow.noticed && !noticed) {
+            Storage.setValue(NOTICED, true);
+        }
         if (flow.over) {
             System.exit();
         }

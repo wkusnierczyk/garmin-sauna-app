@@ -1,0 +1,87 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- The settings in Garmin Connect (design/design.md §8), in the order of the watch's own menu
+         (source/SettingsMenu.mc). A setting added here goes there too, in the same change. -->
+    <setting propertyKey="@Properties.wear" title="@Strings.SettingWear">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.WearWrist</listEntry>
+            <listEntry value="1">@Strings.WearStrap</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.zoneSource" title="@Strings.SettingZoneSource">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ZonesWatch</listEntry>
+            <listEntry value="1">@Strings.ZonesCustom</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.maxHr" title="@Strings.PhoneMaxHr">
+        <settingConfig type="numeric" min="0" max="220"/>
+    </setting>
+    <setting propertyKey="@Properties.warnAt" title="@Strings.SettingWarnAt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.WarnOff</listEntry>
+            <listEntry value="1">@Strings.WarnZone5</listEntry>
+            <listEntry value="2">@Strings.WarnMax</listEntry>
+            <listEntry value="3">@Strings.WarnCustom</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.warnBpm" title="@Strings.PhoneWarnBpm">
+        <settingConfig type="numeric" min="100" max="220"/>
+    </setting>
+    <setting propertyKey="@Properties.zoneStrip" title="@Strings.SettingZoneStrip">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.StripPerZone</listEntry>
+            <listEntry value="1">@Strings.StripTimeline</listEntry>
+            <listEntry value="2">@Strings.StripBoth</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.defaultSaunaType" title="@Strings.SettingSaunaType">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.SaunaFinnish</listEntry>
+            <listEntry value="1">@Strings.SaunaLoyly</listEntry>
+            <listEntry value="2">@Strings.SaunaSteam</listEntry>
+            <listEntry value="3">@Strings.SaunaInfrared</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.defaultSaunaTemp" title="@Strings.PhoneSaunaTemp">
+        <settingConfig type="numeric" min="30" max="120"/>
+    </setting>
+    <setting propertyKey="@Properties.recordAs" title="@Strings.SettingRecordAs">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.RecordGeneric</listEntry>
+            <listEntry value="1">@Strings.RecordCardio</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.showClassicFinnish" title="@Strings.PhoneClassicFinnish">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showFirstTimer" title="@Strings.PhoneFirstTimer">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showQuickContrast" title="@Strings.PhoneQuickContrast">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showHeatLadder" title="@Strings.PhoneHeatLadder">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showInfraredUnwind" title="@Strings.PhoneInfraredUnwind">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showSteamAndPlunge" title="@Strings.PhoneSteamAndPlunge">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showLoylyRounds" title="@Strings.PhoneLoylyRounds">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showSlowEvening" title="@Strings.PhoneSlowEvening">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showShortBreak" title="@Strings.PhoneShortBreak">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.showHeatAndRest" title="@Strings.PhoneHeatAndRest">
+        <settingConfig type="boolean"/>
+    </setting>
+
+</settings>

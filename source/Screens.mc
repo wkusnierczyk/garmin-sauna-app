@@ -62,6 +62,9 @@ class Screens {
             case Flow.SAVED:
                 drawSaved(flow);
                 break;
+            case Flow.NOTICE:
+                drawNotice();
+                break;
         }
         _c.end();
     }
@@ -213,6 +216,17 @@ class Screens {
         _c.disc(Canvas.MIDDLE - half, 358, 6, heart.signal ? _p.good : _p.faint);
         _c.left(say(status), Canvas.MIDDLE - half + 14, 358, Canvas.SMALL, _p.dim);
         _c.centred(say(Rez.Strings.StartHint), 400, Canvas.SMALL, heat);
+        _c.startHint(heat);
+    }
+
+    // It says what the manual says, and leaves the choice to the wearer.
+    private function drawNotice() as Void {
+        var most = say(Rez.Strings.RatedMax), heat = _p.kinds[Kinds.HEAT];
+        _c.icon(Icons.HEAT, Canvas.MIDDLE, 62, 22, heat, false);
+        _c.centred(format(Rez.Strings.NoticeTitle, [most]), 108, Canvas.LARGE, _p.text);
+        _c.paragraph(format(Rez.Strings.NoticeText, [most]), 154, 29, Canvas.SMALL, _p.dim);
+        _c.centred(say(Rez.Strings.NoticeStart), 372, Canvas.SMALL, heat);
+        _c.centred(say(Rez.Strings.NoticeBack), 400, Canvas.SMALL, _p.dim);
         _c.startHint(heat);
     }
 
