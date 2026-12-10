@@ -1,0 +1,118 @@
+{
+  "datafields" : [ {
+    "id" : 1,
+    "chart-visible" : true,
+    "activity-visible" : false,
+    "lap-visible" : false,
+    "chart-title-key" : "FitZone",
+    "label-key" : "FitZone",
+    "unit-label-key" : "FitNone",
+    "sort-order" : 0,
+    "precision" : 0,
+    "fill-color" : "rgba(255, 159, 46, 1.0)"
+  }, {
+    "id" : 2,
+    "chart-visible" : true,
+    "activity-visible" : false,
+    "lap-visible" : false,
+    "chart-title-key" : "FitWatchTemperature",
+    "label-key" : "FitWatchTemperature",
+    "unit-label-key" : "FitCelsius",
+    "sort-order" : 1,
+    "precision" : 1,
+    "fill-color" : "rgba(255, 138, 61, 1.0)"
+  }, {
+    "id" : 3,
+    "chart-visible" : false,
+    "activity-visible" : false,
+    "lap-visible" : true,
+    "chart-title-key" : null,
+    "label-key" : "FitPhase",
+    "unit-label-key" : "FitNone",
+    "sort-order" : 2,
+    "precision" : 0,
+    "fill-color" : null
+  }, {
+    "id" : 5,
+    "chart-visible" : false,
+    "activity-visible" : false,
+    "lap-visible" : true,
+    "chart-title-key" : null,
+    "label-key" : "FitAmbient",
+    "unit-label-key" : "FitCelsius",
+    "sort-order" : 3,
+    "precision" : 0,
+    "fill-color" : null
+  }, {
+    "id" : 9,
+    "chart-visible" : false,
+    "activity-visible" : true,
+    "lap-visible" : false,
+    "chart-title-key" : null,
+    "label-key" : "Rounds",
+    "unit-label-key" : "FitNone",
+    "sort-order" : 4,
+    "precision" : 0,
+    "fill-color" : null
+  }, {
+    "id" : 10,
+    "chart-visible" : false,
+    "activity-visible" : true,
+    "lap-visible" : false,
+    "chart-title-key" : null,
+    "label-key" : "Heat",
+    "unit-label-key" : "FitMinutes",
+    "sort-order" : 5,
+    "precision" : 1,
+    "fill-color" : null
+  }, {
+    "id" : 11,
+    "chart-visible" : false,
+    "activity-visible" : true,
+    "lap-visible" : false,
+    "chart-title-key" : null,
+    "label-key" : "Cold",
+    "unit-label-key" : "FitMinutes",
+    "sort-order" : 6,
+    "precision" : 1,
+    "fill-color" : null
+  }, {
+    "id" : 12,
+    "chart-visible" : false,
+    "activity-visible" : true,
+    "lap-visible" : false,
+    "chart-title-key" : null,
+    "label-key" : "Rest",
+    "unit-label-key" : "FitMinutes",
+    "sort-order" : 7,
+    "precision" : 1,
+    "fill-color" : null
+  }, {
+    "id" : 13,
+    "chart-visible" : false,
+    "activity-visible" : true,
+    "lap-visible" : false,
+    "chart-title-key" : null,
+    "label-key" : "FitWarnings",
+    "unit-label-key" : "FitNone",
+    "sort-order" : 8,
+    "precision" : 0,
+    "fill-color" : null
+  } ],
+  "strings" : {
+    "default" : {
+      "FitZone" : "Heart rate zone",
+      "FitNone" : " ",
+      "FitWatchTemperature" : "Watch temperature",
+      "FitCelsius" : "°C",
+      "FitPhase" : "Phase",
+      "FitAmbient" : "Temperature (stated)",
+      "Rounds" : "Rounds",
+      "Heat" : "Heat",
+      "FitMinutes" : "min",
+      "Cold" : "Cold",
+      "Rest" : "Rest",
+      "FitWarnings" : "Heart rate warnings"
+    }
+  }
+}

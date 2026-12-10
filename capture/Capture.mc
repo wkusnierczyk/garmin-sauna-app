@@ -122,7 +122,7 @@ class Silence extends Signals {
 
 module Poses {
 
-    const COUNT = 14;
+    const COUNT = 15;
 
     // When a pose is looked at, on the flow's clock: in the first banner's time, or long after it;
     // even quarters of a second, where the warning's flash is lit.
@@ -136,7 +136,9 @@ module Poses {
             settings.programs = [0, 1, 2, 3, 4] as Array<Number>;
         }
         settings.zoneStrip = pose == 13 ? Settings.BOTH : Settings.PER_ZONE;
-        return new Flow(settings, Zones.fromMax(175), new Recorder(), new Silence());
+        var flow = new Flow(settings, Zones.fromMax(175), new Recorder(), new Silence());
+        flow.noticed = pose != 14;
+        return flow;
     }
 
     // Up to so many seconds of an act; whether it is over.
@@ -167,6 +169,8 @@ module Poses {
         var program = [rest, down, start, start] as Array<Act>;
         var round = [heart(74, pose == 13 ? 166 : 149, 700), back, heart(150, 92, 120), back, heart(92, 74, 600), back] as Array<Act>;
         switch (pose) {
+            case 14:        // what the watch is rated for, before the first session on the wrist
+                return [rest, start, start] as Array<Act>;
             case 0:         // the modes
                 return [rest] as Array<Act>;
             case 1:         // the programs

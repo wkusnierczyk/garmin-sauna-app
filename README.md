@@ -42,7 +42,8 @@ make help                        # everything else
 ```
 
 It needs the Connect IQ SDK, a developer key and Git LFS: [`docs/development.md`](docs/development.md).
-The watches it runs on are in [`docs/devices.md`](docs/devices.md), the typefaces in
+The watches it runs on are in [`docs/devices.md`](docs/devices.md), its settings in
+[`docs/settings.md`](docs/settings.md), the typefaces in
 [`docs/fonts.md`](docs/fonts.md), and the icon in [`docs/graphics.md`](docs/graphics.md).
 
 ## Licence

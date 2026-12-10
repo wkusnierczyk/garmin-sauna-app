@@ -202,7 +202,8 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
             <input type="radio" name="wear" id="wear-wrist" value="wrist"><label for="wear-wrist">On wrist</label>
             <input type="radio" name="wear" id="wear-strap" value="strap"><label for="wear-strap">Off wrist, chest strap</label>
           </div>
-          <p class="hint">Off wrist, the strap's ANT+ signal drops while you are under water, so the cold phase shows no heart rate.</p>
+          <p class="hint">Off wrist, the strap's ANT+ signal drops while you are under water, so the cold phase shows no heart rate. Before the first session on the wrist, the watch says what Garmin rates it for.</p>
+          <button type="button" class="tool" id="notice-again">Show the notice again</button>
         </div>
       </section>
 
@@ -294,6 +295,8 @@ const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce
 // Tracker phases have no planned length; one ring turn is this long until the phase runs over, then the ring rescales.
 const REF_LEN = { heat: 15 * 60, cold: 3 * 60, rest: 15 * 60 };
 const START_ANGLE = 55;
+// What Garmin rates the watch for, °C: 45 for the owner's (epix Pro, fēnix 7X), 50 or 60 for some others.
+const RATED_MAX = 45;
 
 const KEYCODE = { LIGHT: 'KEY_LIGHT', UP: 'KEY_UP', DOWN: 'KEY_DOWN', START: 'KEY_ENTER', BACK: 'KEY_ESC' };
 const BTN_ANGLE = { LIGHT: 305, UP: 262, DOWN: 222, START: 55, BACK: 125 };
@@ -302,7 +305,7 @@ const KEYMAP = { q: 'LIGHT', w: 'UP', s: 'DOWN', o: 'START', l: 'BACK', arrowup:
 
 // ---------- settings ----------
 const STORE = 'sauna-watch-sim-v1';
-const cfg = { speed: '10', wear: 'wrist', seed: (Math.random() * 1e9) | 0, maxHr: 175, response: 'typical', warnAt: 'z5', warnBpm: 165, zoneBar: 'cumulative' };
+const cfg = { speed: '10', wear: 'wrist', seed: (Math.random() * 1e9) | 0, maxHr: 175, response: 'typical', warnAt: 'z5', warnBpm: 165, zoneBar: 'cumulative', noticed: false };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (_) {}
 function saveCfg() { try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch (_) {} }
 function cutoffs() { return ZONE_PCT.map(p => Math.round(p * cfg.maxHr)); }
@@ -497,6 +500,7 @@ function updateFF() {
       ? 'Simulates the skipped time, so heart rate, zones and the ring fill in as if you had waited.'
       : 'Tracker phases have no planned end. Skipping runs the phase to its reference length (heat 15 min, cold 3, rest 15), then marks the next phase. A tracker session has no end to skip to.';
 }
+document.getElementById('notice-again').addEventListener('click', () => { cfg.noticed = false; saveCfg(); log('sim', '', 'the notice shows before the next session on the wrist'); });
 document.getElementById('ff-next').addEventListener('click', () => fastForward(false));
 document.getElementById('ff-end').addEventListener('click', () => fastForward(true));
 
@@ -606,11 +610,15 @@ function press(btn) {
       const max = Math.max(0, S.prog.steps.length - 4);
       if (btn === 'UP') { S.stepScroll = Math.max(0, S.stepScroll - 1); return 'scroll steps'; }
       if (btn === 'DOWN') { S.stepScroll = Math.min(max, S.stepScroll + 1); return 'scroll steps'; }
-      return startSession('program', S.prog);
+      return begin('program', S.prog);
     }
     case 'pre':
       if (btn === 'BACK') { go('sauna'); return 'back to modes'; }
-      if (btn === 'START') return startSession('tracker');
+      if (btn === 'START') return begin('tracker');
+      return 'no action';
+    case 'notice':
+      if (btn === 'START') { cfg.noticed = true; saveCfg(); return startSession(S.pending.mode, S.pending.prog); }
+      if (btn === 'BACK') { go(S.pending.mode === 'program' ? 'prog' : 'pre'); return 'not started'; }
       return 'no action';
     case 'run': {
       const s = S.session;
@@ -640,8 +648,15 @@ function press(btn) {
   }
   return 'no action';
 }
+// Before the first session with the watch on the wrist: what Garmin rates it for (design.md §18).
+function begin(mode, prog) {
+  if (cfg.wear !== 'wrist' || cfg.noticed) return startSession(mode, prog);
+  S.pending = { mode, prog };
+  go('notice');
+  return 'show what the watch is rated for';
+}
 function menu() {
-  if (['sauna', 'progs', 'prog', 'pre'].includes(S.screen)) { toast('Settings: coming later'); return 'app settings (not designed yet)'; }
+  if (['sauna', 'progs', 'prog', 'pre'].includes(S.screen)) { toast('Settings: the watch\'s own menu'); return 'app settings, a system menu (not simulated)'; }
   return 'ignored on this screen';
 }
 
@@ -725,6 +740,7 @@ function help(btn) {
     progs: { START: 'Open program', BACK: 'Modes', UP: 'Previous · hold: settings', DOWN: 'Next' },
     prog: { START: 'Begin', BACK: 'Programs', UP: 'Scroll steps · hold: settings', DOWN: 'Scroll steps' },
     pre: { START: 'Begin', BACK: 'Modes', UP: 'Hold: settings', DOWN: '–' },
+    notice: { START: 'Wear it, begin', BACK: 'Back', UP: '–', DOWN: '–' },
     run: { START: 'Pause', BACK: s && s.mode === 'program' ? 'Lap: skip step' : 'Lap: next phase', UP: 'Data page', DOWN: 'Data page' },
     pause: { START: 'Select', BACK: s && s.complete ? '–' : 'Resume', ...list },
     confirm: { START: 'Select', BACK: 'Keep session', ...list },
@@ -732,7 +748,7 @@ function help(btn) {
   };
   return T[sc][btn];
 }
-const SCREEN_NAME = { face: 'Watch face', acts: 'Activity list', sauna: 'Sauna: mode', progs: 'Sauna: programs', prog: 'Sauna: program detail', pre: 'Sauna: tracker ready', run: 'Sauna: running', pause: 'Sauna: paused', confirm: 'Sauna: discard?', summary: 'Sauna: saved' };
+const SCREEN_NAME = { face: 'Watch face', acts: 'Activity list', sauna: 'Sauna: mode', progs: 'Sauna: programs', prog: 'Sauna: program detail', pre: 'Sauna: tracker ready', notice: 'Sauna: rated temperature', run: 'Sauna: running', pause: 'Sauna: paused', confirm: 'Sauna: discard?', summary: 'Sauna: saved' };
 
 function placeLabels() {
   const size = watchEl.getBoundingClientRect().width;
@@ -1027,6 +1043,28 @@ function drawPre() {
   bezelArc(START_ANGLE, 16, K.heat);
 }
 
+// Text centred line by line from y, each line as long as the round screen allows there.
+function paragraph(text, y, step, size, color) {
+  let line = '';
+  setFont(size, 500);
+  const room = at => { const off = Math.abs(at - C) + 12; return off < 206 ? 2 * Math.sqrt(206 * 206 - off * off) : 0; };
+  for (const word of text.split(' ')) {
+    const longer = line ? line + ' ' + word : word;
+    if (line && ctx.measureText(longer).width > room(y)) { txt(line, C, y, size, color, 500); setFont(size, 500); y += step; line = word; }
+    else line = longer;
+  }
+  if (line) txt(line, C, y, size, color, 500);
+}
+
+function drawNotice() {
+  icon('heat', C, 62, 22, K.heat);
+  txt(`Rated to ${RATED_MAX}°C`, C, 108, 36, K.fg, 600);
+  paragraph(`Garmin rates this watch for up to ${RATED_MAX}°C (owner's manual, Specifications). A sauna is hotter, and heat can damage the watch. You can leave it outside and wear a chest strap: see settings.`, 154, 29, 23, K.dim);
+  txt('START to wear it anyway', C, 372, 23, K.heat, 600);
+  txt('BACK to go back', C, 400, 23, K.dim, 500);
+  bezelArc(START_ANGLE, 16, K.heat);
+}
+
 function zoneRing(s, st) {
   const R = 217, Wd = 16, a0 = -Math.PI / 2, TAU = Math.PI * 2;
   ctx.lineCap = 'butt';
@@ -1222,6 +1260,7 @@ function draw(now) {
     case 'progs': drawList('PROGRAMS', LISTS.progs.items(), S.sel.progs, K.heat); bezelArc(START_ANGLE, 16, K.heat); break;
     case 'prog': drawProgDetail(); break;
     case 'pre': drawPre(); break;
+    case 'notice': drawNotice(); break;
     case 'run': drawRun(now); break;
     case 'pause': {
       const s = S.session;
