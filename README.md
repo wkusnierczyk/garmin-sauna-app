@@ -3,7 +3,8 @@
 A Garmin Connect IQ app for sauna, cold plunge and contrast sessions, and a companion web app that
 turns the recorded sessions into history, statistics, programs and insights.
 
-**Status: design.** There is no app to install yet.
+**Status: the watch app is being built.** There is no app to install from the store yet, and no
+companion.
 
 ## What it will do
 
@@ -30,6 +31,18 @@ It is a wellness and logging tool, not a medical device.
 
 Each simulator is one HTML file with no build step: download it and open it in a browser.
 
+## Building the watch app
+
+```sh
+make build                       # the development build, for the epix Pro (Gen 2) 47 mm
+make help                        # everything else
+```
+
+It needs the Connect IQ SDK, a developer key and Git LFS: [`docs/development.md`](docs/development.md).
+The watches it runs on are in [`docs/devices.md`](docs/devices.md), the typefaces in
+[`docs/fonts.md`](docs/fonts.md), and the icon in [`docs/graphics.md`](docs/graphics.md).
+
 ## Licence
 
-[MIT](LICENSE).
+[MIT](LICENSE). The typefaces are under the SIL Open Font License, whose texts are beside
+them in `resources/fonts`.

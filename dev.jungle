@@ -1,0 +1,21 @@
+# The development build (design/design.md §20.2): the one to sideload. Layered over
+# monkey.jungle, and always last:
+#
+#   monkeyc -f "monkey.jungle;dev.jungle" ...
+#
+# An app of its own, with its own id and name, so it sits on a watch beside a store install of
+# either edition. It never goes to the store: make export refuses it, and make check-store
+# proves that nothing under dev/ reaches a store build.
+
+project.manifest = manifest-dev.xml
+
+# Everything Premium has, so that the edition switch has something to turn on, and the
+# development build's own code.
+base.sourcePath = $(base.sourcePath);premium/source;dev/source
+
+# Neither edition's compile-time declarations: Edition.isPremium is the (:dev) one, which reads
+# the devPremium property. (:store) marks what both store builds have and this one replaces.
+base.excludeAnnotations = $(base.excludeAnnotations);lite;premium;store
+
+# The later directory wins, so the name is this build's. Then the build stamp, as in lite.jungle.
+base.resourcePath = $(base.resourcePath);premium/resources-base;dev/resources-base;dev/resources-stamp

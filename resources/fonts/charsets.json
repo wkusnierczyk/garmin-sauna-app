@@ -1,0 +1,30 @@
+[
+    {
+        "fontId": "LabelSmall",
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?@©°·×öÖäåøé–′…"
+    },
+    {
+        "fontId": "LabelMedium",
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?@©°·×öÖäåøé–′…"
+    },
+    {
+        "fontId": "LabelLarge",
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?@©°·×öÖäåøé–′…"
+    },
+    {
+        "fontId": "NumberSmall",
+        "fontCharset": "0123456789 :-/×Z"
+    },
+    {
+        "fontId": "NumberMedium",
+        "fontCharset": "0123456789-"
+    },
+    {
+        "fontId": "NumberLong",
+        "fontCharset": "0123456789:"
+    },
+    {
+        "fontId": "NumberLarge",
+        "fontCharset": "0123456789:"
+    }
+]
