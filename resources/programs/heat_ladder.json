@@ -1,0 +1,11 @@
+{"id": "b_heat_ladder", "rev": 1, "name": "Heat ladder", "steps": [
+  ["heat", 480, 1, "Sauna", "84°C · löyly", 84],
+  ["cold", 120, 1, "Plunge", "6°C water", 6],
+  ["rest", 600, 1, "Rest", "Room air", null],
+  ["heat", 660, 2, "Sauna", "87°C · löyly", 87],
+  ["cold", 120, 2, "Plunge", "6°C water", 6],
+  ["rest", 600, 2, "Rest", "Room air", null],
+  ["heat", 840, 3, "Sauna", "90°C · löyly", 90],
+  ["cold", 120, 3, "Plunge", "6°C water", 6],
+  ["rest", 600, 3, "Rest", "Room air", null]
+]}

@@ -9,3 +9,10 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 - The project: Lite, Premium and a development build from one source tree, for every round
   five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.
+- Two ways to run a session: Tracker, which logs sauna, cold and rest phases as BACK marks them, and
+  Program, which follows a plan step by step.
+- Ten built-in programs.
+- The heart rate, smoothed, with its zone in colour and as a number, and a ring that records the zone
+  over the step.
+- A heart rate warning: the watch vibrates and the screen flashes.
+- A summary at the end: times, heart rate, and the time in each zone.

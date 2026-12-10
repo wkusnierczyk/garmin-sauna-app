@@ -1,0 +1,11 @@
+# The capture build: the app posed on one screen after another, with made-up sessions, to look at
+# and to photograph (make screens). Layered over monkey.jungle in an edition's place:
+#
+#   monkeyc -f "monkey.jungle;capture.jungle" ...
+#
+# Its manifest has an entry of its own, CaptureApp, so nothing in source/
+# knows of it. It is never sideloaded and never in the store.
+
+project.manifest = manifest-capture.xml
+base.sourcePath = $(base.sourcePath);capture
+base.excludeAnnotations = $(base.excludeAnnotations);premium;dev

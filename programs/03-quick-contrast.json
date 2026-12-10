@@ -1,0 +1,25 @@
+{
+  "id": "b_quick_contrast",
+  "schema": 1,
+  "rev": 1,
+  "name": "Quick contrast",
+  "origin": "builtin",
+  "copiedFrom": null,
+  "author": null,
+  "createdAt": "2026-12-10T00:00:00Z",
+  "updatedAt": "2026-12-10T00:00:00Z",
+  "steps": [
+    {"kind": "heat", "label": "Sauna", "dur": 420, "round": 1, "sauna": {"type": "finnish", "tempC": 90}},
+    {"kind": "cold", "label": "Plunge", "dur": 60, "round": 1, "water": {"type": "plunge", "tempC": 8}},
+    {"kind": "rest", "label": "Rest", "dur": 60, "round": 1},
+    {"kind": "heat", "label": "Sauna", "dur": 420, "round": 2, "sauna": {"type": "finnish", "tempC": 90}},
+    {"kind": "cold", "label": "Plunge", "dur": 60, "round": 2, "water": {"type": "plunge", "tempC": 8}},
+    {"kind": "rest", "label": "Rest", "dur": 60, "round": 2},
+    {"kind": "heat", "label": "Sauna", "dur": 420, "round": 3, "sauna": {"type": "finnish", "tempC": 90}},
+    {"kind": "cold", "label": "Plunge", "dur": 60, "round": 3, "water": {"type": "plunge", "tempC": 8}},
+    {"kind": "rest", "label": "Rest", "dur": 60, "round": 3},
+    {"kind": "heat", "label": "Sauna", "dur": 420, "round": 4, "sauna": {"type": "finnish", "tempC": 90}},
+    {"kind": "cold", "label": "Plunge", "dur": 60, "round": 4, "water": {"type": "plunge", "tempC": 8}}
+  ],
+  "tags": ["contrast"]
+}

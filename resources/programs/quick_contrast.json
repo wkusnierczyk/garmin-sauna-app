@@ -1,0 +1,13 @@
+{"id": "b_quick_contrast", "rev": 1, "name": "Quick contrast", "steps": [
+  ["heat", 420, 1, "Sauna", "90°C · Finnish", 90],
+  ["cold", 60, 1, "Plunge", "8°C water", 8],
+  ["rest", 60, 1, "Rest", "Transition", null],
+  ["heat", 420, 2, "Sauna", "90°C · Finnish", 90],
+  ["cold", 60, 2, "Plunge", "8°C water", 8],
+  ["rest", 60, 2, "Rest", "Transition", null],
+  ["heat", 420, 3, "Sauna", "90°C · Finnish", 90],
+  ["cold", 60, 3, "Plunge", "8°C water", 8],
+  ["rest", 60, 3, "Rest", "Transition", null],
+  ["heat", 420, 4, "Sauna", "90°C · Finnish", 90],
+  ["cold", 60, 4, "Plunge", "8°C water", 8]
+]}
