@@ -66,6 +66,8 @@ class SaunaDelegate extends WatchUi.BehaviorDelegate {
     function onMenu() as Boolean {
         if (_flow.takesMenu()) {
             WatchUi.pushView(new SettingsView(), new SettingsDelegate(_app), WatchUi.SLIDE_UP);
+        } else {
+            Probe.open();
         }
         return true;
     }

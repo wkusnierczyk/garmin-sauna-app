@@ -1,0 +1,4 @@
+<resources>
+    <!-- The replay's recording, written by tools/make-replay.py (make replay). -->
+    <jsonData id="Recording" filename="recording.json"/>
+</resources>

@@ -61,7 +61,7 @@ DEV_PRG = 'SaunaAppDev.prg'
 MIN_LENGTH = 6
 # The fewest strings the sources must yield, or the parsing is taken to be broken. Raise it as
 # the development build grows.
-MIN_MARKERS = 2
+MIN_MARKERS = 10
 
 # Strings of the development build that a store build may hold too, each with its reason.
 ALLOWED = {}
