@@ -237,7 +237,7 @@ class Flow {
         screen = RUNNING;
         _buzzedAt = null;
         _bannerAt = now;
-        _recorder.begin(s);
+        _recorder.begin(s, settings);
         _signals.moved();
     }
 

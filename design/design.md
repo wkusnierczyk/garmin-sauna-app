@@ -460,7 +460,7 @@ The backend must be served over HTTPS with a publicly trusted certificate, reach
 
 ### 13.1 On the watch (FIT)
 
-`ActivityRecording.createSession`, a lap at every phase boundary, and FIT developer fields for: phase kind, plan step, ambient temperature and its source, device temperature, detection mode per segment, displayed zone.
+`ActivityRecording.createSession`, a lap at every phase boundary, and FIT developer fields for: phase kind, plan step, ambient temperature and its source, device temperature, detection mode per segment, displayed zone. `docs/development.md` lists them as built. Until phases are detected (§5.6), the detection mode is the wear profile the user set.
 
 ### 13.2 Upload
 

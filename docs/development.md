@@ -49,6 +49,7 @@ Premium-only file.
 | `source/utils/Session.mc` | a session as it runs: steps or phases, laps, time per kind and zone, the warning |
 | `source/utils/HeartRate.mc` | the heart rate between the sensor and the screen |
 | `source/Screens.mc`, `Canvas.mc`, `Icons.mc`, `Palette.mc` | the drawing |
+| `source/ActivityRecorder.mc` | the Garmin activity: its laps and the app's own FIT fields |
 | `source/Recorder.mc`, `Signals.mc`, `Sensors.mc` | what the app does to the outside world, and hears from it |
 
 A session moves on one second at a time (`Session.tick`), from a clock that counts real seconds however
@@ -64,6 +65,27 @@ first. Never put the app's own output into `Golden.mc`.
 
 `make screens` poses every screen (`capture/`) and captures it on one AMOLED and one MIP watch, in a
 container. Rerun it when a screen changes.
+
+## The recording
+
+A session is a Garmin activity with a lap for every step or phase. The fields Garmin has no place for
+are the app's own (`source/ActivityRecorder.mc` writes them, `resources/fit/fit.xml` names those that
+Garmin Connect shows):
+
+| Message | Field | Holds |
+|:--|:--|:--|
+| every second | `kind` | 0 heat, 1 cold, 2 rest |
+| | `zone` | the displayed zone, 0 below zone 1, -1 without a signal |
+| | `watch_temperature` | °C inside the watch: neither the skin's nor the air's |
+| lap | `phase`, `step` | the step's label, and its place in the program, 0 in Tracker mode |
+| | `ambient`, `ambient_source` | °C of the room or the water, and `stated` or `none` |
+| | `wear` | `wrist` or `strap`, as set |
+| session | `program` | the program's id, or `tracker` |
+| | `rounds`, `heat`, `cold`, `rest` | rounds (heat laps in Tracker mode), and minutes of each kind |
+| | `warnings`, `warning_time` | how often the heart rate warning came on, and for how many seconds |
+
+`python3 tools/read-fit.py <activity.fit>` prints what a file holds, from the simulator or a watch.
+A field's id is never reused or renumbered.
 
 ## Programs
 

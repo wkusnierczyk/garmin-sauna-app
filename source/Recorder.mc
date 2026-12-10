@@ -1,14 +1,15 @@
 import Toybox.Lang;
 
 
-// What a session leaves in Garmin Connect. This one leaves nothing: the tests use it.
+// What a session leaves in Garmin Connect. This one leaves nothing: the watch's is
+// ActivityRecorder, and this is the tests' and the capture build's.
 class Recorder {
 
     function initialize() {
     }
 
     // A new session, its first lap being this one.
-    function begin(session as Session) as Void {
+    function begin(session as Session, settings as Settings) as Void {
     }
 
     // The timer stops, and goes on.
