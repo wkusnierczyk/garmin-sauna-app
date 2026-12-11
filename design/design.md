@@ -147,7 +147,7 @@ When a program's last step ends, the pause menu opens as "Complete" with Save an
 
 ### 5.2 Buttons
 
-All actions fire on `onKey`, after release. UP waits for release so that a long press can become `onMenu` without also scrolling.
+START and BACK act only when their key is down or has just been let go. The system sends the same events for a tap and a swipe, and a wet screen taps and swipes by itself in a sauna, which must never mark a lap or end a pause. UP and DOWN take swipes too, except in the pause menu and the question before discarding. A long press of UP becomes `onMenu` without also scrolling.
 
 | Screen | START | BACK | UP | DOWN |
 |---|---|---|---|---|
@@ -161,7 +161,7 @@ Lists wrap around at both ends.
 
 ### 5.3 Modes
 
-- **Tracker.** Phases cycle Sauna, Cold, Rest. BACK marks a phase change and records a lap. There is no planned length.
+- **Tracker.** Phases cycle Sauna, Cold, Rest. BACK marks a phase change and records a lap. There is no planned length. A phase left in its first second leaves no lap, so a second press skips one.
 - **Program.** Steps advance automatically at their planned length, with a vibration and a banner naming the next step. BACK skips to the next step early. Plan adaptation (stretching or shortening a step from heart rate) is designed later.
 
 ### 5.4 Running screen
@@ -171,11 +171,12 @@ From the top: phase label in the phase colour (heat orange, cold blue, rest grey
 - **Timer:** remaining time in Program, elapsed phase time in Tracker. Monospaced, so digits never shift.
 - **Ring:** the outer ring is the step's progress, coloured by heart rate zone over time (§6.4). In Program one turn is the planned step. In Tracker one turn is a reference length (heat 15 min, cold 3 min, rest 15 min) until the phase runs over, then the ring rescales to the elapsed time.
 - **Heart rate block:** heart icon, value and zone badge ("Z4"), all in the zone colour. The block is a fixed-width box, sized for three digits and the badge, centred once. Content is right-aligned in it, so only the heart icon moves when the value gains a digit. The badge slot is reserved below zone 1.
+- **Not recording:** where the watch refuses to start the recording, "NOT RECORDING" replaces the step detail line.
 - **Second data page (UP or DOWN):** session totals for total time, heat, cold, rest and max heart rate. No zone strip here, because it collides with the ring.
 
 ### 5.5 Saved summary
 
-One header line, "Saved: <program name>", then five rows: time, rounds (or heat laps in Tracker; replaced by warning count and time when a warning fired), heat time, cold time, average and max heart rate. Labels get whatever width the value leaves, so they never overlap. Below the rows, the zone strip, spanning the same margins as the rows.
+One header line, "Saved: <program name>", then five rows: time, rounds (or heat laps in Tracker; replaced by warning count and time when a warning fired), heat time, cold time, average and max heart rate. Labels get whatever width the value leaves, so they never overlap. Below the rows, the zone strip, spanning the same margins as the rows. A session the watch fails to save says "Not saved" instead, and START tries again.
 
 Zone strip options (a setting, §8):
 
@@ -196,7 +197,7 @@ The timeline keeps every zone change for the session. Cap it, or merge segments 
 | Ambient temperature | Crude estimate from the internal sensor, or stated | Stated, or an external sensor |
 | Warning | Device temperature warning (§18) | None needed |
 
-Wrist detection uses the accelerometer: a watch on a bench has a fixed gravity vector and almost no variance; on a wrist there is constant micro-motion. Re-evaluate continuously, because users take the watch off mid-session. Record the detection mode per segment in the FIT file.
+Wrist detection uses the accelerometer: a watch on a bench has a fixed gravity vector and almost no variance; on a wrist there is constant micro-motion. Re-evaluate continuously, because users take the watch off mid-session. Record the detection mode per segment in the FIT file. A lap says what held at its end, so a setting changed during one counts for the whole of it.
 
 While the strap is under water in the cold phase, the watch shows "--" and "no signal", and the ring segment is drawn in the no-signal grey.
 
@@ -601,8 +602,8 @@ The internal sensor is a poor thermometer for the sauna air (it reads a blend of
 
 - **Unit tests** for the heart rate pipeline (smoothing, step threshold, hysteresis), zone computation, warning on and off, the validator rules, program revision and copy logic, sync manifest diffing, storage paging, and the settings menu's stepping and value lists. The arithmetic lives in pure modules under `source/utils/`, with tests beside it from the first commit, under strict typing.
 - **Golden values from the watch simulator.** The watch is tested against the simulator's own output, never its own: a `make golden` target runs `design/simulations/watch.html` headless with a probe inside the page's script, feeds it fixed inputs (a seed, a scripted heart rate trace, button presses), and writes a `(:test)` Monkey C module of constants: displayed values, zones, ring segments, warning on and off times, summary totals. Climber Time's `tools/make-golden.py` is the example. Pin more than positions: sizes and colours too.
-- **A replay input seam.** Testing needs repeatable sauna sessions: scripted heart rate, temperature and motion traces. The simulator's own sources cannot script temperature and motion for a session; whether a played-back FIT file feeds heart rate to an app is not verified. A replay build (`make run REPLAY=1`) feeds a scripted `[t, hr, temp, motion]` recording through the app's own input in place of the sensors, as Ferrata Time does for GPS. The same recordings drive the golden values.
-- **One device in the simulator:** the default `DEVICE`, the epix Pro (Gen 2) 47 mm. Other products are built, locally and in CI; CI runs the tests on that device only, and a test that needs another product is a device added to the CI test job.
+- **A replay input seam.** Testing needs repeatable sauna sessions: scripted heart rate, temperature and motion traces. The simulator's own sources cannot script temperature and motion for a session; whether a played-back FIT file feeds heart rate to an app is not verified. A replay build (`make run REPLAY=1`) feeds a scripted `[t, hr, temp, motion]` recording through the app's own input in place of the sensors, as Ferrata Time does for GPS. The golden values have scripted heart rates of their own, kept in `tools/make-golden.mjs`.
+- **One device in the simulator:** the default `DEVICE`, the epix Pro (Gen 2) 47 mm. Other products are built, locally and in CI; CI runs the tests on that device and on the fēnix 7X, the MIP watch the owner wears.
 - **Hardware probes (M0)**, with the development build (§20.2): `makeWebRequest` size limits, behaviour without a phone, internal temperature in a real sauna, strap dropout under water, wrist detection signal, what an AMOLED watch shows when its screen times out mid-session, and battery over a session.
 - **Measured and published:** time per update, memory at the worst moment, and battery over a session, on the owner's watches, in `docs/performance.md`.
 - **Sync tests:** retries with lost responses must not duplicate sessions; manifest changes must add, update, remove and reorder correctly.
@@ -637,7 +638,7 @@ The playbook lays out Lite and Premium from the first commit, even with Premium 
 
 - `make build`, `sim`, `run`, `test`, `sideload`, `export`, `check-*`, and `make help` from `##` comments, copied from the playbook's sources and adapted (`copy-kit.md`).
 - Strict typing (`project.typecheck = 3`) and an explicit `base.sourcePath` from the first line.
-- `build.yml`: one product built per device family, the unit tests run on the default `DEVICE` in the tester image, pinned by digest, both editions; `release.yml` with the developer key in a `release` environment that admits only `v*` tags.
+- `build.yml`: one product built per device family, the unit tests of all three builds run in the tester image, pinned by digest, on the epix Pro and the fēnix 7X; `release.yml` with the developer key in a `release` environment that admits only `v*` tags.
 - The companion's jobs are separate and run only when `companion/` changes.
 
 ### 20.4 Release

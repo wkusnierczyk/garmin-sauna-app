@@ -2,8 +2,8 @@
 # signed with the developer key, into a draft GitHub release. Nothing here uploads to the store:
 # that is the owner's, and an upload publishes at once.
 #
-# The key is the secret DEVELOPER_KEY of the environment "release", which admits only v* tags, and
-# is base64 of the DER file every earlier build was signed with. docs/development.md, Releases.
+# The key is the secret DEVELOPER_KEY of the environment "release", which must admit only v* tags,
+# and is base64 of the DER file every earlier build was signed with. docs/development.md, Releases.
 
 name: release
 
@@ -53,7 +53,7 @@ jobs:
       - name: Check the tag against the manifests, CHANGELOG.md and the store texts
         id: check
         run: |
-          tools/release-notes.py "$GITHUB_REF_NAME" -o notes.md -b bundles.json
+          python3 tools/release-notes.py "$GITHUB_REF_NAME" -o notes.md -b bundles.json
           echo "bundles=$(cat bundles.json)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
@@ -142,7 +142,7 @@ jobs:
       #
       # The bundle's About page shows the build stamp make export writes: it
       # must be this release's version and the tagged commit, without -dirty, never
-      # the Unknown fallbacks. build.yml checks the same on every push.
+      # the Unknown fallbacks.
       - name: Export the store bundle
         shell: bash
         env:
@@ -224,7 +224,7 @@ jobs:
       #
       # GH_REPO, because this job does not check the repository out, and gh
       # resolves its repository from --repo, then GH_REPO, then the git remote --
-      # never GITHUB_REPOSITORY. Without it every gh release call here dies with
+      # never GITHUB_REPOSITORY.
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}

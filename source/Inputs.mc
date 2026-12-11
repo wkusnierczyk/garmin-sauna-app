@@ -10,6 +10,10 @@ module Inputs {
         return new Sensors();
     }
 
+    // A session starts.
+    function restart() as Void {
+    }
+
     // How many of the session's seconds each real one counts for.
     function pace() as Number {
         return 1;

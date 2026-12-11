@@ -3,8 +3,8 @@
 
 Copied from the watch faces'. It knows the editions that are released: Lite, from
 manifest.xml, and Premium, from manifest-premium.xml, each with its
-store/<edition>/ texts. Every release carries a bundle of both, each at its own
-manifest's version. The development build (manifest-dev.xml) is never released
+store/<edition>/ texts. Premium is released once store/premium/ exists. Every
+release carries a bundle of each, at its own manifest's version. The development build (manifest-dev.xml) is never released
 and never gets an entry.
 
 A tag push is the whole trigger for the release workflow (see
@@ -73,9 +73,12 @@ import re
 import sys
 
 # Released edition to manifest, in the order the editions are reported: EDITION and
-# MANIFEST in the Makefile. Premium joined Lite for its first store release.
-# Never dev: the development build has no store listing.
-MANIFESTS = {'lite': 'manifest.xml', 'premium': 'manifest-premium.xml'}
+# MANIFEST in the Makefile. Lite always; Premium once store/premium exists, so that a
+# release needs neither its texts nor its bundle while what it adds is undecided
+# (design/design.md §21). Never dev: the development build has no store listing.
+MANIFESTS = {'lite': 'manifest.xml'}
+if os.path.isdir(os.path.join('store', 'premium')):
+    MANIFESTS['premium'] = 'manifest-premium.xml'
 # Edition to the name its bundle starts with: APP in the Makefile, which names the
 # bundle <app>-<version>.iq.
 APPS = {'lite': 'SaunaApp', 'premium': 'SaunaAppPremium'}

@@ -16,7 +16,7 @@ make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.i
 make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
 make screens                     # every screen, captured into docs/images (needs Docker)
-make check                       # every consistency check that needs no SDK
+make check                       # the consistency checks that need only Python
 make check-store                 # nothing of the development build is in a store build
 ```
 
@@ -72,12 +72,13 @@ container. Rerun it when a screen changes.
 
 - **Measurements:** hold UP during a session. The heart rate raw and smoothed, the temperature inside
   the watch, how much it moves, the time to draw a screen (last and longest), the battery and the memory.
-- **A log:** the same every ten seconds, as comma-separated lines under a header. `make sideload` creates
+- **A log:** the same every ten seconds, as comma-separated lines under a header, and every button, tap
+  and swipe as it arrives. `make sideload` creates
   the file the watch needs for it, `GARMIN/Apps/LOGS/SaunaAppDev.TXT`; copy it off the watch after a
   session.
 - **A replay:** the simulator has no heart rate or temperature of its own, so `make run REPLAY=1` plays a
-  recorded session in the sensors' place (`replay/`), ten times as fast. `tools/make-replay.py` writes
-  the recording. The replay is never sideloaded.
+  recorded session in the sensors' place (`replay/`), ten times as fast, from its start when the session starts.
+  `tools/make-replay.py` writes the recording. The replay is never sideloaded.
 
 None of this is in a store build: `make check-store` builds all three and searches the store ones for it.
 
@@ -129,6 +130,7 @@ placeholders, not safe limits.**
 | `replay/` | the recorded session `REPLAY=1` plays |
 | `resources/`, `resources-round-*/` | strings, settings, colours, and the fonts for each screen |
 | `resources-mip/` | the colours of the 64-colour screens |
+| `resources-rated-*/` | the rated temperature of the watches not rated to 45 °C |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |
 | `store/<edition>/` | the store listing's texts |
 | `docs/` | these pages |
@@ -143,10 +145,11 @@ repository needs read access on that package.
 
 ## Releases
 
-1. Every edition has its store text, `store/<edition>/description.txt`, and one with a new version its
+1. Lite is always released, and Premium once `store/premium/` exists. Each released edition has its store text, `store/<edition>/description.txt`, and one with a new version its
    `whats-new-<version>.txt`; `CHANGELOG.md` has a section `## X.Y.Z -- YYYY-MM-DD`. `make check-release
    VERSION=X.Y.Z` says what is missing.
 2. A `v*` tag on `main` runs `.github/workflows/release.yml`, which exports each edition's bundle into a
    draft release, signed with the key in the environment `release`: the secret `DEVELOPER_KEY`, base64 of
-   the DER file. The environment admits only `v*` tags.
+   the DER file. The environment exists and admits only `v*` tags; the secret is still to be set:
+   `base64 < ../garmin-keys/developer_key | gh secret set DEVELOPER_KEY --env release`.
 3. The owner reads the draft, publishes it, and uploads the bundles. An upload publishes at once.

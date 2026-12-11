@@ -20,6 +20,10 @@ module Probe {
     function drawn(ms as Number) as Void {
     }
 
+    // An input event arrived, under the name the system calls it by.
+    function event(name as String, key as Number) as Void {
+    }
+
     // UP held during a session.
     function open() as Void {
     }

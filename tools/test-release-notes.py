@@ -18,6 +18,7 @@ Pure Python, no SDK.
 import fnmatch
 import json
 import os
+import shutil
 import re
 import subprocess
 import sys
@@ -106,6 +107,13 @@ class ReleaseNotes(unittest.TestCase):
         for text in expected:
             self.assertIn(text, result.stderr)
         return result.stderr
+
+    def test_premium_is_left_out_until_it_has_a_store_directory(self):
+        shutil.rmtree(self.path('store/premium'))
+        result = self.run_script('v0.2.0', '-b', self.path('bundles.json'))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([b['edition'] for b in self.bundles()], ['lite'])
+        self.assertNotIn('Premium', result.stdout)
 
     def test_complete_tree_passes(self):
         result = self.run_script('v0.2.0', '-b', 'bundles.json')
@@ -329,10 +337,10 @@ class ReleaseNotes(unittest.TestCase):
         # Against the real tree: every edition the script releases has its manifest, the
         # Makefile's app name for it, and is never the development build.
         manifests, apps, names = editions()
-        # Both store editions, Lite first; never the development build.
-        self.assertEqual(list(manifests), ['lite', 'premium'])
-        self.assertEqual(set(manifests), set(apps))
-        self.assertEqual(set(manifests), set(names))
+        # Lite first and always, Premium once store/premium exists; never the development build.
+        self.assertIn(list(manifests), (['lite'], ['lite', 'premium']))
+        self.assertLessEqual(set(manifests), set(apps))
+        self.assertEqual(set(apps), set(names))
         self.assertNotIn('dev', manifests)
         self.assertNotIn('manifest-dev.xml', manifests.values())
         with open(os.path.join(ROOT, 'Makefile'), encoding='utf-8') as handle:

@@ -76,6 +76,11 @@ for path in (PREMIUM, DEV):
 
 # The capture build's (capture.jungle) has an entry and an id of its own, and is in no store.
 capture = re.sub(r'entry="CaptureApp"', 'entry="App"', shared(open('manifest-capture.xml', encoding='utf-8').read()))
+CAPTURE_ID = '00000000-0000-4000-8000-000000000001'
+ok(application_id(open('manifest-capture.xml', encoding='utf-8').read()) == CAPTURE_ID,
+   f'manifest-capture.xml must carry its pinned application id {CAPTURE_ID}')
+named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open('capture.jungle', encoding='utf-8').read(), re.M)
+ok(named == ['manifest-capture.xml'], 'capture.jungle must name manifest-capture.xml')
 ok(capture == lite, 'manifest-capture.xml must match manifest.xml in everything but id, version and entry')
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")

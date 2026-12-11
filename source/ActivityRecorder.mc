@@ -2,6 +2,7 @@ using Toybox.Activity;
 using Toybox.ActivityRecording;
 using Toybox.Application;
 using Toybox.FitContributor;
+using Toybox.System;
 
 import Toybox.Lang;
 
@@ -52,8 +53,7 @@ class ActivityRecorder extends Recorder {
         _sensors = sensors;
     }
 
-    function begin(session as Session, settings as Settings) as Void {
-        _settings = settings;
+    function begin(session as Session, settings as Settings) as Boolean {
         var cardio = settings.recordAs == Settings.CARDIO;
         var activity = ActivityRecording.createSession({
             :name => Application.loadResource(Rez.Strings.ActivityName) as String,
@@ -82,8 +82,9 @@ class ActivityRecorder extends Recorder {
         add(activity, WARNINGS, "warnings", FitContributor.DATA_TYPE_UINT16, whole, 1, "");
         add(activity, WARNING_SECONDS, "warning_time", FitContributor.DATA_TYPE_UINT16, whole, 1, "s");
 
-        describe(session);
-        activity.start();
+        describe(session, settings);
+        set(ZONE, -1);
+        return activity.start();
     }
 
     private function add(activity as ActivityRecording.Session, id as Number, name as String, type as FitContributor.DataType,
@@ -105,17 +106,14 @@ class ActivityRecorder extends Recorder {
         }
     }
 
-    function resume() as Void {
+    function resume() as Boolean {
         var activity = _activity;
-        if (activity != null) {
-            activity.start();
-        }
+        return activity != null && activity.start();
     }
 
     function second(session as Session, heart as HeartRate) as Void {
-        set(KIND, session.kind);
         set(ZONE, heart.zoneNow());
-        var temperature = _sensors.temperature();
+        var temperature = _sensors.temperature(System.getTimer());
         if (temperature != null) {
             set(WATCH_TEMPERATURE, temperature.toFloat());
         }
@@ -123,21 +121,21 @@ class ActivityRecorder extends Recorder {
 
     // A lap is written with what its fields hold when it ends, so the new one is described after.
     function lap(session as Session) as Void {
-        var activity = _activity;
-        if (activity != null) {
+        var activity = _activity, settings = _settings;
+        if (activity != null && settings != null) {
             activity.addLap();
-            describe(session);
+            describe(session, settings);
         }
     }
 
-    private function describe(session as Session) as Void {
-        var settings = _settings, step = session.step();
-        if (settings == null) {
-            return;
-        }
+    // A lap says what held at its end, so a change of the settings counts for the whole of it.
+    function describe(session as Session, settings as Settings) as Void {
+        _settings = settings;
+        var step = session.step();
         var name = step != null ? step.label
             : Application.loadResource(([Rez.Strings.PhaseHeat, Rez.Strings.PhaseCold, Rez.Strings.PhaseRest] as Array<ResourceId>)[session.kind]) as String;
         var ambient = ambientOf(session, settings);
+        set(KIND, session.kind);
         set(LAP_NAME, clipped(name, NAME_SIZE));
         set(LAP_STEP, step != null ? session.index + 1 : 0);
         set(LAP_AMBIENT, ambient != null ? ambient : NO_TEMPERATURE);
@@ -189,7 +187,9 @@ class ActivityRecorder extends Recorder {
         set(WARNINGS, session.warnings);
         set(WARNING_SECONDS, session.warningTime);
         var saved = activity.save();
-        drop();
+        if (saved) {
+            drop();
+        }
         return saved;
     }
 
