@@ -35,6 +35,10 @@ def main(write):
     problems += [f'tools/rated-temperatures.json has {p}, which is not in manifest.xml' for p in rated if p not in products]
     problems += [f'{p}: {r["maxC"]} °C has no resource folder' for p, r in rated.items()
                  if r['maxC'] != LOWEST and r['maxC'] not in FOLDERS]
+    for folder, most in {'resources': LOWEST, **{f: m for m, f in FOLDERS.items()}}.items():
+        said = re.findall(r'<string id="RatedMax">([^<]*)</string>', open(f'{folder}/rated/rated.xml', encoding='utf-8').read())
+        if said != [str(most)]:
+            problems.append(f'{folder}/rated/rated.xml says {said}, not {most}')
     if not problems:
         lines = ['# The products rated above the lowest, 45 °C. Regenerate with: make rated']
         lines += [f'{p}.resourcePath = $({p}.resourcePath);{FOLDERS[rated[p]["maxC"]]}'

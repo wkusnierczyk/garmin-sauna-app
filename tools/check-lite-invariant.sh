@@ -93,6 +93,6 @@ done
 
 if [ $status -ne 0 ]; then
     echo
-    echo "A Premium-only change reached Lite. It must not: see \"Editions\" in README.md."
+    echo "A Premium-only change reached Lite. It must not: see \"Three builds\" in docs/development.md."
 fi
 exit $status

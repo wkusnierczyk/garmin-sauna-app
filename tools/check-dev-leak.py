@@ -83,8 +83,30 @@ def setting(text, key):
     return [line.split('=', 1)[1].strip() for line in lines if re.match(r'\s*' + re.escape(key) + r'\s*=', line)]
 
 
+# What each build leaves out, exactly: an exclusion lost or swapped compiles the wrong edition, or the
+# replay's made-up heart rate, and everything still builds.
+EXCLUSIONS = {'lite.jungle': {'premium', 'dev'}, 'premium.jungle': {'lite', 'dev'},
+              'dev.jungle': {'lite', 'premium', 'store'}, 'replay.jungle': {'live'},
+              'capture.jungle': {'premium', 'dev'}, 'monkey.jungle': set()}
+# The folders of the builds that are never released, which no store build may name.
+PRIVATE = ('dev', 'replay', 'capture')
+
+
+def check_exclusions():
+    for name, want in EXCLUSIONS.items():
+        got = {a for v in setting(open(name).read(), 'base.excludeAnnotations') for a in v.split(';')}
+        got -= {'$(base.excludeAnnotations)', ''}
+        check(got == want, f'{name} must exclude exactly {sorted(want)}' + ('' if got == want else f', not {sorted(got)}'))
+    for name in ('monkey.jungle', *STORE):
+        values = [p for line in open(name).read().splitlines() if re.match(r'\s*\w+\.(source|resource)Path\s*=', line)
+                  for p in line.split('#', 1)[0].split('=', 1)[1].split(';')]
+        named = sorted({p.strip().split('/')[0] for p in values} & set(PRIVATE))
+        check(not named, f'{name} must name nothing under {", ".join(PRIVATE)}' + (f': {named}' if named else ''))
+
+
 def check_jungles():
     print('The jungles:')
+    check_exclusions()
     for name in STORE:
         text = open(name).read()
         code = '\n'.join(line.split('#', 1)[0] for line in text.splitlines())
@@ -162,7 +184,7 @@ def name_problem(path, bundle_id, ids, beta_id):
         return None
     store = STORE_NAME_RE.match(name)
     if not store:
-        return (f'{path} must be named as make export or make beta names a bundle: '
+        return (f'{path} must be named as make export names a bundle: '
                 + ', '.join(f'{app}-<version>.iq' for app in STORE_BUNDLES) + ' or <app>-<version>-beta.iq')
     app = store.group(1)
     if normal(bundle_id) != normal(ids.get(app)):
