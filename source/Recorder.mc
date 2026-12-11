@@ -8,26 +8,34 @@ class Recorder {
     function initialize() {
     }
 
-    // A new session, its first lap being this one.
-    function begin(session as Session, settings as Settings) as Void {
+    // A new session, its first lap being this one. Whether the recording started.
+    function begin(session as Session, settings as Settings) as Boolean {
+        return true;
     }
 
     // The timer stops, and goes on.
     function pause() as Void {
     }
 
-    function resume() as Void {
+    // Whether it did.
+    function resume() as Boolean {
+        return true;
     }
 
     // A second is about to be counted.
     function second(session as Session, heart as HeartRate) as Void {
     }
 
-    // The session moved on to another step or phase.
+    // The session moved on to another step or phase, and a lap ended.
     function lap(session as Session) as Void {
     }
 
-    // Whether it was saved. The session has finished.
+    // What the lap under way says has changed: the settings, or the phase, when the one before it
+    // was left in its first second and so leaves no lap.
+    function describe(session as Session, settings as Settings) as Void {
+    }
+
+    // Whether it was saved; if not, it is kept, and may be tried again. The session has finished.
     function save(session as Session) as Boolean {
         return true;
     }
