@@ -35,7 +35,7 @@ def value(data, base, order):
 def messages(data):
     """Each data message as (number, {name: value}), the developer fields under their own names."""
     head, size = data[0], struct.unpack('<I', data[4:8])[0]
-    at, end, layouts, described = head, head + size, {}, {}
+    at, end, layouts, described, clock = head, head + size, {}, {}, 0
     while at < end:
         header = data[at]
         at += 1
@@ -63,6 +63,12 @@ def messages(data):
             at += length
             if got is not None:
                 out[name + (f' ({units})' if units else '')] = round(got, 2) if isinstance(got, float) else got
+        if raw.get(253) is not None:
+            clock = raw[253]
+        elif header & 0x80:
+            # A compressed header carries the time's last five bits, and the layout has no time.
+            clock += (header - clock) & 0x1F
+            raw[253] = clock
         if number == FIELD:
             described[raw[0], raw[1]] = (raw[3], raw[2], raw.get(8) or '')
         elif number in OWN:

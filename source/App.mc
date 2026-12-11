@@ -77,23 +77,30 @@ class App extends Application.AppBase {
             return;
         }
         var now = System.getTimer();
-        for (var n = _ticker.due(now) * Inputs.pace(); n > 0; n--) {
-            var reading = _sensors.heartRate();
-            flow.second(reading, now);
-            Probe.second(flow, _sensors, reading);
-        }
+        pass(flow, now);
         flow.pulse(now);
         pace(flow.lively(now) ? LIVELY : CALM);
         WatchUi.requestUpdate();
     }
 
-    // A button, from the delegate.
+    // The seconds gone by since the last look at the clock.
+    private function pass(flow as Flow, now as Number) as Void {
+        for (var n = _ticker.due(now) * Inputs.pace(); n > 0; n--) {
+            var reading = _sensors.heartRate(now);
+            flow.second(reading, now);
+            Probe.second(flow, _sensors, reading);
+        }
+    }
+
+    // A button, from the delegate. The time before it belongs to what it ends.
     function press(button as Number) as Void {
         var flow = _flow;
         if (flow == null) {
             return;
         }
-        var now = System.getTimer(), was = flow.screen, noticed = flow.noticed;
+        var now = System.getTimer();
+        pass(flow, now);
+        var was = flow.screen, noticed = flow.noticed;
         flow.press(button, now);
         if (flow.noticed && !noticed) {
             Storage.setValue(NOTICED, true);
@@ -101,9 +108,14 @@ class App extends Application.AppBase {
         if (flow.over) {
             System.exit();
         }
-        if (flow.screen == Flow.RUNNING && was != Flow.RUNNING) {
+        if (flow.screen == Flow.RUNNING && was == Flow.PAUSED) {
+            _ticker.resume(now);
+        } else if (flow.screen == Flow.RUNNING && was != Flow.RUNNING) {
             // The session's seconds start here, not at the timer's next turn.
             _ticker.restart(now);
+            Inputs.restart();
+        } else if (was == Flow.RUNNING && flow.screen != Flow.RUNNING) {
+            _ticker.pause();
         }
         pace(flow.lively(now) ? LIVELY : CALM);
         WatchUi.requestUpdate();

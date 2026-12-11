@@ -15,16 +15,18 @@ class LoggingRecorder extends Recorder {
         Recorder.initialize();
     }
 
-    function begin(session as Session, settings as Settings) as Void {
+    function begin(session as Session, settings as Settings) as Boolean {
         log.add("begin");
+        return true;
     }
 
     function pause() as Void {
         log.add("pause");
     }
 
-    function resume() as Void {
+    function resume() as Boolean {
         log.add("resume");
+        return true;
     }
 
     function second(session as Session, heart as HeartRate) as Void {
@@ -33,6 +35,10 @@ class LoggingRecorder extends Recorder {
 
     function lap(session as Session) as Void {
         log.add("lap");
+    }
+
+    function describe(session as Session, settings as Settings) as Void {
+        log.add("describe");
     }
 
     function save(session as Session) as Boolean {
@@ -188,10 +194,14 @@ module FlowTest {
         Test.assertEqual(flow.choices().toString(), [Flow.SAVE, Flow.DISCARD].toString());
         press(flow, [Flow.BACK] as Array<Number>);
         Test.assertEqualMessage(flow.screen, Flow.PAUSED, "there is nothing to go back to");
+        Test.assertEqualMessage(recorder.log.indexOf("lap"), -1, "steps skipped in their first second leave no laps");
         recorder.saves = false;
         press(flow, [Flow.START] as Array<Number>);
         Test.assertEqual(flow.screen, Flow.SAVED);
         Test.assert(!flow.saved);
+        recorder.saves = true;
+        press(flow, [Flow.START] as Array<Number>);
+        Test.assertMessage(flow.saved && !flow.over, "START tries again, and stays to say so");
         return true;
     }
 
@@ -243,6 +253,56 @@ module FlowTest {
         flow.apply(settings, Zones.fromMax(200));
         Test.assertEqual(flow.heart.zones[4], 180);
         Test.assertMessage(flow.warnAt == null, "off");
+        return true;
+    }
+
+    (:test)
+    function aChangeOfSettingsReachesTheLapUnderWay(logger as Test.Logger) as Boolean {
+        var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
+        flow.apply(new Settings(), Zones.fromMax(175));
+        Test.assertEqualMessage(recorder.log.size(), 0, "there is no session");
+        press(flow, [Flow.START, Flow.START] as Array<Number>);
+        flow.apply(new Settings(), Zones.fromMax(175));
+        Test.assertEqual(recorder.log.toString(), ["begin", "describe"].toString());
+        return true;
+    }
+
+    (:test)
+    function aPauseKeepsThePartOfASecondBeforeIt(logger as Test.Logger) as Boolean {
+        var ticker = new Ticker();
+        ticker.restart(0);
+        Test.assertEqual(ticker.due(1700), 1);
+        ticker.pause();
+        Test.assertEqual(ticker.due(9900), 8);
+        ticker.resume(20000);
+        Test.assertEqualMessage(ticker.due(20299), 0, "0.7 s before, 0.299 s after");
+        Test.assertEqual(ticker.due(20300), 1);
+        return true;
+    }
+
+    (:test)
+    function aReadingThatNoLongerComesIsNone(logger as Test.Logger) as Boolean {
+        var sensors = new Sensors();
+        Test.assert(sensors.heartRate(0) == null);
+        sensors.take(120, 33.5, 1000);
+        Test.assertEqual(sensors.heartRate(2000) as Object, 120);
+        Test.assertMessage(sensors.heartRate(1000 + Sensors.FRESH) == null, "it is stale");
+        Test.assert(sensors.temperature(1000 + Sensors.FRESH) == null);
+        return true;
+    }
+
+    // drawArc draws a whole circle between two equal degrees.
+    (:test)
+    function noStretchOfTheRingIsTakenForAWholeCircle(logger as Test.Logger) as Boolean {
+        for (var i = 0; i < 900; i++) {
+            var ends = Arcs.whole(i * 360.0 / 900, (i + 1) * 360.0 / 900);
+            Test.assertMessage(ends != null && ends[0] != ends[1], "second " + i);
+            if (ends != null) {
+                Test.assert(ends[0] >= 0 && ends[0] < 360 && ends[1] >= 0 && ends[1] < 360);
+            }
+        }
+        Test.assert(Arcs.whole(0, 360) == null);
+        Test.assertEqual((Arcs.whole(0, 90.0) as [Number, Number]).toString(), [90, 0].toString());
         return true;
     }
 

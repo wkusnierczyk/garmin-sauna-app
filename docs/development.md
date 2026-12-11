@@ -72,12 +72,13 @@ container. Rerun it when a screen changes.
 
 - **Measurements:** hold UP during a session. The heart rate raw and smoothed, the temperature inside
   the watch, how much it moves, the time to draw a screen (last and longest), the battery and the memory.
-- **A log:** the same every ten seconds, as comma-separated lines under a header. `make sideload` creates
+- **A log:** the same every ten seconds, as comma-separated lines under a header, and every button, tap
+  and swipe as it arrives. `make sideload` creates
   the file the watch needs for it, `GARMIN/Apps/LOGS/SaunaAppDev.TXT`; copy it off the watch after a
   session.
 - **A replay:** the simulator has no heart rate or temperature of its own, so `make run REPLAY=1` plays a
-  recorded session in the sensors' place (`replay/`), ten times as fast. `tools/make-replay.py` writes
-  the recording. The replay is never sideloaded.
+  recorded session in the sensors' place (`replay/`), ten times as fast, from its start when the session starts.
+  `tools/make-replay.py` writes the recording. The replay is never sideloaded.
 
 None of this is in a store build: `make check-store` builds all three and searches the store ones for it.
 

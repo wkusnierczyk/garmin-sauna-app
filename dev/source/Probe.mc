@@ -71,7 +71,7 @@ module Probe {
 
     function second(flow as Flow, sensors as Sensors, reading as Number?) as Void {
         raw = reading;
-        temperature = sensors.temperature();
+        temperature = sensors.temperature(System.getTimer());
         smooth = flow.heart.smooth.toFloat();
         fast = flow.heart.fast.toFloat();
         var free = System.getSystemStats().freeMemory;
@@ -107,6 +107,12 @@ module Probe {
         if (ms > longestDraw) {
             longestDraw = ms;
         }
+    }
+
+    // Each button, tap and swipe as it arrives, with the time in ms and the key's number, -1 for
+    // none: which events a watch sends for a press, a hold or water on the screen is for M0 to see.
+    function event(name as String, key as Number) as Void {
+        System.println("# " + System.getTimer() + " " + name + " " + key);
     }
 
     function open() as Void {

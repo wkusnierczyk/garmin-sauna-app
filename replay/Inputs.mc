@@ -23,6 +23,11 @@ module Inputs {
         return new ReplaySensors(load());
     }
 
+    // The recording starts with the session, however long the menus took.
+    function restart() as Void {
+        load().restart();
+    }
+
     function pace() as Number {
         return load().pace;
     }
@@ -40,6 +45,11 @@ class Recording {
     function initialize(data as Dictionary<String, Object>) {
         pace = data["pace"] as Number;
         _rows = data["rows"] as Array<Array<Number>>;
+    }
+
+    function restart() as Void {
+        _at = 0;
+        _second = 0;
     }
 
     // The row for the next second; the last one stays.
@@ -70,14 +80,14 @@ class ReplaySensors extends Sensors {
     function stop() as Void {
     }
 
-    // Read once for each second of the session, so it is what moves the recording on.
-    function heartRate() as Number? {
+    // Read once for each of the app's seconds, so it is what moves the recording on.
+    function heartRate(now as Number) as Number? {
         var row = _recording.next();
         _row = row;
         return row[1] > 0 ? row[1] : null;
     }
 
-    function temperature() as Float? {
+    function temperature(now as Number) as Float? {
         var row = _row;
         return row != null ? row[2] / 10.0 : null;
     }
