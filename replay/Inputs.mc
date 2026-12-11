@@ -28,6 +28,11 @@ module Inputs {
         load().restart();
     }
 
+    // And waits while it is paused, so that a pause changes nothing in what comes after it.
+    function hold(paused as Boolean) as Void {
+        load().held = paused;
+    }
+
     function pace() as Number {
         return load().pace;
     }
@@ -41,6 +46,7 @@ class Recording {
     private var _rows as Array<Array<Number>>;
     private var _at as Number = 0;
     private var _second as Number = 0;
+    var held as Boolean = false;
 
     function initialize(data as Dictionary<String, Object>) {
         pace = data["pace"] as Number;
@@ -50,6 +56,7 @@ class Recording {
     function restart() as Void {
         _at = 0;
         _second = 0;
+        held = false;
     }
 
     // The row for the next second; the last one stays.
@@ -57,7 +64,9 @@ class Recording {
         while (_at + 1 < _rows.size() && _rows[_at + 1][0] <= _second) {
             _at++;
         }
-        _second++;
+        if (!held) {
+            _second++;
+        }
         return _rows[_at];
     }
 
