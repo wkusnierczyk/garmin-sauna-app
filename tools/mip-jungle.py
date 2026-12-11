@@ -3,6 +3,7 @@
 
     python3 tools/mip-jungle.py            (make check-mip: exits 1 if the mapping is not current)
     python3 tools/mip-jungle.py --write    (make mip: rewrite the mapping)
+    python3 tools/mip-jungle.py --palettes (make check-palettes: the colours; needs no device definitions)
 
 A 64-colour MIP screen draws each channel in one of four levels and blends no alpha, so the app draws
 there with its own palette, resources-mip/palette, which overrides resources/palette's (source/Palette.mc),
@@ -17,6 +18,8 @@ Needs nothing but Python 3 and the device definitions the SDK manager downloads 
 finds them: macOS's, then Linux's, or CIQ_DEVICES).
 """
 import importlib.util
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -72,7 +75,31 @@ def replaced(text, products):
     return '\n'.join(lines) + '\n'
 
 
+def palette_problems():
+    """What is wrong with the two palettes: the app takes each colour by name and ends if one is
+    missing, and a MIP colour must be one of the 64, or the screen picks another."""
+    full = json.loads((REPO / 'resources/palette/palette.json').read_text())
+    mip = json.loads((REPO / FOLDER / 'palette/palette.json').read_text())
+    used = set(re.findall(r'named\("(\w+)"\)', (REPO / 'source/Palette.mc').read_text()))
+    out = []
+    for path, colours in (('resources/palette', full), (f'{FOLDER}/palette', mip)):
+        if set(colours) != used:
+            out.append(f'{path}: not the colours source/Palette.mc takes: {sorted(set(colours) ^ used)}')
+        out += [f'{path}: {n} is {c!r}, not six hex digits' for n, c in colours.items()
+                if not re.fullmatch('[0-9A-F]{6}', str(c))]
+    out += [f'{FOLDER}/palette: {n} is {c}, which a 64-colour screen does not have' for n, c in mip.items()
+            if not re.fullmatch('(00|55|AA|FF){3}', str(c))]
+    return out
+
+
 def main(argv):
+    if '--palettes' in argv[1:]:
+        problems = palette_problems()
+        for p in problems:
+            print(f'  FAIL  {p}')
+        if not problems:
+            print('  OK    both palettes have the colours the app takes, and the MIP one only colours of the 64')
+        return 1 if problems else 0
     write = '--write' in argv[1:]
     jungle = REPO / 'monkey.jungle'
     text = jungle.read_text()
