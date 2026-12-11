@@ -1,0 +1,5 @@
+The first version.
+- Tracker: log sauna, cold and rest as they happen
+- Program: follow one of ten plans
+- Heart rate with its zone, and a warning at a level you choose
+- A Garmin activity with a lap for every phase
