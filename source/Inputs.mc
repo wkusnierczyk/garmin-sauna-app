@@ -14,6 +14,10 @@ module Inputs {
     function restart() as Void {
     }
 
+    // It is paused, or goes on.
+    function hold(paused as Boolean) as Void {
+    }
+
     // How many of the session's seconds each real one counts for.
     function pace() as Number {
         return 1;
