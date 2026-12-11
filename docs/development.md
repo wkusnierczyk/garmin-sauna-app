@@ -9,6 +9,7 @@ make help                        # every target and variable
 make build                       # SaunaAppDev.prg, the development build, for the epix Pro (Gen 2) 47 mm
 make build EDITION=lite DEVICE=fenix7x
 make run                         # build and load into the simulator
+make run REPLAY=1                # the same, with a recorded session played ten times as fast
 make test                        # the unit tests, in the simulator
 make sideload                    # build for the watch connected by USB and copy it over
 make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.iq
@@ -67,6 +68,20 @@ first. Never put the app's own output into `Golden.mc`.
 `make screens` poses every screen (`capture/`) and captures it on one AMOLED and one MIP watch, in a
 container. Rerun it when a screen changes.
 
+## The development build's instruments
+
+- **Measurements:** hold UP during a session. The heart rate raw and smoothed, the temperature inside
+  the watch, how much it moves, the time to draw a screen (last and longest), the battery and the memory.
+- **A log:** the same every ten seconds, as comma-separated lines under a header, and every button, tap
+  and swipe as it arrives. `make sideload` creates
+  the file the watch needs for it, `GARMIN/Apps/LOGS/SaunaAppDev.TXT`; copy it off the watch after a
+  session.
+- **A replay:** the simulator has no heart rate or temperature of its own, so `make run REPLAY=1` plays a
+  recorded session in the sensors' place (`replay/`), ten times as fast, from its start when the session starts.
+  `tools/make-replay.py` writes the recording. The replay is never sideloaded.
+
+None of this is in a store build: `make check-store` builds all three and searches the store ones for it.
+
 ## The recording
 
 A session is a Garmin activity with a lap for every step or phase. The fields Garmin has no place for
@@ -112,6 +127,7 @@ placeholders, not safe limits.**
 | `premium/`, `dev/` | what only those builds have |
 | `programs/` | the built-in programs |
 | `capture/` | the build `make screens` photographs |
+| `replay/` | the recorded session `REPLAY=1` plays |
 | `resources/`, `resources-round-*/` | strings, settings, colours, and the fonts for each screen |
 | `resources-mip/` | the colours of the 64-colour screens |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |

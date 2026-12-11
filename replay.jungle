@@ -1,0 +1,11 @@
+# The replay: the development build with a recorded session played in the sensors' place (make run
+# REPLAY=1; design/design.md §19). For the simulator, which has no heart rate or temperature of its
+# own. Layered between monkey.jungle and dev.jungle:
+#
+#   monkeyc -f "monkey.jungle;replay.jungle;dev.jungle" ...
+#
+# It leaves out (:live), source/Inputs.mc, and has replay/Inputs.mc instead.
+
+base.sourcePath = $(base.sourcePath);replay
+base.excludeAnnotations = $(base.excludeAnnotations);live
+base.resourcePath = $(base.resourcePath);replay/resources

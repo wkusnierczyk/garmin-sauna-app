@@ -19,7 +19,7 @@ class App extends Application.AppBase {
     private const NOTICED = "noticed";
 
     private var _flow as Flow? = null;
-    private var _sensors as Sensors = new Sensors();
+    private var _sensors as Sensors = Inputs.sensors();
     private var _ticker as Ticker = new Ticker();
     private var _timer as Timer.Timer = new Timer.Timer();
     private var _pace as Number = 0;
@@ -34,6 +34,7 @@ class App extends Application.AppBase {
         flow.noticed = Storage.getValue(NOTICED) != null;
         _flow = flow;
         _sensors.start(settings.wear);
+        Probe.start();
         _ticker.restart(System.getTimer());
         pace(CALM);
         return [new SaunaView(flow), new SaunaDelegate(flow, self)];
@@ -44,6 +45,7 @@ class App extends Application.AppBase {
         if (flow != null) {
             _timer.stop();
             flow.close();
+            Probe.stop();
             _sensors.stop();
         }
     }
@@ -75,21 +77,30 @@ class App extends Application.AppBase {
             return;
         }
         var now = System.getTimer();
-        for (var n = _ticker.due(now); n > 0; n--) {
-            flow.second(_sensors.heartRate(), now);
-        }
+        pass(flow, now);
         flow.pulse(now);
         pace(flow.lively(now) ? LIVELY : CALM);
         WatchUi.requestUpdate();
     }
 
-    // A button, from the delegate.
+    // The seconds gone by since the last look at the clock.
+    private function pass(flow as Flow, now as Number) as Void {
+        for (var n = _ticker.due(now) * Inputs.pace(); n > 0; n--) {
+            var reading = _sensors.heartRate(now);
+            flow.second(reading, now);
+            Probe.second(flow, _sensors, reading);
+        }
+    }
+
+    // A button, from the delegate. The time before it belongs to what it ends.
     function press(button as Number) as Void {
         var flow = _flow;
         if (flow == null) {
             return;
         }
-        var now = System.getTimer(), was = flow.screen, noticed = flow.noticed;
+        var now = System.getTimer();
+        pass(flow, now);
+        var was = flow.screen, noticed = flow.noticed;
         flow.press(button, now);
         if (flow.noticed && !noticed) {
             Storage.setValue(NOTICED, true);
@@ -97,9 +108,14 @@ class App extends Application.AppBase {
         if (flow.over) {
             System.exit();
         }
-        if (flow.screen == Flow.RUNNING && was != Flow.RUNNING) {
+        if (flow.screen == Flow.RUNNING && was == Flow.PAUSED) {
+            _ticker.resume(now);
+        } else if (flow.screen == Flow.RUNNING && was != Flow.RUNNING) {
             // The session's seconds start here, not at the timer's next turn.
             _ticker.restart(now);
+            Inputs.restart();
+        } else if (was == Flow.RUNNING && flow.screen != Flow.RUNNING) {
+            _ticker.pause();
         }
         pace(flow.lively(now) ? LIVELY : CALM);
         WatchUi.requestUpdate();
@@ -125,7 +141,9 @@ class SaunaView extends WatchUi.View {
     function onUpdate(dc as Graphics.Dc) as Void {
         var screens = _screens;
         if (screens != null) {
-            screens.draw(dc, _flow, System.getTimer());
+            var now = System.getTimer();
+            screens.draw(dc, _flow, now);
+            Probe.drawn(System.getTimer() - now);
         }
     }
 

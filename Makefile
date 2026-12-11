@@ -40,9 +40,21 @@ else ifeq ($(EDITION),dev)
 else
   $(error EDITION must be lite, premium or dev, not "$(EDITION)")
 endif
+# The replay (replay.jungle): the development build with a recorded session in the sensors' place,
+# for the simulator alone. From the command line only, as EDITION.
+## 1 plays a recorded session instead of the sensors, in the simulator [with EDITION=dev]
+REPLAY ?=
+ifneq ($(findstring environment,$(origin REPLAY)),)
+  override REPLAY :=
+endif
+ifeq ($(REPLAY),1)
+  ifneq ($(EDITION),dev)
+    $(error REPLAY=1 is the development build's, not EDITION=$(EDITION)'s)
+  endif
+endif
 # The edition's jungle comes last, always: it appends its exclusions (monkey.jungle).
-JUNGLES := monkey.jungle;$(EDITION).jungle
-OUTPUT  := $(APP).prg
+JUNGLES := monkey.jungle;$(if $(filter 1,$(REPLAY)),replay.jungle;)$(EDITION).jungle
+OUTPUT  := $(APP)$(if $(filter 1,$(REPLAY)),-replay).prg
 ## 1 builds a release .prg, as export does: no debug information, comparable byte for byte
 RELEASE ?=
 # Held in a variable so that make -n does not run the sub-make.
@@ -125,7 +137,7 @@ TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export fonts font-sources check-fonts icons check-icons \
-        screens mip check-mip rated check-rated programs check-programs golden check-golden \
+        screens mip check-mip rated check-rated programs check-programs replay golden check-golden \
         check check-manifests check-lite check-dev-leak check-store test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
 
@@ -185,6 +197,7 @@ BACKOFF ?= 5
 # watch identified, or, if the watch answers but cannot be identified, is built for as asked.
 ## Build for the connected watch, or for DEVICE if it cannot be identified, and copy it over USB, retrying with backoff (MTP; brew install libmtp) [DEVICE EDITION DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
 sideload:
+	@test "$(REPLAY)" != 1 || { echo "The replay is for the simulator: it would show a made-up heart rate on a watch."; exit 1; }
 	$(require_sdk)
 	$(require_key)
 	@tools/sideload.sh wait "$(WAIT)" "$(EVERY)" || exit 1
@@ -346,6 +359,10 @@ programs:
 check-programs:
 	@echo "Checking the built-in programs..."
 	@python3 tools/make-programs.py --check
+
+## Rewrite the replay's recording, replay/resources/recording.json
+replay:
+	@python3 tools/make-replay.py
 
 # The watch is tested against the simulator's output, never its own (design/design.md §19).
 ## Regenerate source/tests/Golden.mc from design/simulations/watch.html (needs Node.js)

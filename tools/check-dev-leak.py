@@ -17,8 +17,8 @@ Lite or the Premium binary. Three checks:
      string constant (the storage keys, the menu labels) and every other string of six
      characters or more (the labels and sublabels, the log lines), and in each .xml file
      under dev/, every string and property id. A .prg holds a string as 0x01, its length in
-     two bytes, the text and a zero byte, and that whole record is what is searched for, so
-     that a two-letter storage key cannot match by chance, nor a label match inside a
+     two bytes, the text and a zero byte, or inside an array of literals without the 0x01 and
+     with the zero byte counted, and those whole records are what is searched for, so that a two-letter storage key cannot match by chance, nor a label match inside a
      longer name.
 
      SaunaAppDev.prg, when it is there, is the control: it must hold every one of the
@@ -61,7 +61,7 @@ DEV_PRG = 'SaunaAppDev.prg'
 MIN_LENGTH = 6
 # The fewest strings the sources must yield, or the parsing is taken to be broken. Raise it as
 # the development build grows.
-MIN_MARKERS = 2
+MIN_MARKERS = 10
 
 # Strings of the development build that a store build may hold too, each with its reason.
 ALLOWED = {}
@@ -121,13 +121,16 @@ def markers():
     return sorted(found - set(ALLOWED))
 
 
-def record(text):
+def records(text):
+    """The ways a .prg holds a string: in the string table, and inside an array of literals, where
+    the length counts the zero byte (read from SDK 9.3.0's output)."""
     data = text.encode('utf-8')
-    return b'\x01' + struct.pack('>H', len(data)) + data + b'\x00'
+    return (b'\x01' + struct.pack('>H', len(data)) + data + b'\x00',
+            struct.pack('>H', len(data) + 1) + data + b'\x00')
 
 
 def present(binary, strings):
-    return [s for s in strings if record(s) in binary]
+    return [s for s in strings if any(r in binary for r in records(s))]
 
 
 # The store bundles' names, as make export writes them, and the manifest whose id each must carry.
