@@ -110,12 +110,14 @@ class App extends Application.AppBase {
         }
         if (flow.screen == Flow.RUNNING && was == Flow.PAUSED) {
             _ticker.resume(now);
+            Inputs.hold(false);
         } else if (flow.screen == Flow.RUNNING && was != Flow.RUNNING) {
             // The session's seconds start here, not at the timer's next turn.
             _ticker.restart(now);
             Inputs.restart();
         } else if (was == Flow.RUNNING && flow.screen != Flow.RUNNING) {
             _ticker.pause();
+            Inputs.hold(true);
         }
         pace(flow.lively(now) ? LIVELY : CALM);
         WatchUi.requestUpdate();
