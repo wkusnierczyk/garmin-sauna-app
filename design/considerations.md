@@ -4,6 +4,8 @@
 **Date:** 2026-10-08  
 **Repo:** https://github.com/wkusnierczyk/garmin-sauna-app
 
+These are the first notes, kept as history. Where they differ from [design.md](design.md), the design document is authoritative.
+
 ## Contents
 
 - [Overview](#overview)
