@@ -52,8 +52,8 @@ with the owner before the first code lands.
 
 - `main` is protected: every change goes through a PR, which the owner merges.
 - The playbook's PR steps apply (`reference/tracking.md`, *Opening and landing a PR*): title prefix,
-  labels, `Closes #N`, then the reviews, which Claude runs unasked: Codex first, locally
-  (`~/dev/garmin/playbook/tools/codex-review.sh`, `codex exec` read-only; not the `@codex review`
-  connector), then the independent review (step 9).
+  labels, `Closes #N`; Copilot's review of every push (step 8); then the reviews Claude runs unasked
+  (step 9): Codex first, locally (`~/dev/garmin/playbook/tools/codex-review.sh`, `codex exec`
+  read-only; not the `@codex review` connector), then the independent review.
 - `Co-Authored-By:` trailers stay. **No Claude session links** in commits, PR bodies or comments:
   the repository is public.
