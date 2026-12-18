@@ -1630,14 +1630,22 @@ function settingsChanged() {
   for (const inp of document.querySelectorAll('input[name="wear"], input[name="edition"]')) inp.checked = cfg[inp.name] === inp.value;
   S.sel.settings = Math.min(S.sel.settings, menuRows().length - 1);
   // A program opened before the change may no longer be listed (another edition, or switched off): it
-  // is closed, as on the watch, and the list starts again at its top.
+  // is closed, as on the watch, from its detail or from the notice before it starts, and the list
+  // starts again at its top. One still listed stays open and selected (design.md §8).
   const listed = listedPrograms();
   S.sel.progs = Math.max(0, Math.min(S.sel.progs, listed.length - 1));
+  if (S.prog && listed.includes(S.prog)) S.sel.progs = listed.indexOf(S.prog);
   if (S.prog && !listed.includes(S.prog)) {
     S.prog = null; S.sel.progs = 0;
     if (S.screen === 'prog') go('progs');
     if (S.menuFrom === 'prog') S.menuFrom = 'progs';
   }
+  if (S.screen === 'notice' && S.pending && S.pending.prog && !listed.includes(S.pending.prog)) {
+    S.pending = null; S.prog = null; S.sel.progs = 0;
+    go('progs');
+  }
+  // Lite has no Programs menu: switched to Lite inside Premium's, the watch shows Lite's settings.
+  if (S.screen === 'progmenu' && !premium()) { S.sel.settings = 0; go('settings'); }
   renderPrograms();
   S.sel.pause = Math.min(S.sel.pause, LISTS.pause.items().length - 1);
   warnIn.value = cfg.warnBpm;
