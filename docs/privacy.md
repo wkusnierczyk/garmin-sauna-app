@@ -16,10 +16,10 @@ alone: there is no companion, no account and no server.
 When you save a session, the app saves a Garmin activity on the watch (permissions Fit and FitContributor).
 It holds what Garmin records in any activity, such as the time and your heart rate, and the app's own
 fields: the phases and their laps, the heart rate zone, the temperature inside the watch, the program's
-name and the temperature it states or the one in your settings, whether you wear the watch or a strap,
+identifier and the temperature it states or the one in your settings, whether you wear the watch or a strap,
 the time in heat, cold and rest, and the heart rate warnings. It does not record where you are.
 
-A session you discard is not saved. If the app is closed during a session, the session so far is saved.
+A session you discard is not saved. If the app is closed during a session, it tries to save the session so far.
 
 On the watch the app also keeps your settings, and a note that you have seen what temperature the watch
 is rated for.

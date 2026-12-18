@@ -27,7 +27,7 @@ SETTINGS
 In Garmin Connect, and on the watch: hold UP before a session. Zones, warning level, summary, your usual sauna, which programs are listed, and whether to record as other or cardio.
 
 WATCHES
-Round Garmin watches with five buttons and Connect IQ 5 or newer.
+Selected round Garmin watches with five buttons and Connect IQ 5 or newer: the store lists which.
 
 FONTS
 Barlow Semi Condensed and Inconsolata, under the SIL Open Font License.
