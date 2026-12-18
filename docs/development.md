@@ -132,6 +132,7 @@ placeholders, not safe limits.**
 | `resources-mip/` | the colours of the 64-colour screens |
 | `resources-rated-*/` | the rated temperature of the watches not rated to 45 °C |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |
+| `store/<edition>/` | the store listing's texts |
 | `docs/` | these pages |
 | `tools/` | the checks and generators `make` runs |
 
