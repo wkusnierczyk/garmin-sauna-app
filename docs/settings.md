@@ -16,6 +16,9 @@ a session. There, START steps to the next value.
 | Record as | other; cardio. Cardio may count towards training load | other |
 | Programs | which of the ten built-in programs are listed, at most eight | the first five |
 
+The phone takes any number in a range. The watch steps by five through the usual part of it: 140 to
+210 bpm for the max heart rate, 120 to 200 for the warning, 40 to 110 °C for the sauna.
+
 Zones from the max heart rate start at 50, 60, 70, 80 and 90 % of it.
 
 Before the first session with the watch on the wrist, the app says what temperature Garmin rates the

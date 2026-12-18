@@ -16,7 +16,7 @@ make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.i
 make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
 make screens                     # every screen, captured into docs/images (needs Docker)
-make check                       # every consistency check that needs no SDK
+make check                       # the consistency checks that need only Python
 make check-store                 # nothing of the development build is in a store build
 ```
 
@@ -130,6 +130,25 @@ placeholders, not safe limits.**
 | `replay/` | the recorded session `REPLAY=1` plays |
 | `resources/`, `resources-round-*/` | strings, settings, colours, and the fonts for each screen |
 | `resources-mip/` | the colours of the 64-colour screens |
+| `resources-rated-*/` | the rated temperature of the watches not rated to 45 °C |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |
 | `docs/` | these pages |
 | `tools/` | the checks and generators `make` runs |
+
+## CI
+
+`.github/workflows/build.yml` runs on every push to `main` and `dev-*` and on every pull request: the checks
+that need no SDK, all three builds for one product per screen size with the store bundles, and the unit
+tests on an AMOLED and a MIP watch. The last two run in the family's private tester image, so the
+repository needs read access on that package.
+
+## Releases
+
+1. Lite is always released, and Premium once `store/premium/` exists. Each released edition has its store text, `store/<edition>/description.txt`, and one with a new version its
+   `whats-new-<version>.txt`; `CHANGELOG.md` has a section `## X.Y.Z -- YYYY-MM-DD`. `make check-release
+   VERSION=X.Y.Z` says what is missing.
+2. A `v*` tag on `main` runs `.github/workflows/release.yml`, which exports each edition's bundle into a
+   draft release, signed with the key in the environment `release`: the secret `DEVELOPER_KEY`, base64 of
+   the DER file. The environment exists and admits only `v*` tags; the secret is still to be set:
+   `base64 < ../garmin-keys/developer_key | gh secret set DEVELOPER_KEY --env release`.
+3. The owner reads the draft, publishes it, and uploads the bundles. An upload publishes at once.

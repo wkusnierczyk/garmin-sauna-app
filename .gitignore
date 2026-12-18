@@ -9,6 +9,7 @@ export/
 *.prg.*
 SaunaApp*-settings.json
 test_build-settings.json
+*-fit_contributions.json
 
 # The About page's build stamps, which make writes before every build (STAMP in the Makefile).
 /lite/resources-stamp/

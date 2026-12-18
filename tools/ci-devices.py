@@ -15,8 +15,8 @@ Families come from the SDK's own device definitions rather than from the resourc
 directory names, so a product added to the manifest is covered the moment it is added, with no second
 list here to forget. A product the manifest names and the definitions lack is an error, not a skip:
 that is exactly the state in which make export fails at release time, and CI is the place to hear of
-it first. Ferrata Demo's manifest lists the same products (make check-manifests), so this set is its
-too.
+it first. The three manifests list the same products (make check-manifests), so this set is
+every build's.
 
 The representative is the product in its family with the lowest Connect IQ version (the lowest
 connectIQVersion among its definition's partNumbers), the alphabetically first on a tie. Resources
