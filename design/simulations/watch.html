@@ -626,7 +626,7 @@ const ACTS = [
 const LISTS = {
   acts: { key: 'acts', items: () => ACTS },
   sauna: { key: 'sauna', items: () => [
-    { label: 'Tracker', sub: 'Log phases as you go', icon: 'tracker', color: K.heat },
+    { label: 'Tracker', sub: 'Time phases as you go', icon: 'tracker', color: K.heat },
     { label: 'Program', sub: `${listedPrograms().length} programs`, icon: 'program', color: K.heat },
   ] },
   progs: { key: 'progs', items: () => listedPrograms().map(p => ({ label: p.name, sub: `${p.rounds} rounds · ${fmtMin(p.total)}`, icon: 'program', color: K.heat })) },

@@ -13,7 +13,7 @@
     <string id="CompleteTitle">COMPLETE</string>
     <string id="SessionTitle">SESSION</string>
     <string id="Tracker">Tracker</string>
-    <string id="TrackerSub">Log phases as you go</string>
+    <string id="TrackerSub">Time phases as you go</string>
     <string id="Program">Program</string>
     <string id="ProgramCount">$1$ programs</string>
     <string id="NoPrograms">No programs chosen</string>
