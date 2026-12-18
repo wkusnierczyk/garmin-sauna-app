@@ -8,7 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Ubuntu+Mono:wght@400;700&display=swap">
 <style>
-/* Layout: instrument bench, same family as the Wrist Asteroids simulator. Device and button legend on the left, simulation knobs, programs and telemetry in a side rail; stacks on phones. */
+/* Layout: instrument bench, same family as the Wrist Asteroids simulator. Device and button legend on the left, simulation knobs, programs and telemetry in a side rail; stacks on phones.
+   With two columns the watch's column stays in view (sticky) while the rail scrolls, the watch sized to fit the window; the
+   button legend stays under it only while the column still fits, and otherwise moves to the top of the rail (playbook,
+   reference/mocks.md, "Simulators too"). Sticky holds only while .bench keeps align-items: start and no ancestor sets overflow. */
 :root {
   --bg: #e9e7e5;
   --panel: #f6f5f4;
@@ -53,8 +56,18 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 @media (max-width: 880px) { .bench { grid-template-columns: minmax(0, 1fr); } }
 
 .stage { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding-inline: 16px; padding-block: 34px 18px; display: grid; justify-items: center; gap: 22px; }
+/* Two columns: the watch's column stays in view, and the watch fits the window. 110px is the rest of the column: its sticky
+   gap above (12px), its padding and borders (54px), the page's padding below (36px), which the column cannot enter at the
+   page's end, and a little clearance. 100vh first, for a browser without dvh. One column: nothing sticky. */
+@media (min-width: 881px) {
+  .stage { position: sticky; top: 12px; }
+  .bench .watch { --size: min(330px, calc(100vh - 110px), 40vw); --size: min(330px, calc(100dvh - 110px), 40vw); }
+}
+.legend-box { width: 100%; max-width: 460px; display: grid; gap: 22px; justify-items: center; }
+.rail .legend-box { max-width: none; }
 .device { position: relative; padding-inline: 118px; }
-@media (max-width: 640px) { .device { padding-inline: 0; } .blabel { display: none; } }
+/* The labels beside the buttons need 118px a side: none on a phone, nor where two columns leave the watch's too narrow. */
+@media (max-width: 640px), (min-width: 881px) and (max-width: 1010px) { .device { padding-inline: 0; } .blabel { display: none; } }
 
 .watch {
   --size: min(330px, 72vw);
@@ -97,10 +110,13 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
   .watch.buzz { animation: none; box-shadow: 0 0 0 3px var(--accent), 0 14px 34px rgba(0,0,0,0.32); }
 }
 
-.legend { width: 100%; max-width: 460px; border-collapse: collapse; font-size: 14px; }
+/* One line a row, whatever the screen's actions say, so the legend keeps its height and never moves the column. */
+.legend { width: 100%; max-width: 460px; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.legend th, .legend td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend th:first-child { width: 80px; }
 .legend th { text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 0 8px 6px 0; border-bottom: 1px solid var(--line); }
 .legend td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.legend td:nth-child(2) { width: 110px; white-space: nowrap; }
+.legend th:nth-child(2) { width: 110px; }
 .legend kbd + kbd { margin-left: 4px; }
 .legend tr:last-child td { border-bottom: 0; }
 .legend .sys { color: var(--muted); }
@@ -175,11 +191,13 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
           <div class="screen"><canvas id="cv" width="454" height="454" aria-label="Watch screen"></canvas></div>
         </div>
       </div>
+      <div class="legend-box" id="legend-box">
       <table class="legend" id="legend" aria-label="Button actions on the current screen">
         <thead><tr><th>Button</th><th>Key</th><th id="legend-now">Now</th></tr></thead>
         <tbody></tbody>
       </table>
       <p class="hint keyhint">Actions fire on <code>onKey</code>, after release, as in the Asteroids model. UP waits for release so a long press can become <code>onMenu</code> without also scrolling.</p>
+      </div>
     </section>
 
     <aside class="rail">
@@ -1015,10 +1033,25 @@ function renderLegend() {
     l.innerHTML = '<b></b><span></span>';
     l.firstChild.textContent = `${name} · ${BTN_KEYS[btn].join(' ')}`;
     l.lastChild.textContent = act;
+    tr.children[2].title = act;
   }
   placeLabels();
 }
 window.addEventListener('resize', placeLabels);
+
+// The button legend stays under the watch while the sticky column still fits the window; otherwise it moves to the top of
+// the rail, as a card. In one column it is always under the watch, and nothing is sticky.
+const TWO_COLUMNS = window.matchMedia('(min-width: 881px)');
+function placeLegend() {
+  const box = document.getElementById('legend-box'), stage = document.querySelector('.stage'), rail = document.querySelector('.rail');
+  if (box.parentElement !== stage) { stage.append(box); box.classList.remove('card'); }
+  // The column's gap above it (12px), and the page's padding below it (36px), which it cannot enter at the page's end.
+  if (TWO_COLUMNS.matches && stage.getBoundingClientRect().height > window.innerHeight - 48) {
+    rail.prepend(box); box.classList.add('card');
+  }
+  placeLabels();
+}
+window.addEventListener('resize', placeLegend);
 
 // keyboard
 const heldKeys = {};
@@ -1714,7 +1747,7 @@ renderZones();
 renderWarn();
 renderLegend();
 log('app', '', 'watch face shown, press START');
-const boot = () => { placeLabels(); requestAnimationFrame(frame); };
+const boot = () => { placeLegend(); requestAnimationFrame(frame); };
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot, boot); else boot();
 })();
 </script>
