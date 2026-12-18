@@ -1,8 +1,8 @@
 # Sauna App. Design
 
 Status: Draft  
-Version: 0.2  
-Date: 2026-12-10  
+Version: 0.3  
+Date: 2026-12-18  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/garmin-sauna-app  
 Process: the Garmin playbook (wkusnierczyk/garmin-playbook), as adapted in [§20](#20-repository-build-and-release)  
@@ -12,6 +12,8 @@ Companion simulator: [simulations/companion.html](simulations/companion.html), a
 The product name is open. "Sauna" is used as a working title throughout. See [Risks and open questions](#21-risks-and-open-questions).
 
 Version 0.2 brings the design in line with the playbook, which grew out of the watch faces after 0.1 was written: on-watch settings (§8), storage limits measured on a watch (§12.4), devices and display types (§5.9), fonts (§5.7), testing against the simulator (§19), the privacy statement for the store (§17.5), and a new §20 on the repository, build and release, which renumbers the former §20 to §22 as §21 to §23. It also adds BLE beacons in sauna rooms as a later boundary source (§5.6).
+
+Version 0.3 adds the two editions, as the owner decided them on 2026-12-18 (§20.2, §21): Lite, free, fixes most settings and records no activity; Premium opens the settings and records the session as a Garmin activity (§5.1, §5.5, §8, §13.1).
 
 ## Contents
 
@@ -43,7 +45,7 @@ Version 0.2 brings the design in line with the playbook, which grew out of the w
 
 A Garmin Connect IQ app for sauna, cold plunge and contrast sessions, plus a companion that turns the recorded sessions into history, statistics, insights and programs.
 
-The watch app works on its own. It tracks sessions as they happen (Tracker mode) or guides the user through a planned sequence of steps (Program mode). It shows time and heart rate in a form readable through a fogged screen without glasses, warns when heart rate crosses a user-chosen level, and records the session as a Garmin activity.
+The watch app works on its own. It tracks sessions as they happen (Tracker mode) or guides the user through a planned sequence of steps (Program mode). It shows time and heart rate in a form readable through a fogged screen without glasses, warns when heart rate crosses a user-chosen level, and, in Premium, records the session as a Garmin activity (§20.2).
 
 The companion adds what a watch cannot do well: browsing history, detailed charts, building and sharing programs, and AI-generated insights and program suggestions.
 
@@ -132,10 +134,11 @@ Watch face ─START─► Activity list ─START on Sauna─► Mode list
                      └──────────────────► Running ◄─────────────────┘
                                           │  START
                                           ▼
-                                 Paused: Resume, Save, Discard
-                                          │ Save              │ Discard
+                       Paused: Resume, Save, Discard (Premium)
+                               Resume, End (Lite)
+                                          │ Save or End       │ Discard
                                           ▼                   ▼
-                                   Saved summary      Confirm ─► Watch face
+                                       Summary        Confirm ─► Watch face
                                           │ START or BACK
                                           ▼
                                      Watch face
@@ -143,7 +146,9 @@ Watch face ─START─► Activity list ─START on Sauna─► Mode list
 
 Before the first session with the watch on the wrist, START shows what the watch is rated for (§18) instead of starting; START again begins.
 
-When a program's last step ends, the pause menu opens as "Complete" with Save and Discard only.
+When a program's last step ends, the pause menu opens as "Complete" with Save and Discard only, or End only in Lite.
+
+**The session's end, per edition.** Premium records the session (§13.1): Save keeps it as a Garmin activity and shows the summary, and Discard asks first, then drops it. Lite records nothing: its pause menu offers Resume and End, End shows the summary, and once the summary is left nothing of the session is kept, on the watch or anywhere else. There is no Discard in Lite, since there is nothing to discard. If the app is closed during a session, Premium saves the session so far (§5.5); Lite just ends it.
 
 ### 5.2 Buttons
 
@@ -155,7 +160,7 @@ START and BACK act only when their key is down or has just been let go. The syst
 | Program detail | Begin | Programs | Scroll steps | Scroll steps |
 | Running | Pause | Lap: next phase (Tracker), skip step (Program) | Data page | Data page |
 | Paused | Select | Resume (not after Complete) | Previous | Next |
-| Saved summary | Done | Done | | |
+| Summary | Done | Done | | |
 
 Lists wrap around at both ends.
 
@@ -171,14 +176,14 @@ From the top: phase label in the phase colour (heat orange, cold blue, rest grey
 - **Timer:** remaining time in Program, elapsed phase time in Tracker. Monospaced, so digits never shift.
 - **Ring:** the outer ring is the step's progress, coloured by heart rate zone over time (§6.4). In Program one turn is the planned step. In Tracker one turn is a reference length (heat 15 min, cold 3 min, rest 15 min) until the phase runs over, then the ring rescales to the elapsed time.
 - **Heart rate block:** heart icon, value and zone badge ("Z4"), all in the zone colour. The block is a fixed-width box, sized for three digits and the badge, centred once. Content is right-aligned in it, so only the heart icon moves when the value gains a digit. The badge slot is reserved below zone 1.
-- **Not recording:** where the watch refuses to start the recording, "NOT RECORDING" replaces the step detail line.
+- **Not recording** (Premium): where the watch refuses to start the recording, "NOT RECORDING" replaces the step detail line. Lite starts no recording, so it never shows it.
 - **Second data page (UP or DOWN):** session totals for total time, heat, cold, rest and max heart rate. No zone strip here, because it collides with the ring.
 
-### 5.5 Saved summary
+### 5.5 Summary
 
-One header line, "Saved: <program name>", then five rows: time, rounds (or heat laps in Tracker; replaced by warning count and time when a warning fired), heat time, cold time, average and max heart rate. Labels get whatever width the value leaves, so they never overlap. Below the rows, the zone strip, spanning the same margins as the rows. A session the watch fails to save says "Not saved" instead, and START tries again.
+One header line, "Saved: <program name>" in Premium and "Ended: <program name>" in Lite, under a green tick, then five rows: time, rounds (or heat laps in Tracker; replaced by warning count and time when a warning fired), heat time, cold time, average and max heart rate. Labels get whatever width the value leaves, so they never overlap. Below the rows, the zone strip, spanning the same margins as the rows. A session the watch fails to save says "Not saved" instead, and START tries again (Premium; Lite saves nothing, so it cannot fail).
 
-Zone strip options (a setting, §8):
+Zone strip options (a Premium setting, §8; Lite always shows the time per zone):
 
 | Option | Shows |
 |---|---|
@@ -221,7 +226,7 @@ The fonts follow the playbook's pipeline (`reference/fonts.md`): a typeface from
 
 ### 5.8 Built-in programs on the watch
 
-The watch app bundles the built-in program library (§10.1). In Watch-only mode the user picks which built-ins appear on the watch in Connect IQ settings. In Connected mode the backend's selection replaces this (§12.3).
+The watch app bundles the built-in program library (§10.1). In Watch-only mode the Premium user picks which built-ins appear on the watch in Connect IQ settings, up to eight of the ten; Lite lists the first five, fixed, and carries no others. In Connected mode the backend's selection replaces this (§12.3).
 
 ### 5.9 Devices and display types
 
@@ -284,11 +289,11 @@ Each stretch of the ring takes the colour of the displayed zone at that time. A 
 | Off | None |
 | Zone 5 floor (default) | Lower cutoff of zone 5 |
 | Max HR | Max heart rate (the zone 5 ceiling) |
-| Custom | A bpm value the user enters |
+| Custom (Premium) | A bpm value the user enters |
 
 - **On** when the fast estimate reaches the threshold. **Off** when it falls 2 bpm below.
 - While on: vibration every 2.5 s, the screen flashes red at 2 Hz (under the 3 flashes per second photosensitivity limit), and a "HIGH HEART RATE" badge replaces the step detail line.
-- The saved summary records how many times the warning fired and for how long.
+- The summary shows how many times the warning fired and for how long, and Premium records it in the activity.
 
 ### 7.2 Other alerts
 
@@ -302,27 +307,30 @@ Alerts state what was measured. They do not tell the user what to do medically. 
 
 Edited in the Garmin Connect phone app, defined in `settings.xml` and `properties.xml`, read at start and in `onSettingsChanged()`. These settings work in every deployment mode.
 
-| Key | Values | Default |
-|---|---|---|
-| wear | wrist, strap | wrist |
-| zoneSource | watch zones, custom | watch zones |
-| maxHr | number (custom zones only) | from user profile |
-| warnAt | off, z5, max, custom | z5 |
-| warnBpm | number | 165 |
-| zoneStrip | perZone, timeline, both | perZone |
-| defaultSaunaType | finnish, finnishLoyly, steam, infrared | finnish |
-| defaultSaunaTemp | number, °C | 85 |
-| recordAs | generic, cardio | generic |
-| builtins | one toggle per built-in program (Watch-only mode) | first 5 on |
-| pairingCode | read-only text, shown when pairing (Connected mode) | |
+Lite fixes most of them and Premium opens them (owner, 2026-12-18, §20.2). Lite keeps what decides whether the readings are right and whether the watch is safe; every other setting has its default in Lite, fixed, and is in neither Lite's phone settings nor its menu on the watch.
+
+| Key | Values | Default | Lite | Premium |
+|---|---|---|---|---|
+| wear | wrist, strap | wrist | setting | setting |
+| zoneSource | watch zones, custom | watch zones | fixed: watch zones | setting |
+| maxHr | number (custom zones only) | from user profile | fixed: from user profile | setting |
+| warnAt | off, z5, max, custom | z5 | setting: off, z5, max | setting |
+| warnBpm | number | 165 | none: no custom level | setting |
+| zoneStrip | perZone, timeline, both | perZone | fixed: perZone | setting |
+| defaultSaunaType | finnish, finnishLoyly, steam, infrared | finnish | none: nothing is recorded | setting |
+| defaultSaunaTemp | number, °C | 85 | none: nothing is recorded | setting |
+| recordAs | generic, cardio | generic | none: nothing is recorded | setting |
+| builtins | one toggle per built-in program (Watch-only mode) | first 5 on | fixed: the first 5, and only they are in Lite | setting, up to 8 of the 10 |
+| pairingCode | read-only text, shown when pairing (Connected mode) | | | |
 
 Programs are not edited here. A program is a list of structured steps, and the settings UI is not built for editing lists of objects.
 
-**Every setting is also changeable on the watch** (the playbook's rule, never optional): a sideloaded app gets no phone settings at all. Holding UP in the app's lists (`onMenu`, §5.2) opens a `Menu2` with one item per setting, the current value as its sub-label, and select stepping to the next value. The menu's value lists sit next to each other in the code and follow `settings.xml`'s order. A new setting extends the menu in the same change. Number settings (`maxHr`, `warnBpm`, `defaultSaunaTemp`) step through a list of values on the watch; `builtins` is a submenu with one toggle per program; `pairingCode` is shown, not edited.
+**Every setting is also changeable on the watch** (the playbook's rule, never optional): a sideloaded app gets no phone settings at all. Holding UP in the app's lists (`onMenu`, §5.2) opens a `Menu2` with one item per setting of the edition, the current value as its sub-label, and select stepping to the next value. Lite's menu is Watch, Warn at and About; Premium's has every setting above, then Programs and About. The menu's value lists sit next to each other in the code and follow `settings.xml`'s order. A new setting extends the menu in the same change. Number settings (`maxHr`, `warnBpm`, `defaultSaunaTemp`) step through a list of values on the watch; `builtins` is a submenu with one toggle per program; `pairingCode` is shown, not edited.
 
 - **Read with care.** Every property has a default and is read through `PropertyUtils`. `Properties.getValue` on an undeclared key raises an exception a `catch` handles, but with no property table at all (no `properties.xml`, or one declaring nothing) it ends the app with an error no `catch` stops. The table's `settingsSchema` marker keeps it from ever being empty.
 - **A property set on the watch is saved at `onStop()`**, not at `setValue()`. If a background service (§12.4) must see a setting changed on the watch while the app runs, mirror it into `Application.Storage` at once.
 - `onSettingsChanged()` re-runs everything derived from settings: zone cutoffs, the warning level, the zone strip.
+- **A value Lite does not offer is its default.** The development build switches between the editions on one set of properties, so its Lite can find a `warnAt` of custom: it reads it as zone 5, as it would any value out of range.
 
 `recordAs`: depending on the sport type, Garmin may count an HR-heavy sauna session toward training load. Generic is the default; cardio is an explicit opt-in. Verify how Connect IQ sessions affect training load.
 
@@ -463,6 +471,8 @@ The backend must be served over HTTPS with a publicly trusted certificate, reach
 
 ### 13.1 On the watch (FIT)
 
+**Lite records nothing** (owner, 2026-12-18): no activity, no FIT file and no developer fields, and its manifest does not ask for the `Fit` and `FitContributor` permissions. A Lite session lives only while the app shows it, and ends on the summary (§5.1). What follows is Premium's.
+
 `ActivityRecording.createSession`, a lap at every phase boundary, and FIT developer fields for: phase kind, plan step, ambient temperature and its source, device temperature, detection mode per segment, displayed zone. `docs/development.md` lists them as built. Until phases are detected (§5.6), the detection mode is the wear profile the user set.
 
 ### 13.2 Upload
@@ -582,7 +592,7 @@ No diagnoses, no treatment claims, no instructions framed as medical advice, in 
 
 ### 17.5 The privacy statement and the store listing
 
-- **A data statement opens the store description**: what the watch app records, where it goes in each deployment mode (§4), how long it is kept, how to erase it or stop it, why each permission the store lists is asked for (sensors for heart rate, temperature and motion, the user profile for heart rate zones and max heart rate, activity recording, communications, Bluetooth, background), and "not a medical device". Then the features.
+- **A data statement opens the store description**: what the watch app records, where it goes in each deployment mode (§4), how long it is kept, how to erase it or stop it, why each permission the store lists is asked for (sensors for heart rate, temperature and motion, the user profile for heart rate zones and max heart rate, activity recording, communications, Bluetooth, background), and "not a medical device". Then the features. Each edition's listing names its own permissions: Lite asks for no recording permission (§13.1).
 - **Every sentence is a promise the code keeps, as worded, and no stronger.** "Sessions are queued on the watch until the phone is in reach" only if they are; "uploaded within minutes" only if the background service runs that often.
 - **The full statement is `docs/privacy.md`**, linked from the listing's privacy-policy field as its copy on `main`, never a release branch's.
 - **Store texts are plain text**, at `store/<edition>/description.txt` and `whats-new-<version>.txt`. The store refuses some symbols as emoji (the heart `♥` was refused): write them without such symbols.
@@ -628,10 +638,23 @@ The watch app's part is in place as below; the companion's is a proposal.
 
 ### 20.2 Editions and builds
 
-The playbook lays out Lite and Premium from the first commit, even with Premium empty, because a retrofit costs far more. Which features would be Premium is the owner's decision and still open (§21). Whatever is decided:
+The playbook lays out Lite and Premium from the first commit, even with Premium empty, because a retrofit costs far more. What each edition has was decided by the owner on 2026-12-18 (§21; wkusnierczyk/garmin-sauna-app#10, #24):
+
+| | Lite, "Sauna", free | Premium, "Sauna Premium", USD 2.99 |
+|---|---|---|
+| Tracker and Program, the running screen, the totals page, pause, the summary, a lost signal, About | yes | yes |
+| The rated-temperature notice (§18), the heart rate warning (§7.1) | yes | yes |
+| Built-in programs | the first five, fixed | all ten; which are listed, up to eight |
+| Recorded as a Garmin activity (§13.1) | no: the session ends on the summary, on the watch only | yes |
+| Settings (§8) | Watch; Warn at, without a level of your own | all of them |
+| Planned | the temperature guard (§18) | the temperature guard; the companion and sync, insights, sharing programs |
+
+The price is the store listing's, not the app's. Selling needs the owner's Garmin merchant account, which is active.
+
+Lite is to be frozen once released, taking defect fixes only, so nothing of Premium's is in its build: Premium's code is in `premium/source/` or in declarations marked `(:premium)`, which Lite's jungle excludes, and Premium's strings, properties, settings, FIT field names and the five programs Lite does not list are in `premium/resources-base/`. `make check-lite` proves that Lite's release build is the same without them. Whatever Premium adds later goes the same way.
 
 - `monkey.jungle` shared, `lite.jungle` and `premium.jungle`, two manifests with distinct ids, from the first commit.
-- **A development build** (`make build EDITION=dev`, the default of a bare `make build`) with a Lite/Premium switch and the instruments the store builds leave out: sensor logs (internal temperature, accelerometer variance for wrist detection, heart rate raw and smoothed), a measurements page, and the replay seam (§19). It is sideloaded, and a check proves none of it reaches a store bundle. M0's probes run on it.
+- **A development build** (`make build EDITION=dev`, the default of a bare `make build`) with a Lite/Premium switch (the property `devPremium`, read when the app starts) and the instruments the store builds leave out: sensor logs (internal temperature, accelerometer variance for wrist detection, heart rate raw and smoothed), a measurements page, and the replay seam (§19). It is sideloaded, and a check proves none of it reaches a store bundle. M0's probes run on it.
 - A slip never builds Premium: the default is the development build, then Lite.
 
 ### 20.3 Build and CI
@@ -670,7 +693,7 @@ Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the tit
 | Community moderation | Later | Needed before the community service, not for share codes. |
 | Personal mode AI | Open | Whether a user may bring their own API key in the native app. |
 | Backend stack | Open | Language, framework and auth library. |
-| Editions | Open | Which features, if any, are Premium, and whether Premium is paid. The layout comes first either way (§20.2). |
+| Editions | Decided (owner, 2026-12-18) | Lite, free, fixes most settings and records no activity; Premium, "Sauna Premium" at USD 2.99, opens the settings and records the session (§8, §13.1, §20.2). |
 | Display-type policy | Proposed | AMOLED and 64-colour MIP, round, five buttons, 240 px and up (`docs/devices.md`); the owner confirms by looking at one watch of each kind. |
 | Screen timeout on AMOLED | M0 | What the watch shows when the screen times out mid-session, and whether the app keeps it on (§20.6). |
 | Typefaces | Proposed | Barlow Semi Condensed for labels, Inconsolata for numbers, both OFL (`docs/fonts.md`). |
