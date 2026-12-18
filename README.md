@@ -8,6 +8,15 @@ companion.
 
 ![The watch app's screens on an epix Pro](docs/images/screens-amoled.png)
 
+The store's gallery, drawn by the app itself ([`docs/graphics.md`](docs/graphics.md)):
+
+| ![Tracker or Program](store/lite/graphics/Sauna1.png) | ![A program](store/lite/graphics/Sauna2.png) | ![A step under way](store/lite/graphics/Sauna3.png) |
+|:-:|:-:|:-:|
+| ![Paused](store/lite/graphics/Sauna4.png) | ![The summary](store/lite/graphics/Sauna5.png) | |
+
+The app's page, [`docs/index.html`](docs/index.html), will be served at
+<https://wkusnierczyk.github.io/garmin-sauna-app/> once it is on `main` and GitHub Pages is enabled.
+
 ## What it will do
 
 - **Two ways to run a session.** *Tracker* logs sauna, cold and rest phases as they happen. *Program*
@@ -44,7 +53,8 @@ make help                        # everything else
 It needs the Connect IQ SDK, a developer key and Git LFS: [`docs/development.md`](docs/development.md).
 The watches it runs on are in [`docs/devices.md`](docs/devices.md), its settings in
 [`docs/settings.md`](docs/settings.md), the typefaces in
-[`docs/fonts.md`](docs/fonts.md), and the icon in [`docs/graphics.md`](docs/graphics.md).
+[`docs/fonts.md`](docs/fonts.md), and the icon, the store's images and the page's in
+[`docs/graphics.md`](docs/graphics.md).
 
 ## Privacy
 

@@ -405,12 +405,13 @@ check-garmin-graphics-generator:
 	$(require_graphics_tool)
 	@echo "garmin-graphics-generator is installed for $(GRAPHICS_PYTHON)."
 
-## Regenerate the launcher icons, their mapping in monkey.jungle, and docs/graphics.md's table [GRAPHICS_PYTHON]
+## Regenerate the launcher icons, their mapping in monkey.jungle, docs/graphics.md's table, Lite's store cover and the site's icons [GRAPHICS_PYTHON]
 icons:
 	$(require_graphics_tool)
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
+	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py cover
 
-## Check the launcher icons, their mapping, and their pixels against the renderer [GRAPHICS_PYTHON]
+## Check the launcher icons, their mapping, and their pixels, the store cover's and the site's icons' against the renderer [GRAPHICS_PYTHON]
 check-icons:
 	$(require_graphics_tool)
 	@echo "Checking the launcher icons..."
@@ -418,12 +419,14 @@ check-icons:
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
 # The app's own screens, posed by capture/ and captured in the tester image, so nothing opens on
-# the desktop. Rerun it whenever what a screen draws changes: no check can tell.
-## Capture every screen on one AMOLED and one MIP watch into docs/images (needs Docker) [GRAPHICS_PYTHON]
+# the desktop. The AMOLED capture also gives Lite's store gallery and the site's pictures, the MIP
+# one the site's MIP screen (docs/graphics.md). Rerun it whenever what a screen draws changes: no
+# check can tell.
+## Capture every screen on one AMOLED and one MIP watch into docs/images, with Lite's store gallery and the site's pictures (needs Docker) [GRAPHICS_PYTHON]
 screens:
 	$(require_graphics_tool)
-	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm docs/images/screens-amoled.png
-	@"$(GRAPHICS_PYTHON)" tools/make-screens.py fenix7x docs/images/screens-mip.png
+	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm docs/images/screens-amoled.png --gallery
+	@"$(GRAPHICS_PYTHON)" tools/make-screens.py fenix7x docs/images/screens-mip.png --screen docs/images/SaunaCaptureMip.webp
 
 ## Check that the three manifests carry their pinned ids and agree on everything else
 check-manifests:

@@ -41,3 +41,19 @@ The table above and `fonts.md` are generated; never edit them by hand.
 A bitmap font holds exactly the characters `charsets.json` lists, and a missing one draws nothing.
 `make check-fonts` holds every string and every built-in program to the label fonts' glyphs, and
 the bitmaps to their configuration. It runs on a bare clone, with no SDK.
+
+## The site's web fonts
+
+The GitHub Pages page (`docs/index.html`) draws its headings in Barlow Semi Condensed SemiBold and
+the watch's button names in Inconsolata Bold, from `docs/fonts/`, with their licences beside them; nothing is
+fetched from a third party. Each WOFF2 is the TTF in `resources/fonts` compressed whole, neither subset
+nor given metadata, with fontTools 4.55.0 and Brotli 1.1.0:
+
+```sh
+uvx --from fonttools==4.55.0 --with brotli==1.1.0 fonttools ttLib.woff2 compress \
+  -o docs/fonts/<name>.woff2 resources/fonts/<name>.ttf
+```
+
+Checked on 2026-12-18: every glyph's outline and advance, the glyph order and the character map are
+the TTF's. Neither licence declares a Reserved Font Name, so a subset would be allowed too; the whole
+fonts are about 40 KB each.
