@@ -49,12 +49,20 @@ class Settings {
         read(Edition.isPremium());
     }
 
-    // Lite's two settings, and with premium, Premium's too. Lite's Warn at offers off, zone 5 and
-    // the max heart rate: a level of the wearer's own reads as the default, as any value out of
-    // range does.
+    // Lite's two settings, and Lite's fixed values for the others; with premium, Premium's read in
+    // their place. Lite's Warn at offers off, zone 5 and the max heart rate: a level of the wearer's
+    // own reads as the default, as any value out of range does.
     function read(premium as Boolean) as Void {
         wear = PropertyUtils.getChoice("wear", WRIST, 2);
         warnAt = PropertyUtils.getChoice("warnAt", Zones.WARN_ZONE_5, 3);
+        zoneSource = WATCH_ZONES;
+        maxHr = 0;
+        warnBpm = 165;
+        zoneStrip = PER_ZONE;
+        saunaType = 0;
+        saunaTemp = 85;
+        recordAs = GENERIC;
+        programs = LITE_PROGRAMS;
         if (premium) {
             readPremium();
         }
