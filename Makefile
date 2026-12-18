@@ -419,12 +419,14 @@ check-icons:
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
 # The app's own screens, posed by capture/ and captured in the tester image, so nothing opens on
-# the desktop. Rerun it whenever what a screen draws changes: no check can tell.
-## Capture every screen on one AMOLED and one MIP watch into docs/images (needs Docker) [GRAPHICS_PYTHON]
+# the desktop. The AMOLED capture also gives Lite's store gallery and the site's pictures, the MIP
+# one the site's MIP screen (docs/graphics.md). Rerun it whenever what a screen draws changes: no
+# check can tell.
+## Capture every screen on one AMOLED and one MIP watch into docs/images, with Lite's store gallery and the site's pictures (needs Docker) [GRAPHICS_PYTHON]
 screens:
 	$(require_graphics_tool)
-	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm docs/images/screens-amoled.png
-	@"$(GRAPHICS_PYTHON)" tools/make-screens.py fenix7x docs/images/screens-mip.png
+	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm docs/images/screens-amoled.png --gallery
+	@"$(GRAPHICS_PYTHON)" tools/make-screens.py fenix7x docs/images/screens-mip.png --screen docs/images/SaunaCaptureMip.webp
 
 ## Check that the three manifests carry their pinned ids and agree on everything else
 check-manifests:
