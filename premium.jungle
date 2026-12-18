@@ -3,8 +3,10 @@
 #
 #   monkeyc -f "monkey.jungle;premium.jungle" ...
 #
-# Nothing here may change what the Lite build compiles (make check-lite). What Premium adds is
-# not decided yet (design/design.md §20.2, §21): today it is Lite under another name and id.
+# Nothing here may change what the Lite build compiles (make check-lite). What Premium adds
+# (design/design.md §20.2): every setting, all ten programs, and the session recorded as a Garmin
+# activity. Its code is in premium/source or marked (:premium); its strings, properties, phone
+# settings, FIT field names and the programs Lite does not have, in premium/resources-base.
 
 project.manifest = manifest-premium.xml
 

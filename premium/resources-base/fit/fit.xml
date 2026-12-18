@@ -1,4 +1,4 @@
-<!-- How Garmin Connect shows the developer fields source/ActivityRecorder.mc writes, by the same ids:
+<!-- How Garmin Connect shows the developer fields premium/source/ActivityRecorder.mc writes, by the same ids:
      the zone and the watch's temperature as charts, the phase and the stated temperature in the lap
      table, the sums in the summary. The kind, the step, the source and the program's id are in the
      FIT file only. Ids are never reused or renumbered. -->

@@ -1,8 +1,9 @@
 import Toybox.Lang;
 
 
-// What a session leaves in Garmin Connect. This one leaves nothing: the watch's is
-// ActivityRecorder, and this is the tests' and the capture build's.
+// What a session leaves in Garmin Connect. This one leaves nothing: it is Lite's, which records no
+// activity (design/design.md §13.1), and the tests' and the capture build's. Premium's is
+// ActivityRecorder, in premium/source.
 class Recorder {
 
     function initialize() {

@@ -1,3 +1,5 @@
+using Toybox.WatchUi;
+
 import Toybox.Lang;
 
 
@@ -26,6 +28,15 @@ module Probe {
 
     // UP held during a session.
     function open() as Void {
+    }
+
+    // The settings menu's rows of the development build's own, before About.
+    function menu(menu as WatchUi.Menu2) as Void {
+    }
+
+    // Whether the item selected was one of them, which it then dealt with.
+    function select(item as WatchUi.MenuItem, app as App) as Boolean {
+        return false;
     }
 
 }

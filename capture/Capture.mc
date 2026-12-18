@@ -135,7 +135,6 @@ module Poses {
         if (pose >= 1 && pose <= 2 || pose >= 4 && pose <= 7) {
             settings.programs = [0, 1, 2, 3, 4] as Array<Number>;
         }
-        settings.zoneStrip = pose == 13 ? Settings.BOTH : Settings.PER_ZONE;
         var flow = new Flow(settings, Zones.fromMax(175), new Recorder(), new Silence());
         flow.noticed = pose != 14;
         return flow;
@@ -192,7 +191,8 @@ module Poses {
                 var acts = [rest, start, start, heart(71, 152, 660), press(Flow.BACK), heart(152, 96, 95), press(Flow.BACK), heart(96, 72, 420)] as Array<Act>;
                 return pose == 9 ? acts.add(down) : acts;
         }
-        // 10 paused, 11 discard, 12 and 13 saved, the last with a warning and both strips
+        // 10 paused, 11 with End chosen, 12 and 13 the summary, the last with a warning. Lite's: the
+        // capture build excludes (:premium), as Lite does, and its gallery is Lite's.
         var all = [rest, start, start] as Array<Act>;
         for (var r = 0; r < (pose == 13 ? 2 : 1); r++) {
             all.addAll(round);
@@ -201,9 +201,8 @@ module Poses {
         all.add(press(Flow.START));
         if (pose >= 11) {
             all.add(press(Flow.DOWN));
-            if (pose == 11) {
-                all.add(press(Flow.DOWN));
-            }
+        }
+        if (pose >= 12) {
             all.add(press(Flow.START));
         }
         return all;

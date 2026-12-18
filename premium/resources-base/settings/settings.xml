@@ -1,8 +1,10 @@
 <settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
-    <!-- The settings in Garmin Connect (design/design.md §8), in the order of the watch's own menu
-         (source/SettingsMenu.mc). A setting added here goes there too, in the same change. -->
+    <!-- Premium's settings in Garmin Connect (design/design.md §8), in the order of the watch's own
+         menu (source/SettingsMenu.mc). A setting added here goes there too, in the same change. Lite
+         has its own, lite/resources-base/settings/settings.xml, on Lite's resource path alone: the
+         two cannot share one, since Warn at has a value more here. -->
     <setting propertyKey="@Properties.wear" title="@Strings.SettingWear">
         <settingConfig type="list">
             <listEntry value="0">@Strings.WearWrist</listEntry>

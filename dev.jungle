@@ -13,9 +13,11 @@ project.manifest = manifest-dev.xml
 # development build's own code.
 base.sourcePath = $(base.sourcePath);premium/source;dev/source
 
-# Neither edition's compile-time declarations: Edition.isPremium is the (:dev) one, which reads
-# the devPremium property. (:store) marks what both store builds have and this one replaces.
-base.excludeAnnotations = $(base.excludeAnnotations);lite;premium;store
+# Everything Premium has, (:premium) declarations included, and none of Lite's own. (:store) marks
+# what both store builds have and this one replaces: Edition.isPremium is the (:dev) one here, which
+# reads the devPremium property, and Premium's, marked (:premium :store), is left out by the store
+# mark, since a declaration goes when any of its annotations is excluded.
+base.excludeAnnotations = $(base.excludeAnnotations);lite;store
 
 # The later directory wins, so the name is this build's. Then the build stamp, as in lite.jungle.
 base.resourcePath = $(base.resourcePath);premium/resources-base;dev/resources-base;dev/resources-stamp

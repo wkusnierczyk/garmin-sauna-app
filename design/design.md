@@ -654,7 +654,7 @@ The price is the store listing's, not the app's. Selling needs the owner's Garmi
 Lite is to be frozen once released, taking defect fixes only, so nothing of Premium's is in its build: Premium's code is in `premium/source/` or in declarations marked `(:premium)`, which Lite's jungle excludes, and Premium's strings, properties, settings, FIT field names and the five programs Lite does not list are in `premium/resources-base/`. `make check-lite` proves that Lite's release build is the same without them. Whatever Premium adds later goes the same way.
 
 - `monkey.jungle` shared, `lite.jungle` and `premium.jungle`, two manifests with distinct ids, from the first commit.
-- **A development build** (`make build EDITION=dev`, the default of a bare `make build`) with a Lite/Premium switch (the property `devPremium`, read when the app starts) and the instruments the store builds leave out: sensor logs (internal temperature, accelerometer variance for wrist detection, heart rate raw and smoothed), a measurements page, and the replay seam (§19). It is sideloaded, and a check proves none of it reaches a store bundle. M0's probes run on it.
+- **A development build** (`make build EDITION=dev`, the default of a bare `make build`) with a Lite/Premium switch (*Dev: edition* in its settings menu on the watch, before a session) and the instruments the store builds leave out: sensor logs (internal temperature, accelerometer variance for wrist detection, heart rate raw and smoothed), a measurements page, and the replay seam (§19). It is sideloaded, and a check proves none of it reaches a store bundle. M0's probes run on it.
 - A slip never builds Premium: the default is the development build, then Lite.
 
 ### 20.3 Build and CI

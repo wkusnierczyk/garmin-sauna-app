@@ -1,0 +1,21 @@
+<settings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- Lite's settings in Garmin Connect (design/design.md §8), in the order of the watch's own menu
+         (source/SettingsMenu.mc): Watch, and Warn at without a level of your own. Lite's alone, on
+         no other build's resource path: Premium's are in premium/resources-base. -->
+    <setting propertyKey="@Properties.wear" title="@Strings.SettingWear">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.WearWrist</listEntry>
+            <listEntry value="1">@Strings.WearStrap</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.warnAt" title="@Strings.SettingWarnAt">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.WarnOff</listEntry>
+            <listEntry value="1">@Strings.WarnZone5</listEntry>
+            <listEntry value="2">@Strings.WarnMax</listEntry>
+        </settingConfig>
+    </setting>
+
+</settings>

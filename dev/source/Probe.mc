@@ -1,3 +1,4 @@
+using Toybox.Application.Properties;
 using Toybox.Math;
 using Toybox.Sensor;
 using Toybox.System;
@@ -117,6 +118,25 @@ module Probe {
 
     function open() as Void {
         WatchUi.pushView(new ProbeView(), new ProbeDelegate(), WatchUi.SLIDE_IMMEDIATE);
+    }
+
+    // The edition switch, in the settings menu on the watch, where a sideloaded build has its only
+    // settings: Lite, which records nothing, or Premium. It can be changed only before a session.
+    const SWITCH = "devPremium";
+
+    function menu(menu as WatchUi.Menu2) as Void {
+        menu.addItem(new WatchUi.MenuItem("Dev: edition", Edition.isPremium() ? "Premium" : "Lite", SWITCH, null));
+    }
+
+    function select(item as WatchUi.MenuItem, app as App) as Boolean {
+        if (!(item.getId() as String).equals(SWITCH)) {
+            return false;
+        }
+        Properties.setValue(SWITCH, !Edition.isPremium());
+        app.onEditionChanged();
+        // The menu's rows are the edition's.
+        WatchUi.switchToView(new SettingsView(), new SettingsDelegate(app), WatchUi.SLIDE_IMMEDIATE);
+        return true;
     }
 
 }

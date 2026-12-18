@@ -5,7 +5,8 @@ import Toybox.Lang;
 
 
 // Draws the screen the flow is on, as design/simulations/watch.html draws it. Positions are in
-// 454ths of the screen (Canvas).
+// 454ths of the screen (Canvas). What only Premium draws (the recording's screens, the choice of
+// zone strip) is in (:premium) declarations, which Lite's build leaves out.
 class Screens {
 
     private var _c as Canvas;
@@ -53,14 +54,10 @@ class Screens {
                 drawPaused(flow);
                 break;
             case Flow.DISCARDING:
-                drawList(say(Rez.Strings.DiscardTitle), _p.bad, flow.row, [
-                    [say(Rez.Strings.No), null, Icons.BACK, _p.back],
-                    [say(Rez.Strings.YesDiscard), null, Icons.DISCARD, _p.bad]
-                ] as Array<Row>);
-                _c.startHint(_p.kinds[Kinds.HEAT]);
+                drawDiscarding(flow);
                 break;
-            case Flow.SAVED:
-                drawSaved(flow);
+            case Flow.SUMMARY:
+                drawSummary(flow);
                 break;
             case Flow.NOTICE:
                 drawNotice();
@@ -137,16 +134,45 @@ class Screens {
         }
         var rows = [] as Array<Row>, offered = flow.choices();
         for (var i = 0; i < offered.size(); i++) {
-            if (offered[i] == Flow.RESUME) {
-                rows.add([say(Rez.Strings.Resume), null, Icons.RESUME, _p.good] as Row);
-            } else if (offered[i] == Flow.SAVE) {
-                rows.add([say(Rez.Strings.Save), null, Icons.SAVE, _p.good] as Row);
-            } else {
-                rows.add([say(Rez.Strings.Discard), null, Icons.DISCARD, _p.bad] as Row);
-            }
+            rows.add(choice(offered[i]));
         }
         var title = s.complete ? say(Rez.Strings.CompleteTitle) : say(Rez.Strings.PausedTitle) + " · " + Clock.full(s.total);
         drawList(title, s.complete ? _p.good : _p.dim, flow.row, rows);
+        _c.startHint(_p.kinds[Kinds.HEAT]);
+    }
+
+    // The pause menu's rows: Resume, and End (Lite) or Save and Discard (Premium).
+    private function liteChoice(choice as Number) as Row {
+        return (choice == Flow.RESUME ? [say(Rez.Strings.Resume), null, Icons.RESUME, _p.good]
+            : [say(Rez.Strings.End), null, Icons.SAVE, _p.good]) as Row;
+    }
+
+    (:lite)
+    private function choice(choice as Number) as Row {
+        return liteChoice(choice);
+    }
+
+    (:premium)
+    private function choice(choice as Number) as Row {
+        if (choice == Flow.SAVE) {
+            return [say(Rez.Strings.Save), null, Icons.SAVE, _p.good] as Row;
+        }
+        if (choice == Flow.DISCARD) {
+            return [say(Rez.Strings.Discard), null, Icons.DISCARD, _p.bad] as Row;
+        }
+        return liteChoice(choice);
+    }
+
+    (:lite)
+    private function drawDiscarding(flow as Flow) as Void {
+    }
+
+    (:premium)
+    private function drawDiscarding(flow as Flow) as Void {
+        drawList(say(Rez.Strings.DiscardTitle), _p.bad, flow.row, [
+            [say(Rez.Strings.No), null, Icons.BACK, _p.back],
+            [say(Rez.Strings.YesDiscard), null, Icons.DISCARD, _p.bad]
+        ] as Array<Row>);
         _c.startHint(_p.kinds[Kinds.HEAT]);
     }
 
@@ -281,7 +307,7 @@ class Screens {
             _c.pill(109, 102, 236, 38, 19, _p.bad);
             _c.centred(say(Rez.Strings.HighHeartRate), 122, Canvas.SMALL, Graphics.COLOR_BLACK);
         } else if (!recording) {
-            _c.centred(say(Rez.Strings.NotRecording), 120, Canvas.SMALL, _p.bad);
+            drawNotRecording();
         } else {
             _c.centred(st != null ? _c.fit(st.detail, Canvas.SMALL, 280) : format(Rez.Strings.Lap, [s.lap]), 120, Canvas.SMALL, _p.dim);
         }
@@ -350,16 +376,26 @@ class Screens {
         }
     }
 
-    // ---- the saved summary (§5.5)
+    // Lite starts no recording, so it is never refused one.
+    (:lite)
+    private function drawNotRecording() as Void {
+    }
 
-    private function drawSaved(flow as Flow) as Void {
+    (:premium)
+    private function drawNotRecording() as Void {
+        _c.centred(say(Rez.Strings.NotRecording), 120, Canvas.SMALL, _p.bad);
+    }
+
+    // ---- the summary (§5.5)
+
+    private function drawSummary(flow as Flow) as Void {
         var s = flow.session;
         if (s == null) {
             return;
         }
         var p = s.program, signs = flow.saved ? _p.good : _p.bad;
         _c.icon(flow.saved ? Icons.SAVE : Icons.DISCARD, Canvas.MIDDLE, 70, 22, signs, false);
-        var head = say(flow.saved ? Rez.Strings.Saved : Rez.Strings.NotSaved), headWide = _c.wide(head, Canvas.MEDIUM);
+        var head = header(flow), headWide = _c.wide(head, Canvas.MEDIUM);
         var name = _c.fit(p != null ? p.name : say(Rez.Strings.Tracker), Canvas.MEDIUM, 300 - headWide);
         var x = Canvas.MIDDLE - (headWide + _c.wide(name, Canvas.MEDIUM)) / 2;
         _c.left(head, x, 120, Canvas.MEDIUM, _p.text);
@@ -381,6 +417,32 @@ class Screens {
             // The label takes what the value leaves, so the two never overlap.
             _c.left(_c.fit(say(labels[i]), Canvas.SMALL, 244 - _c.wide(values[i], Canvas.NUMBER)), 98, y, Canvas.SMALL, _p.dim);
         }
+        drawStrip(flow, s);
+        _c.startHint(_p.good);
+    }
+
+    // "Ended:" in Lite, which records nothing; "Saved:" or "Not saved:" in Premium.
+    (:lite)
+    private function header(flow as Flow) as String {
+        return say(Rez.Strings.Ended);
+    }
+
+    // Lite's strip is the time in each zone.
+    (:lite)
+    private function drawStrip(flow as Flow, s as Session) as Void {
+        drawZoneTimes(s, 366, 16);
+    }
+
+    (:premium)
+    private function header(flow as Flow) as String {
+        if (!flow.premium) {
+            return say(Rez.Strings.Ended);
+        }
+        return say(flow.saved ? Rez.Strings.Saved : Rez.Strings.NotSaved);
+    }
+
+    (:premium)
+    private function drawStrip(flow as Flow, s as Session) as Void {
         var strip = flow.settings.zoneStrip;
         if (!flow.saved) {
             _c.centred(say(Rez.Strings.SaveAgain), 376, Canvas.SMALL, _p.bad);
@@ -392,7 +454,6 @@ class Screens {
         } else {
             drawZoneTimes(s, 366, 16);
         }
-        _c.startHint(_p.good);
     }
 
     // The strips span the rows above them, 98 to 356.
@@ -409,6 +470,7 @@ class Screens {
         }
     }
 
+    (:premium)
     private function drawTimeline(s as Session, y as Number, h as Number) as Void {
         var line = s.timeline;
         for (var i = 0; i < line.size(); i++) {

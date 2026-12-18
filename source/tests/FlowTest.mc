@@ -159,73 +159,57 @@ module FlowTest {
         return true;
     }
 
+    // Lite records nothing: Resume and End, the summary, and nothing kept (design/design.md §5.1).
     (:test)
-    function aTrackerSessionIsRecordedLapByLap(logger as Test.Logger) as Boolean {
+    function aLiteSessionEndsOnItsSummary(logger as Test.Logger) as Boolean {
         var recorder = new LoggingRecorder(), signals = new CountingSignals(), flow = made(recorder, signals);
+        flow.premium = false;
         press(flow, [Flow.START, Flow.START] as Array<Number>);
-        Test.assertEqual(flow.screen, Flow.RUNNING);
         flow.second(90, 1000);
-        press(flow, [Flow.BACK, Flow.DOWN] as Array<Number>);
-        Test.assertEqual(flow.page, 1);
-        flow.second(90, 2000);
         press(flow, [Flow.START] as Array<Number>);
-        flow.second(90, 3000);
-        Test.assertEqualMessage(recorder.seconds, 2, "no time passes while paused");
-        press(flow, [Flow.BACK, Flow.START, Flow.DOWN, Flow.START] as Array<Number>);
-        Test.assertEqual(flow.screen, Flow.SAVED);
-        Test.assertEqual(recorder.log.toString(), ["begin", "lap", "pause", "resume", "pause", "save"].toString());
-        Test.assertEqual(signals.moves, 3);
+        Test.assertEqual(flow.choices().toString(), [Flow.RESUME, Flow.END].toString());
+        press(flow, [Flow.DOWN, Flow.DOWN, Flow.DOWN, Flow.START] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.SUMMARY);
         Test.assert(flow.saved);
+        var session = flow.session;
+        Test.assertMessage(session != null && session.complete, "finished, for the summary");
+        Test.assertEqual(signals.moves, 2);
         press(flow, [Flow.UP, Flow.START] as Array<Number>);
         Test.assert(flow.over);
         flow.close();
-        Test.assertEqualMessage(recorder.log.size(), 6, "a saved session is saved once");
+        Test.assertEqualMessage(recorder.log.indexOf("save"), -1, "nothing is saved");
+        Test.assertEqual(recorder.log.indexOf("discard"), -1);
         return true;
     }
 
     (:test)
-    function aProgramEndsAtItsPauseMenuWithNoResume(logger as Test.Logger) as Boolean {
+    function aLiteProgramEndsAtItsPauseMenuWithEndAlone(logger as Test.Logger) as Boolean {
         var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
+        flow.premium = false;
         press(flow, [Flow.DOWN, Flow.START, Flow.DOWN, Flow.START, Flow.START] as Array<Number>);
         for (var i = 0; i < 11; i++) {
             press(flow, [Flow.BACK] as Array<Number>);
         }
         Test.assertEqual(flow.screen, Flow.PAUSED);
-        Test.assertEqual(flow.choices().toString(), [Flow.SAVE, Flow.DISCARD].toString());
-        press(flow, [Flow.BACK] as Array<Number>);
+        Test.assertEqual(flow.choices().toString(), [Flow.END].toString());
+        press(flow, [Flow.BACK, Flow.DOWN] as Array<Number>);
         Test.assertEqualMessage(flow.screen, Flow.PAUSED, "there is nothing to go back to");
-        Test.assertEqualMessage(recorder.log.indexOf("lap"), -1, "steps skipped in their first second leave no laps");
-        recorder.saves = false;
         press(flow, [Flow.START] as Array<Number>);
-        Test.assertEqual(flow.screen, Flow.SAVED);
-        Test.assert(!flow.saved);
-        recorder.saves = true;
-        press(flow, [Flow.START] as Array<Number>);
-        Test.assertMessage(flow.saved && !flow.over, "START tries again, and stays to say so");
-        return true;
-    }
-
-    (:test)
-    function discardingAsksFirst(logger as Test.Logger) as Boolean {
-        var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
-        press(flow, [Flow.START, Flow.START, Flow.START, Flow.UP, Flow.START] as Array<Number>);
-        Test.assertEqual(flow.screen, Flow.DISCARDING);
-        press(flow, [Flow.START] as Array<Number>);
-        Test.assertEqualMessage(flow.screen, Flow.PAUSED, "No is the first answer");
-        press(flow, [Flow.UP, Flow.START, Flow.DOWN, Flow.START] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.SUMMARY);
+        press(flow, [Flow.BACK] as Array<Number>);
         Test.assert(flow.over);
-        flow.close();
-        Test.assertEqual(recorder.log.toString(), ["begin", "pause", "discard"].toString());
+        Test.assertEqual(recorder.log.indexOf("save"), -1);
         return true;
     }
 
     (:test)
-    function aSessionUnderWayIsSavedWhenTheAppStops(logger as Test.Logger) as Boolean {
+    function aLiteSessionUnderWayIsNotSavedWhenTheAppStops(logger as Test.Logger) as Boolean {
         var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
+        flow.premium = false;
         press(flow, [Flow.START, Flow.START] as Array<Number>);
         flow.second(90, 1000);
         flow.close();
-        Test.assertEqual(recorder.log.toString(), ["begin", "save"].toString());
+        Test.assertEqual(recorder.log.toString(), ["begin"].toString());
         return true;
     }
 
