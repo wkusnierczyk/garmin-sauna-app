@@ -10,8 +10,9 @@ companion.
 
 The store's gallery, drawn by the app itself ([`docs/graphics.md`](docs/graphics.md)):
 
-| ![Tracker or Program](store/lite/graphics/Sauna1.png) | ![A program](store/lite/graphics/Sauna2.png) | ![A step under way](store/lite/graphics/Sauna3.png) | ![Paused](store/lite/graphics/Sauna4.png) | ![The summary](store/lite/graphics/Sauna5.png) |
-|:-:|:-:|:-:|:-:|:-:|
+| ![Tracker or Program](store/lite/graphics/Sauna1.png) | ![A program](store/lite/graphics/Sauna2.png) | ![A step under way](store/lite/graphics/Sauna3.png) |
+|:-:|:-:|:-:|
+| ![Paused](store/lite/graphics/Sauna4.png) | ![The summary](store/lite/graphics/Sauna5.png) | |
 
 The app's page, [`docs/index.html`](docs/index.html), will be served at
 <https://wkusnierczyk.github.io/garmin-sauna-app/> once it is on `main` and GitHub Pages is enabled.

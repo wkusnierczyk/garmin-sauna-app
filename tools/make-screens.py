@@ -13,8 +13,10 @@ pictures (docs/graphics.md):
 
   store/lite/graphics/Sauna1.png .. 5.png   the GALLERY poses as watch renders, 200 px wide
   store/lite/graphics/SaunaCapture.png      the SCREEN pose's raw screen, nothing composited
-  docs/images/Sauna1.webp .. 5.webp         lossless WebP copies of the five, for the site: *.png
-  docs/images/SaunaCapture.webp             is in Git LFS, and GitHub Pages serves its pointers
+  docs/images/Sauna1.webp .. 5.webp         the five for the site, as lossless WebP (*.png is in Git
+  docs/images/Sauna1@2x.webp .. 5@2x.webp   LFS, and GitHub Pages serves its pointers), 200 and 400 px
+                                            wide, transparent round the watch, for any page colour
+  docs/images/SaunaCapture.webp             the raw screen, the same
   docs/images/preview.jpg                   the link preview, 1200 x 630: the PREVIEW poses
 
 --screen writes the SCREEN pose's raw screen as a lossless WebP, for the site (the MIP watch's).
@@ -46,6 +48,9 @@ APP = 'Sauna'
 # The family's sizes (playbook, reference/graphics.md, Store imagery): the gallery is 200 px wide;
 # a link preview is 1200 x 630 (Open Graph's summary_large_image).
 GALLERY_WIDTH = 200
+# The site shows the gallery 200 CSS px wide, so it takes a second copy for screens of two device
+# pixels to the CSS pixel and more.
+SITE_SCALES = (1, 2)
 PREVIEW_SIZE, PREVIEW_GROUND, PREVIEW_HEIGHT = (1200, 630), (24, 24, 24), 560
 
 
@@ -78,7 +83,12 @@ def write_gallery(screens, watches):
         path = os.path.join(STORE, f'{APP}{index}.png')
         image.save(path, optimize=True)
         print(f'  wrote {os.path.relpath(path, ROOT)}: pose {pose}, {GALLERY_WIDTH} x {height}')
-        webp(image, os.path.join(SITE, f'{APP}{index}.webp'))
+        for scale in SITE_SCALES:
+            if GALLERY_WIDTH * scale > watch.width:
+                raise SystemExit(f'the watch render is {watch.width} px wide, too narrow for {scale}x')
+            size = (GALLERY_WIDTH * scale, round(GALLERY_WIDTH * scale * watch.height / watch.width))
+            suffix = '' if scale == 1 else f'@{scale}x'
+            webp(watch.resize(size, Image.LANCZOS), os.path.join(SITE, f'{APP}{index}{suffix}.webp'))
     path = os.path.join(STORE, f'{APP}Capture.png')
     screens[SCREEN].save(path, optimize=True)
     print(f'  wrote {os.path.relpath(path, ROOT)}: pose {SCREEN}')

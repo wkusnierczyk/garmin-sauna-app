@@ -95,6 +95,8 @@ header { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 600 15px var(--display); letter-spacing: .08em; text-transform: uppercase; }
 nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
 nav a:hover { color: var(--fg); border-color: var(--fg); }
+/* On a touch screen, or a narrow one, each entry is at least 44 px high to tap. */
+@media (pointer: coarse), (max-width: 760px) { nav { gap: 0 18px; } nav a { display: inline-flex; align-items: flex-end; min-height: 44px; box-sizing: border-box; padding-bottom: 6px; } }
 
 /* What it does */
 .ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
@@ -113,7 +115,7 @@ nav a:hover { color: var(--fg); border-color: var(--fg); }
 @media (max-width: 960px) { .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .shot { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
-.shot img { display: block; width: 100%; max-width: 200px; height: auto; justify-self: center; border-radius: 6px; }
+.shot img { display: block; width: 100%; max-width: 200px; height: auto; justify-self: center; }
 .shot figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); text-align: center; }
 
 .more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px 32px; padding: 0; margin: 0; list-style: none; }
@@ -140,7 +142,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <span class="soon">Coming to the Connect IQ store<small>free</small></span>
         <a href="https://github.com/wkusnierczyk/garmin-sauna-app">Source<small>on GitHub</small></a>
       </div>
-      <nav aria-label="On this page"><a href="#modes">Two ways</a><a href="#screen">On the screen</a><a href="#heat">In the heat</a><a href="#data">Your data</a><a href="#gallery">Gallery</a><a href="#more">More</a></nav>
+      <nav aria-label="On this page"><a href="#modes">Two ways</a><a href="#screen">On the screen</a><a href="#heat">In the heat</a><a href="#data">Your data</a><a href="#gallery">Gallery</a><a href="#watches">Watches</a><a href="#more">More</a></nav>
     </div>
     <div class="screens">
       <figure>
@@ -160,7 +162,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
       <div class="idea"><h3>Tracker</h3>
         <p>Press <span class="key">BACK</span> to move on, from sauna to cold to rest and round again, and the app logs each phase as it happens. There is no planned length: a phase lasts until you mark the next.</p></div>
       <div class="idea"><h3>Program</h3>
-        <p>Pick a plan, and the watch takes you through it step by step, with a vibration and a banner naming the next step at each change. <span class="key">BACK</span> moves on early. Up to eight of the ten built-in programs are listed at a time; the settings choose which.</p>
+        <p>Pick a plan, and the watch takes you through it step by step, with a vibration at each change and a banner naming the new step. <span class="key">BACK</span> moves on early. Up to eight of the ten built-in programs are listed at a time; the settings choose which.</p>
         <ul class="programs">
           <li>Classic Finnish</li><li>First timer</li><li>Quick contrast</li><li>Heat ladder</li><li>Infrared unwind</li>
           <li>Steam and plunge</li><li>Löyly rounds</li><li>Slow evening</li><li>Short break</li><li>Heat and rest</li>
@@ -207,17 +209,17 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="gallery-h">Gallery</h2>
     <p class="muted">The store's pictures, drawn by the app itself in the Connect IQ simulator, on an epix Pro (Gen 2) 47 mm, from made-up sessions.</p>
     <div class="shots">
-      <figure class="shot"><img src="images/Sauna1.webp" width="200" height="275" alt="The first screen: Tracker, to log phases as you go, and Program"><figcaption>Tracker or Program</figcaption></figure>
-      <figure class="shot"><img src="images/Sauna2.webp" width="200" height="275" alt="The Classic Finnish program: 3 rounds, 77 minutes, its steps with their temperatures and lengths, and the heart rate, 71"><figcaption>A program</figcaption></figure>
-      <figure class="shot"><img src="images/Sauna3.webp" width="200" height="275" alt="A sauna step under way: 5:20 left, heart rate 126 in zone 3, and the ring of zones round the edge"><figcaption>A step under way</figcaption></figure>
-      <figure class="shot"><img src="images/Sauna4.webp" width="200" height="275" alt="Paused at 23:40: Resume, and Save below it"><figcaption>Paused</figcaption></figure>
-      <figure class="shot"><img src="images/Sauna5.webp" width="200" height="275" alt="Saved: the summary, with the time, the heat laps, the time in heat and cold, the average and maximum heart rate, and the time in each zone"><figcaption>The summary</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna1.webp" srcset="images/Sauna1.webp 1x, images/Sauna1@2x.webp 2x" width="200" height="275" alt="The first screen: Tracker, to log phases as you go, and Program"><figcaption>Tracker or Program</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna2.webp" srcset="images/Sauna2.webp 1x, images/Sauna2@2x.webp 2x" width="200" height="275" alt="The Classic Finnish program: 3 rounds, 77 minutes, its steps with their temperatures and lengths, and the heart rate, 71"><figcaption>A program</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna3.webp" srcset="images/Sauna3.webp 1x, images/Sauna3@2x.webp 2x" width="200" height="275" alt="A sauna step under way: 5:20 left, heart rate 126 in zone 3, and the ring of zones round the edge"><figcaption>A step under way</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna4.webp" srcset="images/Sauna4.webp 1x, images/Sauna4@2x.webp 2x" width="200" height="275" alt="Paused at 23:40: Resume, and Save below it"><figcaption>Paused</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna5.webp" srcset="images/Sauna5.webp 1x, images/Sauna5@2x.webp 2x" width="200" height="275" alt="Saved: the summary, with the time, the heat laps, the time in heat and cold, the average and maximum heart rate, and the time in each zone"><figcaption>The summary</figcaption></figure>
     </div>
   </section>
 
   <section id="watches" aria-labelledby="watches-h">
     <h2 id="watches-h">Watches</h2>
-    <p>Round Garmin watches with five buttons, a screen of 240 px or more and Connect IQ 5 or newer, AMOLED and MIP alike: the fēnix, epix, Forerunner, Enduro, Descent, MARQ and others the store lists. The buttons, because a touchscreen is unreliable with wet hands in the heat.</p>
+    <p>Selected round Garmin watches with five buttons, a screen of 240 px or more and Connect IQ 5 or newer, AMOLED and MIP alike: the fēnix, epix, Forerunner, Enduro, Descent, MARQ and others the store lists. The buttons, because a touchscreen is unreliable with wet hands in the heat.</p>
   </section>
 
   <section id="more" aria-labelledby="more-h">
