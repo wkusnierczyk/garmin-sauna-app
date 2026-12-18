@@ -15,7 +15,7 @@ make sideload                    # build for the watch connected by USB and copy
 make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.iq
 make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
-make screens                     # every screen, captured into docs/images (needs Docker)
+make screens                     # every screen, the store gallery and the site's pictures (Docker)
 make check                       # the consistency checks that need only Python
 make check-store                 # nothing of the development build is in a store build
 ```
@@ -66,7 +66,8 @@ tests run the same sessions through the app and compare. A change of behaviour g
 first. Never put the app's own output into `Golden.mc`.
 
 `make screens` poses every screen (`capture/`) and captures it on one AMOLED and one MIP watch, in a
-container. Rerun it when a screen changes.
+container, and writes Lite's store gallery and the site's pictures from the captures
+([`graphics.md`](graphics.md)). Rerun it when a screen changes.
 
 ## The development build's instruments
 
@@ -132,8 +133,8 @@ placeholders, not safe limits.**
 | `resources-mip/` | the colours of the 64-colour screens |
 | `resources-rated-*/` | the rated temperature of the watches not rated to 45 °C |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |
-| `store/<edition>/` | the store listing's texts |
-| `docs/` | these pages |
+| `store/<edition>/` | the store listing's texts, and in `graphics/` its images |
+| `docs/` | these pages, and the GitHub Pages site, `index.html`, with its images and fonts |
 | `tools/` | the checks and generators `make` runs |
 
 ## CI

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sauna</title>
+<!-- The launcher icon, drawn by tools/launcher_icon.py (make icons), as PNGs out of Git LFS
+     (.gitattributes): Pages serves an LFS file's pointer. -->
+<link rel="icon" type="image/png" sizes="32x32" href="images/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+<meta name="description" content="Sauna, a Connect IQ app for Garmin watches: log or follow a sauna, cold plunge or contrast session, with your heart rate and its zone on the screen, and save it as a Garmin activity with a lap for every phase.">
+<!-- The link preview (WhatsApp, Slack, X): three of the gallery's watches, written by make screens
+     as a JPEG, since *.png is in Git LFS. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sauna">
+<meta property="og:title" content="Sauna: sauna, cold plunge and contrast sessions on your Garmin watch">
+<meta property="og:description" content="Log your phases as they happen, or follow a program step by step, with your heart rate and its zone on the screen. Saved as a Garmin activity, with a lap for every phase.">
+<meta property="og:url" content="https://wkusnierczyk.github.io/garmin-sauna-app/">
+<meta property="og:image" content="https://wkusnierczyk.github.io/garmin-sauna-app/images/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three Garmin watches running Sauna: the Classic Finnish program, a sauna step under way at 5:20 with heart rate 126 in zone 3, and a saved session's summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sauna">
+<meta name="twitter:description" content="Sauna, cold plunge and contrast sessions on your Garmin watch: tracked or guided, with your heart rate and its zone, saved as an activity.">
+<meta name="twitter:image" content="https://wkusnierczyk.github.io/garmin-sauna-app/images/preview.jpg">
+<meta name="twitter:image:alt" content="Three Garmin watches running Sauna: a program, a sauna step under way, and a saved session's summary">
+<style>
+/* The app's typefaces, bundled: docs/fonts/, under the SIL Open Font License 1.1, whose texts are
+   beside them. Nothing is fetched from elsewhere. The WOFF2 files are the repository's TTFs
+   (resources/fonts/) compressed whole, not subset (docs/fonts.md, The site's web fonts). The running
+   text is the reader's own system sans-serif. */
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: swap; src: url(fonts/BarlowSemiCondensed-SemiBold.woff2) format("woff2"); }
+@font-face { font-family: "Inconsolata"; font-weight: 700; font-display: swap; src: url(fonts/Inconsolata-Bold.woff2) format("woff2"); }
+
+/* The app's colours (resources/palette/palette.json): heat, cold and rest. The page's accent is a
+   darker heat on the light page, so that it reads as text. */
+:root {
+  --bg: #ffffff; --surface: #f6f7f8; --fg: #15191d; --muted: #5a636b; --line: #d9dde1;
+  --accent: #b3500f; --heat: #ff8a3d; --cold: #56c2ff; --rest: #a9b3bc;
+  --screen: #000000; --bezel: #262a2e; --bezel-edge: #464c52;
+  --display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --digits: "Inconsolata", ui-monospace, Menlo, monospace;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0d0f; --surface: #14181b; --fg: #f3f5f7; --muted: #8e98a2; --line: #262c31;
+  --accent: #ff8a3d; --bezel: #262a2e; --bezel-edge: #40464c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0b0d0f; --surface: #14181b; --fg: #f3f5f7; --muted: #8e98a2; --line: #262c31;
+  --accent: #ff8a3d; --bezel: #262a2e; --bezel-edge: #40464c; color-scheme: dark }
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--fg); font: 17px/1.55 var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px; overflow-x: clip; }
+main { max-width: 1120px; margin: 0 auto; display: grid; gap: 72px; }
+section { display: grid; gap: 18px; min-width: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(52px, 9vw, 96px); line-height: .95; letter-spacing: -.01em; }
+h2 { font-size: clamp(28px, 3.8vw, 38px); line-height: 1.05; }
+h3 { font-size: 22px; line-height: 1.2; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 600 15px/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 20px; line-height: 1.5; }
+.muted { color: var(--muted); }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.key { font: 700 .95em var(--digits); letter-spacing: .02em; }
+
+/* Header: the words beside the two watch screens, stacked on a phone. */
+header { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 48px; align-items: center; }
+@media (max-width: 860px) { header { grid-template-columns: minmax(0, 1fr); } }
+.intro { display: grid; gap: 18px; min-width: 0; }
+.phases { display: flex; gap: 4px; height: 8px; max-width: 420px; }
+.phases span { border-radius: 4px; }
+.phases .h { flex: 12; background: var(--heat); } .phases .c { flex: 2; background: var(--cold); } .phases .r { flex: 8; background: var(--rest); }
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; min-width: 0; }
+.screens figure { margin: 0; display: grid; gap: 12px; justify-items: center; align-content: start; min-width: 0; }
+.screens figcaption { font: 600 15px/1.35 var(--display); color: var(--muted); text-align: center; letter-spacing: .02em; }
+.screens figcaption b { color: var(--fg); font-weight: 600; }
+.dial { width: min(calc(100% - 24px), 250px); aspect-ratio: 1; border-radius: 50%; background: var(--screen); box-sizing: border-box; padding: 3%;
+  box-shadow: 0 0 0 8px var(--bezel), 0 0 0 10px var(--bezel-edge); margin: 12px; }
+.dial img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.links a, .links .soon { font: 600 16px/1.2 var(--display); letter-spacing: .03em; padding: 10px 16px; border-radius: 4px; text-decoration: none;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.links small { display: block; font: 600 13px/1.3 var(--display); color: var(--muted); letter-spacing: .04em; }
+.links .soon { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.links .soon small { color: var(--bg); opacity: .75; }
+.links a:hover { border-color: var(--accent); }
+nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 600 15px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+nav a:hover { color: var(--fg); border-color: var(--fg); }
+
+/* What it does */
+.ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
+@media (max-width: 760px) { .ideas { grid-template-columns: minmax(0, 1fr); } }
+.idea { display: grid; gap: 8px; align-content: start; border-top: 2px solid var(--fg); padding-top: 14px; min-width: 0; }
+.idea ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.idea .programs { display: block; columns: 2; column-gap: 32px; margin: 0; padding-left: 1.2em; max-width: 520px; }
+@media (max-width: 480px) { .idea .programs { columns: 1; } }
+
+/* Your data, and the sauna's heat */
+.note { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px;
+  padding: 16px 18px; display: grid; gap: 10px; max-width: 760px; }
+
+/* Gallery: the store's watch renders, unframed. */
+.shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 960px) { .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.shot { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.shot img { display: block; width: 100%; max-width: 200px; height: auto; justify-self: center; border-radius: 6px; }
+.shot figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); text-align: center; }
+
+.more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px 32px; padding: 0; margin: 0; list-style: none; }
+.more li { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; }
+.more a { font: 600 18px var(--display); letter-spacing: .02em; }
+.more span { font-size: 15px; color: var(--muted); }
+
+footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 6px; }
+</style>
+</head>
+<body>
+
+<main>
+  <header>
+    <div class="intro">
+      <div class="eyebrow">A Connect IQ app for Garmin watches</div>
+      <h1>Sauna</h1>
+      <div class="phases" aria-hidden="true"><span class="h"></span><span class="c"></span><span class="r"></span></div>
+      <p class="lede">Log or follow a sauna, cold plunge or contrast session on your watch, with your heart rate and its zone on the screen, and keep it as a Garmin activity with a lap for every phase.</p>
+      <p class="muted">The app works on the watch alone: no account, no phone app of its own, and no access to the internet.</p>
+      <div class="links">
+        <!-- STORE LINK: no listing yet. The release PR replaces this span with the store link,
+             <a class="soon" href="https://apps.garmin.com/apps/<id>">Sauna<small>free · Connect IQ store</small></a>. -->
+        <span class="soon">Coming to the Connect IQ store<small>free</small></span>
+        <a href="https://github.com/wkusnierczyk/garmin-sauna-app">Source<small>on GitHub</small></a>
+      </div>
+      <nav aria-label="On this page"><a href="#modes">Two ways</a><a href="#screen">On the screen</a><a href="#heat">In the heat</a><a href="#data">Your data</a><a href="#gallery">Gallery</a><a href="#more">More</a></nav>
+    </div>
+    <div class="screens">
+      <figure>
+        <div class="dial"><img src="images/SaunaCapture.webp" width="416" height="416" alt="Sauna on an AMOLED watch: the Classic Finnish program's first sauna step, 5:20 left, 85 °C Finnish, round 1 of 3, heart rate 126 in zone 3, and the next step, a plunge of 1:30"></div>
+        <figcaption><b>AMOLED</b><br>epix Pro (Gen 2) 47 mm</figcaption>
+      </figure>
+      <figure>
+        <div class="dial"><img src="images/SaunaCaptureMip.webp" width="280" height="280" alt="The same sauna step on a MIP watch, in the 64-colour palette"></div>
+        <figcaption><b>MIP</b><br>fēnix 7X</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <section id="modes" aria-labelledby="modes-h">
+    <h2 id="modes-h">Two ways to run a session</h2>
+    <div class="ideas">
+      <div class="idea"><h3>Tracker</h3>
+        <p>Press <span class="key">BACK</span> to move on, from sauna to cold to rest and round again, and the app logs each phase as it happens. There is no planned length: a phase lasts until you mark the next.</p></div>
+      <div class="idea"><h3>Program</h3>
+        <p>Pick a plan, and the watch takes you through it step by step, with a vibration and a banner naming the next step at each change. <span class="key">BACK</span> moves on early. Up to eight of the ten built-in programs are listed at a time; the settings choose which.</p>
+        <ul class="programs">
+          <li>Classic Finnish</li><li>First timer</li><li>Quick contrast</li><li>Heat ladder</li><li>Infrared unwind</li>
+          <li>Steam and plunge</li><li>Löyly rounds</li><li>Slow evening</li><li>Short break</li><li>Heat and rest</li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section id="screen" aria-labelledby="screen-h">
+    <h2 id="screen-h">On the screen, and afterwards</h2>
+    <div class="ideas">
+      <div class="idea"><h3>Readable in the heat</h3>
+        <ul>
+          <li>The time left in the step, or spent in the phase, in large digits that never shift as they tick</li>
+          <li>Your heart rate, with its zone in colour and as a number</li>
+          <li>A ring round the edge that records your zone over the step</li>
+          <li>The session's totals on a second page: <span class="key">UP</span> or <span class="key">DOWN</span></li>
+        </ul></div>
+      <div class="idea"><h3>A heart rate warning</h3>
+        <p>Choose a level: zone 5 at first, your maximum heart rate, a level of your own, or off. When your heart rate reaches it, the watch vibrates and the screen flashes, until it falls again.</p>
+        <p class="muted">The warning can be late or fail. Do not rely on it for your safety.</p></div>
+      <div class="idea"><h3>A summary at the end</h3>
+        <p>Your times, your heart rate, and the time in each zone, a timeline of the zones, or both, as you choose.</p></div>
+      <div class="idea"><h3>A Garmin activity</h3>
+        <p>Save the session and it becomes an activity on your watch, with a lap for every phase and the time in heat, cold and rest, recorded as <i>other</i> or as <i>cardio</i>, as you choose. Discard it and nothing is saved.</p></div>
+    </div>
+  </section>
+
+  <section id="heat" aria-labelledby="heat-h">
+    <h2 id="heat-h">Wearing the watch in a sauna</h2>
+    <p>Garmin rates most of these watches for use up to 45 °C, and some up to 50 or 60. A sauna is hotter, and heat can damage a watch. Before the first session with the watch on your wrist, the app says what your watch is rated for.</p>
+    <p>You can leave the watch outside and wear a chest strap instead: set <i>Watch</i> to <i>Off the wrist, chest strap</i>. A strap's signal is lost under water.</p>
+    <p>Every setting can be changed in Garmin Connect, and on the watch: hold <span class="key">UP</span> before a session. <a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/settings.md">The settings</a> lists them.</p>
+  </section>
+
+  <section id="data" aria-labelledby="data-h">
+    <h2 id="data-h">Your data</h2>
+    <div class="note">
+      <p><b>The app sends nothing anywhere.</b> It reads your heart rate, your heart rate zones and the temperature inside the watch. When you save a session it becomes a Garmin activity on your watch, which your watch sends to Garmin Connect like any other, if you use it. Delete it on the watch or in Garmin Connect. The full statement: <a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md">Privacy</a>.</p>
+      <p class="muted">Sauna is not a medical device. It is for wellness and for keeping a log.</p>
+    </div>
+  </section>
+
+  <section id="gallery" aria-labelledby="gallery-h">
+    <h2 id="gallery-h">Gallery</h2>
+    <p class="muted">The store's pictures, drawn by the app itself in the Connect IQ simulator, on an epix Pro (Gen 2) 47 mm, from made-up sessions.</p>
+    <div class="shots">
+      <figure class="shot"><img src="images/Sauna1.webp" width="200" height="275" alt="The first screen: Tracker, to log phases as you go, and Program"><figcaption>Tracker or Program</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna2.webp" width="200" height="275" alt="The Classic Finnish program: 3 rounds, 77 minutes, its steps with their temperatures and lengths, and the heart rate, 71"><figcaption>A program</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna3.webp" width="200" height="275" alt="A sauna step under way: 5:20 left, heart rate 126 in zone 3, and the ring of zones round the edge"><figcaption>A step under way</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna4.webp" width="200" height="275" alt="Paused at 23:40: Resume, and Save below it"><figcaption>Paused</figcaption></figure>
+      <figure class="shot"><img src="images/Sauna5.webp" width="200" height="275" alt="Saved: the summary, with the time, the heat laps, the time in heat and cold, the average and maximum heart rate, and the time in each zone"><figcaption>The summary</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="watches" aria-labelledby="watches-h">
+    <h2 id="watches-h">Watches</h2>
+    <p>Round Garmin watches with five buttons, a screen of 240 px or more and Connect IQ 5 or newer, AMOLED and MIP alike: the fēnix, epix, Forerunner, Enduro, Descent, MARQ and others the store lists. The buttons, because a touchscreen is unreliable with wet hands in the heat.</p>
+  </section>
+
+  <section id="more" aria-labelledby="more-h">
+    <h2 id="more-h">More</h2>
+    <ul class="more">
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md">Privacy</a><span>What the app reads, what it records, and where it goes.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/settings.md">Settings</a><span>Every setting, its values, and how to change it on the watch.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/devices.md">Devices</a><span>The watches it runs on, and what Garmin rates each for.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/fonts.md">Fonts</a><span>The typefaces, their licences, and their sizes on every screen.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/graphics.md">Graphics</a><span>How the icon, the store's pictures and this page's are made.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/development.md">Development</a><span>Building, testing and releasing the watch app.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/design/design.md">Design</a><span>The design document.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/CHANGELOG.md">Changelog</a><span>What changes between releases.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/issues">Issues</a><span>Bug reports, feature requests and any other comments.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Sauna. Shared as is, as an open-source project. <a href="https://github.com/wkusnierczyk/garmin-sauna-app">wkusnierczyk/garmin-sauna-app</a> on GitHub · <a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/LICENSE">MIT License</a></span>
+    <span>Typefaces: Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors, and Inconsolata, Copyright 2006 The Inconsolata Project Authors, both under the SIL Open Font License 1.1 (<a href="fonts/OFL-BarlowSemiCondensed.txt">Barlow</a>, <a href="fonts/OFL-Inconsolata.txt">Inconsolata</a>). The app draws them as bitmap fonts made from them (<a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/fonts.md">Fonts</a>).</span>
+  </footer>
+</main>
+
+</body>
+</html>
