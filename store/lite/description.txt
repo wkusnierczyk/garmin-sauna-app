@@ -5,8 +5,8 @@ This is not a medical device. It is for wellness and for keeping a log.
 SAUNA
 Log or follow a sauna, cold plunge or contrast session.
 
-Tracker: press BACK at each change, sauna, cold, rest and round again, and the app logs each as it happens.
-Program: pick one of ten plans, up to eight listed at a time, chosen in the settings, and the watch takes you through it, with a vibration at each step.
+Tracker: press BACK to move on, from sauna to cold to rest and round again, and the app logs each phase as it happens.
+Program: list up to eight of the ten plans in the settings, pick one, and the watch takes you through it, with a vibration at each step.
 
 ON THE SCREEN
 - The time left in the step, or spent in the phase, in large digits
@@ -18,7 +18,7 @@ HEART RATE WARNING
 Choose a level, zone 5 at first. When your heart rate reaches it, the watch vibrates and the screen flashes, until it falls again. The warning can be late or fail. Do not rely on it for your safety.
 
 AFTERWARDS
-A summary with your times, your heart rate and the time in each zone, or a timeline of them, as you choose. In the activity, a lap for every phase.
+A summary with your times, your heart rate and the time in each zone, a timeline of them, or both, as you choose. In the activity, a lap for every phase.
 
 WEARING THE WATCH IN A SAUNA
 Garmin rates most of these watches for use up to 45 degrees C, and some up to 50 or 60. A sauna is hotter, and heat can damage a watch. The app says what your watch is rated for before the first session with the watch on your wrist. You can leave the watch outside and wear a chest strap instead: set Watch to "Off the wrist, chest strap". A strap's signal is lost under water.

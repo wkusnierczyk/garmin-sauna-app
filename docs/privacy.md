@@ -23,7 +23,7 @@ rounds, and the heart rate warnings. It does not record where you are.
 A session you discard is not saved. If the app is closed during a session, it tries to save the session so far.
 
 On the watch the app also keeps your settings, and a note that you have seen what temperature the watch
-is rated for. Settings you change in Garmin Connect are kept there too, under Garmin's privacy policy.
+is rated for. Settings you change in Garmin Connect pass through Garmin, under Garmin's privacy policy.
 
 ## Where it goes
 
