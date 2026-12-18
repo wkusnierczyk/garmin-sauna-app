@@ -90,19 +90,13 @@ class Flow {
         apply(settings, zones);
     }
 
-    // The development build's switch moved, before a session. A program opened before may not be
-    // the new edition's (Lite has five of Premium's ten), so it is closed, and the list shows the
-    // edition's own once apply has the new settings.
+    // The development build's switch moved, before a session. The new edition's settings follow
+    // (App.onEditionChanged), and apply closes a program open before only if the new edition does
+    // not list it (Lite has five of Premium's ten), as for any change of settings (design/design.md §8).
     (:dev)
     function edition(premium as Boolean, recorder as Recorder) as Void {
         self.premium = premium;
         _recorder = recorder;
-        program = null;
-        scroll = 0;
-        listed = 0;
-        if (screen == PROGRAM) {
-            screen = PROGRAMS;
-        }
     }
 
     // The settings as they are now, at the start and after a change.
