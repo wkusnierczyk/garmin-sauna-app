@@ -16,3 +16,5 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
   over the step.
 - A heart rate warning: the watch vibrates and the screen flashes.
 - A summary at the end: times, heart rate, and the time in each zone.
+- The session is recorded as a Garmin activity, with a lap for every step or phase, and with the zone,
+  the watch's temperature, the stated temperature and the time in heat, cold and rest.

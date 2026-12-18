@@ -15,7 +15,7 @@ class LoggingRecorder extends Recorder {
         Recorder.initialize();
     }
 
-    function begin(session as Session) as Void {
+    function begin(session as Session, settings as Settings) as Void {
         log.add("begin");
     }
 

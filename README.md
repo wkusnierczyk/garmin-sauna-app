@@ -15,6 +15,7 @@ companion.
 - **Readable in the sauna.** Large monospaced time and heart rate, the heart rate zone in colour and
   as a number, and an outer ring that records the zone over the step.
 - **A heart rate warning** at a level you choose: the watch vibrates and the screen flashes.
+- **Recorded as a Garmin activity**, with a lap for every phase and the time in heat, cold and rest.
 - **On the wrist or off it.** Worn in the sauna, with a warning about the watch's rated temperature,
   or left outside with a chest strap.
 - **A companion** for session history, a program library and builder, sharing, and AI insights. It is

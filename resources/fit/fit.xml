@@ -1,0 +1,17 @@
+<!-- How Garmin Connect shows the developer fields source/ActivityRecorder.mc writes, by the same ids:
+     the zone and the watch's temperature as charts, the phase and the stated temperature in the lap
+     table, the sums in the summary. The kind, the step, the source and the program's id are in the
+     FIT file only. Ids are never reused or renumbered. -->
+<resources>
+    <fitContributions>
+        <fitField id="1" displayInChart="true" sortOrder="0" precision="0" chartTitle="@Strings.FitZone" dataLabel="@Strings.FitZone" unitLabel="@Strings.FitNone" fillColor="#FF9F2E"/>
+        <fitField id="2" displayInChart="true" sortOrder="1" precision="1" chartTitle="@Strings.FitWatchTemperature" dataLabel="@Strings.FitWatchTemperature" unitLabel="@Strings.FitCelsius" fillColor="#FF8A3D"/>
+        <fitField id="3" displayInActivityLaps="true" sortOrder="2" precision="0" dataLabel="@Strings.FitPhase" unitLabel="@Strings.FitNone"/>
+        <fitField id="5" displayInActivityLaps="true" sortOrder="3" precision="0" dataLabel="@Strings.FitAmbient" unitLabel="@Strings.FitCelsius"/>
+        <fitField id="9" displayInActivitySummary="true" sortOrder="4" precision="0" dataLabel="@Strings.Rounds" unitLabel="@Strings.FitNone"/>
+        <fitField id="10" displayInActivitySummary="true" sortOrder="5" precision="1" dataLabel="@Strings.Heat" unitLabel="@Strings.FitMinutes"/>
+        <fitField id="11" displayInActivitySummary="true" sortOrder="6" precision="1" dataLabel="@Strings.Cold" unitLabel="@Strings.FitMinutes"/>
+        <fitField id="12" displayInActivitySummary="true" sortOrder="7" precision="1" dataLabel="@Strings.Rest" unitLabel="@Strings.FitMinutes"/>
+        <fitField id="13" displayInActivitySummary="true" sortOrder="8" precision="0" dataLabel="@Strings.FitWarnings" unitLabel="@Strings.FitNone"/>
+    </fitContributions>
+</resources>

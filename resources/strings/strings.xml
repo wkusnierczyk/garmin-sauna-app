@@ -59,4 +59,15 @@
     <string id="Discard">Discard</string>
     <string id="No">No</string>
     <string id="YesDiscard">Yes, discard</string>
+
+    <!-- The activity, as Garmin Connect shows it (resources/fit/fit.xml). Its name takes 15 characters. -->
+    <string id="ActivityName">Sauna</string>
+    <string id="FitNone"> </string>
+    <string id="FitCelsius">°C</string>
+    <string id="FitMinutes">min</string>
+    <string id="FitZone">Heart rate zone</string>
+    <string id="FitWatchTemperature">Watch temperature</string>
+    <string id="FitPhase">Phase</string>
+    <string id="FitAmbient">Temperature (stated)</string>
+    <string id="FitWarnings">Heart rate warnings</string>
 </resources>

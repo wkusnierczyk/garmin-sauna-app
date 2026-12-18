@@ -33,7 +33,7 @@ PINNED = {
     PREMIUM: '3acb72bc-e85b-4273-9fae-ba12927eaa34',
     DEV: '9f9332f1-3760-48dd-b508-e697d3c5c79a',
 }
-PERMISSIONS = ['Sensor', 'UserProfile']
+PERMISSIONS = ['Fit', 'FitContributor', 'Sensor', 'UserProfile']
 JUNGLES = {'lite.jungle': LITE, 'premium.jungle': PREMIUM, 'dev.jungle': DEV}
 
 fail = []
