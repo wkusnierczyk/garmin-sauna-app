@@ -96,10 +96,12 @@ def write_cover():
 
 def differs(path, drawn):
     """By how much the image at path differs from the image drawn in its most different channel,
-    after both are put in drawn's mode: decoded pixels, not file bytes."""
+    alpha included (both as RGBA, so a cover made transparent is caught): decoded pixels, not file
+    bytes."""
     from PIL import Image, ImageChops
+    drawn = drawn.convert("RGBA")
     with Image.open(path) as image:
-        have = image.convert(drawn.mode)
+        have = image.convert("RGBA")
     if have.size != drawn.size:
         return 255
     return max(high for _, high in ImageChops.difference(have, drawn).getextrema())
