@@ -63,7 +63,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
   .stage { position: sticky; top: 12px; }
   .bench .watch { --size: min(330px, calc(100vh - 110px), 40vw); --size: min(330px, calc(100dvh - 110px), 40vw); }
 }
-.legend-box { width: 100%; max-width: 460px; display: grid; gap: 22px; justify-items: center; }
+.legend-box { box-sizing: border-box; width: 100%; max-width: 460px; display: grid; gap: 22px; justify-items: center; }
 .rail .legend-box { max-width: none; }
 .device { position: relative; padding-inline: 118px; }
 /* The labels beside the buttons need 118px a side: none on a phone, nor where two columns leave the watch's too narrow. */
@@ -829,7 +829,7 @@ function press(btn) {
       S.prog = listedPrograms()[S.sel.progs]; S.stepScroll = 0;
       go('prog'); return `open "${S.prog.name}"`;
     case 'prog': {
-      if (btn === 'BACK') { go('progs'); return 'back to programs'; }
+      if (btn === 'BACK') { S.prog = null; go('progs'); return 'back to programs'; }
       const max = Math.max(0, S.prog.steps.length - 4);
       if (btn === 'UP') { S.stepScroll = Math.max(0, S.stepScroll - 1); return 'scroll steps'; }
       if (btn === 'DOWN') { S.stepScroll = Math.min(max, S.stepScroll + 1); return 'scroll steps'; }
