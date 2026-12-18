@@ -38,6 +38,41 @@ module PremiumSettingsTest {
         return true;
     }
 
+    // Read as Lite, as the development build does when its switch is on Lite, Premium's settings
+    // keep their defaults whatever is stored.
+    (:test)
+    function liteReadsNoneOfPremiumsSettings(logger as Test.Logger) as Boolean {
+        var stored = {
+            "zoneSource" => 1, "maxHr" => 180, "warnBpm" => 150, "zoneStrip" => 2,
+            "defaultSaunaType" => 2, "defaultSaunaTemp" => 95, "recordAs" => 1,
+            "showSteamAndPlunge" => true, "showClassicFinnish" => false
+        } as Dictionary<String, Number or Boolean>;
+        var keys = stored.keys(), was = {} as Dictionary<String, Properties.ValueType>;
+        for (var i = 0; i < keys.size(); i++) {
+            var key = keys[i] as String;
+            was[key] = Properties.getValue(key);
+            Properties.setValue(key, stored[key] as Number or Boolean);
+        }
+        var lite = new Settings(), premium = new Settings();
+        lite.read(false);
+        premium.read(true);
+        for (var i = 0; i < keys.size(); i++) {
+            var key = keys[i] as String;
+            Properties.setValue(key, was[key] as Number or Boolean);
+        }
+        Test.assertEqual(lite.zoneSource, Settings.WATCH_ZONES);
+        Test.assertEqual(lite.maxHr, 0);
+        Test.assertEqual(lite.warnBpm, 165);
+        Test.assertEqual(lite.zoneStrip, Settings.PER_ZONE);
+        Test.assertEqual(lite.saunaType, 0);
+        Test.assertEqual(lite.saunaTemp, 85);
+        Test.assertEqual(lite.recordAs, Settings.GENERIC);
+        Test.assertEqual(lite.programs.toString(), [0, 1, 2, 3, 4].toString());
+        Test.assertMessage(premium.recordAs == Settings.CARDIO && premium.zoneStrip == Settings.BOTH, "the values were stored");
+        Test.assertEqual(premium.programs.toString(), [1, 2, 3, 4, 5].toString());
+        return true;
+    }
+
     (:test)
     function premiumHasAWarningLevelOfYourOwn(logger as Test.Logger) as Boolean {
         var was = Properties.getValue("warnAt") as Number;

@@ -110,6 +110,11 @@ jobs:
       - name: The store builds hold nothing of the development build
         run: make check-store DEVICE=epix2pro47mm SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
 
+      # Lite's release build, with and without the Premium-only files, on the two kinds of screen
+      # the owner wears: Premium must not reach it (tools/check-lite-invariant.sh).
+      - name: Lite's build holds nothing of Premium's
+        run: make check-lite DEVICE="epix2pro47mm fenix7x" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
+
       - name: Export each store edition's bundle
         shell: bash
         run: |

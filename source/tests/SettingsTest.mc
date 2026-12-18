@@ -32,8 +32,9 @@ module SettingsTest {
         return true;
     }
 
-    // Lite's settings are Watch and Warn at; the others keep their defaults, whatever is stored
-    // (design/design.md §8).
+    // Lite's settings are Watch and Warn at; the others keep their defaults (design/design.md §8).
+    // Lite's build declares no property for them; where they are declared, PremiumSettingsTest
+    // stores other values first and reads as Lite.
     (:test)
     function liteFixesAllButTwo(logger as Test.Logger) as Boolean {
         var settings = new Settings();
