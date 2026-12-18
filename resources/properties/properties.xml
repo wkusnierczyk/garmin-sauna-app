@@ -1,0 +1,8 @@
+<properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- Keeps the property table from ever being empty: with no table, Properties.getValue ends the
+         app with an error no catch stops (playbook, settings.md). Not a setting. -->
+    <property id="settingsSchema" type="number">1</property>
+
+</properties>

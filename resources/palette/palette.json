@@ -1,0 +1,23 @@
+{
+  "text": "F3F5F7",
+  "dim": "8E98A2",
+  "faint": "535C65",
+  "selected": "1C2126",
+  "dimOnSelected": "8E98A2",
+  "track": "161B1F",
+  "heat": "FF8A3D",
+  "cold": "56C2FF",
+  "rest": "A9B3BC",
+  "good": "5ED38A",
+  "bad": "FF6B5E",
+  "below": "5D666E",
+  "zone1": "A3ADB6",
+  "zone2": "3FA9F5",
+  "zone3": "5ED38A",
+  "zone4": "FF9F2E",
+  "zone5": "FF4D4D",
+  "flash": "7F1414",
+  "panel": "080A0C",
+  "toast": "2A3036",
+  "back": "6B757F"
+}

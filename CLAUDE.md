@@ -12,7 +12,8 @@ web app and backend. Not a watch face: no always-on mode, it records an activity
 communications, Bluetooth and a background service, which the faces do not. The playbook's
 face-specific parts (always-on, burn-in, the face gallery) do not apply as written: `design.md` §20.6.
 
-Status: design. No Monkey C yet.
+Status: the watch app is being built, towards Lite 0.1.0 (`design.md` milestones M0 and M1). No
+companion code yet.
 
 ## Where things are
 
@@ -21,9 +22,9 @@ Status: design. No Monkey C yet.
 | `design/design.md` | the design, **authoritative**; when it is silent, match the simulators |
 | `design/considerations.md` | the first notes, kept as history |
 | `design/simulations/watch.html`, `companion.html` | the simulators, one HTML file each, opened straight in a browser |
-
-The planned layout for code, docs and store texts is `design.md` §20.1, still a proposal: settle it
-with the owner before the first code lands.
+| `source/`, `resources*/`, `premium/`, `dev/` | the watch app: `docs/development.md` says what each holds |
+| `docs/` | devices, fonts, graphics, development |
+| `companion/` | not there yet: the web app, the backend and its deployment, `design.md` §20.1 |
 
 ## Rules for this repository
 

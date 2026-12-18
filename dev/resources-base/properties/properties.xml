@@ -1,0 +1,7 @@
+<properties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
+
+    <!-- The development build's edition switch (source/Edition.mc): Premium, or Lite. -->
+    <property id="devPremium" type="boolean">false</property>
+
+</properties>

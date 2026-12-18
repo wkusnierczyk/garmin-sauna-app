@@ -1,0 +1,406 @@
+# The watch app's build, adapted from the watch faces'. make help lists the targets and the
+# variables. The companion (design/design.md §14 to §16) will have its own.
+#
+# CIQ_HOME and SDK_BIN are macOS defaults read from the SDK manager's own pointer, so they
+# follow whichever SDK is selected there and no version is written down here; on Linux (CI), or
+# for a pinned SDK, pass SDK_BIN=/path/to/sdk/bin.
+## The SDK manager's directory: SDK_BIN's default, and the devices sideload knows
+CIQ_HOME ?= $(HOME)/Library/Application Support/Garmin/ConnectIQ
+# Trailing slashes are stripped in the shell: make's own text functions split on whitespace,
+# which the macOS path contains.
+## The Connect IQ SDK's bin directory, for every target that runs the SDK locally
+SDK_BIN  ?= $(shell sed -e 's:/*$$::' "$(CIQ_HOME)/current-sdk.cfg" 2>/dev/null)/bin
+# Beside the main checkout, resolved through git's common directory, which is the main
+# checkout's .git from any worktree, where a plain ../ would point inside the repository.
+MAIN_CHECKOUT := $(shell d=$$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && dirname "$$d")
+## The developer key every local build signs with
+DEV_KEY  ?= $(if $(MAIN_CHECKOUT),$(MAIN_CHECKOUT),.)/../garmin-keys/developer_key
+## The product to build for, one of the manifest's
+DEVICE   ?= epix2pro47mm
+
+# Which build. It picks the jungle, the manifest (and so the application id) and the output
+# name, so the three never overwrite each other. The development build is the default, the one
+# to sideload (design/design.md §20.2): a slip never builds the paid edition, and export refuses
+# it. From the command line only: an EDITION exported in the shell would otherwise silently
+# build another app.
+## lite, the free edition; premium, the paid one; or dev, the development build
+EDITION ?= dev
+ifneq ($(findstring environment,$(origin EDITION)),)
+  override EDITION := dev
+endif
+ifeq ($(EDITION),lite)
+  MANIFEST := manifest.xml
+  APP := SaunaApp
+else ifeq ($(EDITION),premium)
+  MANIFEST := manifest-premium.xml
+  APP := SaunaAppPremium
+else ifeq ($(EDITION),dev)
+  MANIFEST := manifest-dev.xml
+  APP := SaunaAppDev
+else
+  $(error EDITION must be lite, premium or dev, not "$(EDITION)")
+endif
+# The edition's jungle comes last, always: it appends its exclusions (monkey.jungle).
+JUNGLES := monkey.jungle;$(EDITION).jungle
+OUTPUT  := $(APP).prg
+## 1 builds a release .prg, as export does: no debug information, comparable byte for byte
+RELEASE ?=
+# Held in a variable so that make -n does not run the sub-make.
+SUBMAKE := $(MAKE)
+
+# The edition's version, read from its manifest, the one record of it: MAJOR.MINOR.PATCH from
+# exactly one <iq:application> tag, or nothing, which every build refuses.
+override APP_VERSION = $(shell tr '\n\r\t' '   ' < "$(MANIFEST)" \
+  | grep -oE '<iq:application[[:space:]][^>]*>' \
+  | awk '{ tag = $$0 } END { if (NR == 1) print tag }' \
+  | sed -nE 's/.*[[:space:]]version="((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))".*/\1/p')
+## The directory export writes the bundle to
+EXPORT_DIR ?= export
+EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
+# monkeyc names the .prg files inside a bundle after the bundle, so it is built as <app>.iq
+# here and renamed after.
+EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
+# The About page shows the version installed on the watch and the commit it was built from, and
+# an app can read neither for itself. So every build first writes both into a string resource,
+# which the edition's jungle puts after the fallbacks in resources/strings. The commit, not the
+# day, so that a build is a function of its commit: the first seven hex digits of HEAD, with
+# -dirty after it when the tree differs. safe.directory because CI's container jobs run as
+# another user than the checkout's owner.
+#
+# APP_COMMIT can be given on the command line, so recipes read it from the environment and check
+# its shape with case, which matches the whole value. The stamp is written beside its place and
+# renamed into it, so that parallel recipes never compile a half-written one.
+STAMP := $(EDITION)/resources-stamp/strings/stamp.xml
+GIT := git -c safe.directory="$(CURDIR)"
+APP_COMMIT := $(shell commit=$$($(GIT) rev-parse HEAD 2>/dev/null | cut -c1-7); \
+  test -z "$$commit" || { test -z "$$($(GIT) status --porcelain 2>/dev/null)" && echo "$$commit" || \
+  echo "$$commit-dirty"; })
+export APP_COMMIT
+# Spelt out: a range such as [a-f] matches capitals too in some locales, macOS's among them.
+HEXDIGIT := [0123456789abcdef]
+HEX := $(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)$(HEXDIGIT)
+define stamp
+@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+@test -n "$$APP_COMMIT" || { echo "No git commit to stamp into the About page: build from a git checkout."; exit 1; }
+@case "$$APP_COMMIT" in $(HEX) | $(HEX)-dirty) ;; *) \
+  echo "APP_COMMIT must be seven hex digits, with -dirty or not, not \"$$APP_COMMIT\"."; exit 1 ;; esac
+@mkdir -p $(dir $(STAMP)) && printf '%s\n' \
+  '<!-- Written by make before every build; see STAMP in the Makefile. -->' \
+  '<resources>' \
+  '    <string id="AppVersion">$(APP_VERSION)</string>' \
+  "    <string id=\"AppCommit\">$$APP_COMMIT</string>" \
+  '</resources>' > $(STAMP).$$$$ && mv -f $(STAMP).$$$$ $(STAMP)
+endef
+
+MONKEYC   = "$(SDK_BIN)/monkeyc"
+MONKEYDO  = "$(SDK_BIN)/monkeydo"
+CONNECTIQ = "$(SDK_BIN)/connectiq"
+
+# Checked in the recipes, not at parse time, so clean, check and help work without an SDK.
+define require_sdk
+@test -x "$(SDK_BIN)/monkeyc" || { \
+  echo "Connect IQ SDK not found at \"$(SDK_BIN)\"."; \
+  echo "Open the SDK manager and select an SDK, or override:"; \
+  echo "  make $@ SDK_BIN=/path/to/sdk/bin"; \
+  exit 1; }
+endef
+
+define require_key
+@test -f "$(DEV_KEY)" || { \
+  echo "No developer key at \"$(DEV_KEY)\"."; \
+  echo "Pass its path:  make $@ DEV_KEY=/path/to/developer_key"; \
+  exit 1; }
+endef
+
+# -w: warn, -y: private key, -d: device, -f: jungle files, -o: output. export packages every
+# product in the manifest (-e, no -d) and strips debug information (-r).
+BUILD_FLAGS  := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" $(if $(RELEASE),-r,)
+TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
+EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
+
+.PHONY: all build sim run test sideload export fonts font-sources check-fonts icons check-icons \
+        mip check-mip \
+        check check-manifests check-lite check-dev-leak check-store test-sideload \
+        check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
+
+## The default: build [DEVICE EDITION DEV_KEY]
+all: build
+
+## Build the .prg for DEVICE and EDITION [DEVICE EDITION DEV_KEY RELEASE]
+build:
+	$(require_sdk)
+	$(require_key)
+	$(stamp)
+	@echo "Building $(EDITION) for $(DEVICE)..."
+	@$(MONKEYC) $(BUILD_FLAGS) -o $(OUTPUT)
+	@echo "Build complete: $(OUTPUT)"
+
+# The simulator is shared with other sessions: one that answers is used, whoever started it;
+# one is started only when none answers; none is ever stopped here (tools/sim.sh).
+## Start the simulator unless one answers on ports 1234 to 1238
+sim:
+	$(require_sdk)
+	@tools/sim.sh start $(CONNECTIQ)
+
+## Build and load into the simulator (stays attached; Ctrl-C to stop) [DEVICE EDITION DEV_KEY]
+run: build sim
+	@$(MONKEYDO) $(OUTPUT) $(DEVICE)
+
+# monkeydo exits 1 whether the suite passes or fails, so its status carries nothing: the summary
+# line in the first column, "PASSED (passed=N, ...)", is the signal. The output is streamed
+# through tee, so a slow run shows where it is. One edition at a time: there is one simulator.
+## Run the (:test) functions in the simulator [DEVICE EDITION DEV_KEY]
+test:
+	$(require_sdk)
+	$(require_key)
+	$(stamp)
+	@echo "Running the $(EDITION) unit tests on $(DEVICE)..."
+	@mkdir -p gen
+	@$(MONKEYC) $(TEST_FLAGS) -o test_build.prg
+	@$(SUBMAKE) --no-print-directory sim
+	@$(MONKEYDO) test_build.prg $(DEVICE) -t 2>&1 | tee gen/test.log; \
+	  grep -qE '^PASSED \(' gen/test.log || { echo "Unit tests did not report PASSED."; exit 1; }
+
+# make sideload does not give up on a watch that is slow to show up: one just plugged in or
+# restarted can take tens of seconds to offer MTP, and the first access can fail.
+## Seconds sideload waits for a watch to appear
+WAIT    ?= 300
+## Seconds between sideload's looks for a watch
+EVERY   ?= 5
+## Attempts at detecting the watch, and at installing
+TRIES   ?= 6
+## Seconds before the second attempt, doubled each time
+BACKOFF ?= 5
+
+# The device is read off the watch rather than assumed: a .prg built for another product
+# installs without complaint and fails once the watch runs it. An explicit DEVICE must be the
+# watch identified, or, if the watch answers but cannot be identified, is built for as asked.
+## Build for the connected watch, or for DEVICE if it cannot be identified, and copy it over USB, retrying with backoff (MTP; brew install libmtp) [DEVICE EDITION DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
+sideload:
+	$(require_sdk)
+	$(require_key)
+	@tools/sideload.sh wait "$(WAIT)" "$(EVERY)" || exit 1
+	@n=1; gap=$(BACKOFF); asked=; test "$(origin DEVICE)" = file || asked="$(DEVICE)"; \
+	while :; do \
+	  watch=$$(CIQ_HOME="$(CIQ_HOME)" tools/sideload.sh detect) && rc=0 || rc=$$?; \
+	  test $$rc -ne 0 || break; \
+	  if [ $$rc -ne 2 ] && [ -n "$$asked" ]; then watch=; break; fi; \
+	  test $$n -lt $(TRIES) || { echo "The watch did not answer after $(TRIES) attempts."; exit 1; }; \
+	  echo "Detect attempt $$n of $(TRIES) failed; trying again in $${gap}s."; \
+	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
+	done; \
+	if [ -z "$$watch" ]; then \
+	  watch=$$asked; \
+	  echo "Building for DEVICE=$$watch as asked; the watch could not confirm it."; \
+	elif [ -n "$$asked" ] && [ "$$watch" != "$$asked" ]; then \
+	  echo "DEVICE=$$asked was asked for, but the watch is a $$watch."; \
+	  echo "A .prg built for another product fails on the watch, not at install time,"; \
+	  echo "so this is refused. Drop DEVICE to build for the watch."; \
+	  exit 1; \
+	else \
+	  echo "Watch detected: $$watch"; \
+	fi; \
+	grep -q '<iq:product id="'"$$watch"'"/>' $(MANIFEST) || { echo "$(MANIFEST) does not list $$watch."; exit 1; }; \
+	$(SUBMAKE) --no-print-directory build DEVICE=$$watch || exit 1; \
+	n=1; gap=$(BACKOFF); \
+	until tools/sideload.sh install $(OUTPUT); do \
+	  test $$n -lt $(TRIES) || { echo "Install failed after $(TRIES) attempts."; exit 1; }; \
+	  echo "Install attempt $$n of $(TRIES) failed; trying again in $${gap}s."; \
+	  sleep $$gap; n=$$((n+1)); gap=$$((gap*2)); \
+	done
+ifeq ($(EDITION),dev)
+	@tools/sideload.sh log "$(APP).TXT"
+endif
+
+# The store bundle: one signed .iq with a .prg for every product the manifest names. The old
+# bundle is deleted before the build, so a failed one cannot leave it at the path an upload is
+# taken from. monkeyc's exit status crosses the pipe as a sentinel awk exits with.
+EXPORT_STATUS := __monkeyc_status__:
+
+## Build the signed .iq store bundle for EDITION, lite or premium [EDITION DEV_KEY EXPORT_DIR]
+export:
+	@test "$(EDITION)" != dev || { echo "The development build never goes to the store: make export EDITION=lite or EDITION=premium."; exit 1; }
+	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+	@python3 tools/check-manifests.py >/dev/null || { \
+	  echo "The manifests fail make check-manifests: run it for the details."; exit 1; }
+	$(require_sdk)
+	$(require_key)
+	$(stamp)
+	@rm -f "$(EXPORT)"
+	@echo "Exporting $(EXPORT) for every product in $(MANIFEST)..."
+	@rm -rf "$(EXPORT_STAGE)" && mkdir -p "$(EXPORT_STAGE)"
+	@{ $(MONKEYC) $(EXPORT_FLAGS) -o "$(EXPORT_STAGE)/$(APP).iq"; echo "$(EXPORT_STATUS)$$?"; } | awk -v s='$(EXPORT_STATUS)' '\
+	  (i = index($$0, s)) > 0 { if (i > 1) print substr($$0, 1, i - 1); \
+	    status = substr($$0, i + length(s)); fflush(); next } \
+	  { print; fflush() } \
+	  END { exit status + 0 }'
+	@mv "$(EXPORT_STAGE)/$(APP).iq" "$(EXPORT)"
+	@echo "Export complete: $(EXPORT)"
+
+# The font tools: ttf2bmp turns a TTF into bitmap fonts, garmin-font-scaler drives it once per
+# resolution. Neither comes with the SDK; docs/fonts.md says where they come from.
+TTF2BMP_VERSION := 0.3.0
+FONT_SCALER_VERSION := 0.3.0
+# Exits 1 when $(1)'s version, MAJOR.MINOR.PATCH, is below $(2)'s, or is not one.
+version_at_least = awk -v have="$(1)" -v need="$(2)" 'BEGIN { \
+  if (have !~ /^[0-9]+\.[0-9]+\.[0-9]+$$/) exit 1; split(have, h, "."); split(need, n, "."); \
+  for (i = 1; i <= 3; i++) { if (h[i] + 0 != n[i] + 0) exit (h[i] + 0 < n[i] + 0) } }'
+# $(1) the command, $(2) its lowest version.
+define require_tool
+@have=$$($(1) --version 2>/dev/null | head -n 1 | sed -nE 's/.*[ v]([0-9]+\.[0-9]+\.[0-9]+).*/\1/p'); \
+  $(call version_at_least,$$have,$(2)) || { \
+  echo "make $@ needs $(1) $(2) or newer on PATH; found $${have:-none} (docs/fonts.md)."; exit 1; }
+endef
+
+## Check that PATH has ttf2bmp, new enough for the fonts
+check-ttf2bmp:
+	$(call require_tool,ttf2bmp,$(TTF2BMP_VERSION))
+	@echo "$$(ttf2bmp --version | head -n 1) at $$(command -v ttf2bmp)."
+
+## Check that PATH has garmin-font-scaler, new enough for the fonts
+check-garmin-font-scaler:
+	$(call require_tool,garmin-font-scaler,$(FONT_SCALER_VERSION))
+	@echo "$$(garmin-font-scaler --version) at $$(command -v garmin-font-scaler)."
+
+# The typefaces, from Google Fonts at a pinned commit, each file held to its SHA-256.
+GOOGLE_FONTS_COMMIT := 0b58fb370093f9a9f4ff785d94405710b79de67c
+GOOGLE_FONTS_RAW := https://raw.githubusercontent.com/google/fonts/$(GOOGLE_FONTS_COMMIT)/ofl
+FONT_FILES := \
+  69deb4d3626bcdce00331458e62de49e0ae58236626841014939dd8c5119abb4:inconsolata/static/Inconsolata-Bold.ttf:Inconsolata-Bold.ttf \
+  29bd0cfd0fb2a45f9b057c834a057724bae1f63b525a8ac83d3e7525706d9f80:inconsolata/OFL.txt:OFL-Inconsolata.txt \
+  bd299f4bc5b44d30be8d42e9bad3a5df7d66af1cd55d0ed72a8b8916360a1424:barlowsemicondensed/BarlowSemiCondensed-SemiBold.ttf:BarlowSemiCondensed-SemiBold.ttf \
+  186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f:barlowsemicondensed/OFL.txt:OFL-BarlowSemiCondensed.txt
+
+## Download the typefaces and their licences again, at the pinned commit
+font-sources:
+	@tmp=$$(mktemp -d) || exit 1; trap 'rm -rf "$$tmp"' EXIT; \
+	for entry in $(FONT_FILES); do \
+	  sum=$${entry%%:*}; rest=$${entry#*:}; from=$${rest%%:*}; to=$${rest#*:}; \
+	  curl -fsSL -o "$$tmp/$$to" "$(GOOGLE_FONTS_RAW)/$$from" || { echo "Download of $$from failed."; exit 1; }; \
+	  got=$$(openssl dgst -sha256 "$$tmp/$$to" | sed 's/.* //'); \
+	  test "$$got" = "$$sum" || { echo "$$from has SHA-256 $$got, not the pinned $$sum."; exit 1; }; \
+	done; \
+	mv "$$tmp"/* resources/fonts/
+	@echo "The typefaces are Google Fonts' at $(GOOGLE_FONTS_COMMIT)."
+
+# garmin-font-scaler writes every resources-<family>/fonts/ from resources/fonts/, and fonts.md.
+# It does not refresh resources/fonts/'s own bitmaps, so those are copied from the reference
+# resolution's; docs/fonts.md's table is copied from fonts.md. Six pixels between glyphs in the
+# atlas: a glyph whose ink starts left of its origin (Barlow's j) spills into the gap, and with
+# ttf2bmp's two the watch draws that column after the glyph before it (playbook, fonts.md).
+FONT_PADDING := 6
+## Regenerate the bitmap fonts, fonts.md, fonts.sha256 and docs/fonts.md's size table (needs ttf2bmp and garmin-font-scaler)
+fonts:
+	$(call require_tool,ttf2bmp,$(TTF2BMP_VERSION))
+	$(call require_tool,garmin-font-scaler,$(FONT_SCALER_VERSION))
+	@rm -f resources-round-*/fonts/*.fnt resources-round-*/fonts/*.png resources/fonts/*.fnt resources/fonts/*.png
+	@garmin-font-scaler --padding $(FONT_PADDING) --table fonts.md
+	@ref=$$(python3 -c 'import json; r = json.load(open("resources/fonts/resolutions.json"))["reference"]; print("resources-%s-%dx%d" % (r["shape"], *r["resolution"]))') && \
+	  for f in $$(sed -nE 's/.*filename="([^"]+)\.fnt".*/\1/p' resources/fonts/fonts.xml); do \
+	    cp "$$ref/fonts/$$f.fnt" "$$ref/fonts/$$f.png" resources/fonts/ || exit 1; done
+	@python3 tools/check-font-config.py --write
+
+# Pure Python, no SDK and no font tools, so it runs on a bare clone (with Git LFS).
+## Check that the fonts agree with their configuration, the manifest and docs/fonts.md
+check-fonts:
+	@echo "Checking the fonts..."
+	@python3 tools/check-font-config.py
+
+# The palette: resources/palette holds the design's colours and resources-mip/palette the ones a
+# 64-colour MIP screen draws instead. Which products those are comes from the device definitions.
+## Rewrite monkey.jungle's mapping of the 64-colour products to resources-mip
+mip:
+	@python3 tools/mip-jungle.py --write
+
+## Check that mapping, and that both palettes list the same colours (needs the device definitions)
+check-mip:
+	@python3 tools/mip-jungle.py
+
+# The launcher icons: their size is a per-device property, so the icons and the per-product
+# mapping in monkey.jungle are generated from the manifest and the device definitions by
+# garmin-graphics-generator's icons command, with tools/launcher_icon.py drawing. Both the
+# command and the renderer's own check run in GRAPHICS_PYTHON, so that one Pillow draws
+# everything: the check compares pixels.
+## garmin-graphics-generator's virtual environment
+GRAPHICS_VENV ?= $(HOME)/.local/share/venvs/garmin-graphics-generator
+## The Python icons and check-icons run in: GRAPHICS_VENV's, else python3
+GRAPHICS_PYTHON ?= $(shell test -x "$(GRAPHICS_VENV)/bin/python" && printf '%s' "$(GRAPHICS_VENV)/bin/python" || echo python3)
+GRAPHICS_TOOL_VERSION := 0.8.1
+ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator.cli import main; \
+  sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
+ICONS_README := --readme docs/graphics.md --readme-anchor 'Each supported product is mapped to the icon its device asks for'
+
+define require_graphics_tool
+@"$(GRAPHICS_PYTHON)" -c 'import sys; from importlib.metadata import version; \
+  number = lambda v: tuple(int(part) for part in v.split(".")[:3]); \
+  raise SystemExit(number(version("garmin_graphics_generator")) < number(sys.argv[1]))' \
+  '$(GRAPHICS_TOOL_VERSION)' 2>/dev/null || { \
+  echo "make $@ needs garmin-graphics-generator $(GRAPHICS_TOOL_VERSION) or newer, installed for"; \
+  echo "GRAPHICS_PYTHON ($(GRAPHICS_PYTHON)); see docs/graphics.md."; exit 1; }
+endef
+
+## Check that GRAPHICS_PYTHON has garmin-graphics-generator, new enough for the icons [GRAPHICS_PYTHON]
+check-garmin-graphics-generator:
+	$(require_graphics_tool)
+	@echo "garmin-graphics-generator is installed for $(GRAPHICS_PYTHON)."
+
+## Regenerate the launcher icons, their mapping in monkey.jungle, and docs/graphics.md's table [GRAPHICS_PYTHON]
+icons:
+	$(require_graphics_tool)
+	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
+
+## Check the launcher icons, their mapping, and their pixels against the renderer [GRAPHICS_PYTHON]
+check-icons:
+	$(require_graphics_tool)
+	@echo "Checking the launcher icons..."
+	@$(ICONS_TOOL) icons $(ICONS_README) --check
+	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
+
+## Check that the three manifests carry their pinned ids and agree on everything else
+check-manifests:
+	@echo "Checking the manifests..."
+	@python3 tools/check-manifests.py
+
+# Lite's release build must not depend on any Premium-only file.
+## Check that Lite's release .prg is the same without the Premium files [DEVICE DEV_KEY]
+check-lite:
+	$(require_sdk)
+	$(require_key)
+	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" tools/check-lite-invariant.sh $(DEVICE)
+
+# Nothing under dev/ may reach a store build: the jungles, and the strings in the binaries.
+## Check the store builds made so far for anything of the development build
+check-dev-leak:
+	@echo "Checking the store builds for the development build..."
+	@python3 tools/check-dev-leak.py
+
+## Build all three and check the store builds for anything of the development build [DEVICE DEV_KEY]
+check-store:
+	@for e in lite premium dev; do $(SUBMAKE) --no-print-directory build EDITION=$$e || exit 1; done
+	@python3 tools/check-dev-leak.py --require
+
+## Test the device log step of tools/sideload.sh against a made-up watch
+test-sideload:
+	@echo "Testing the device log step of sideload..."
+	@python3 tools/test-sideload.py
+
+# Every check that needs no SDK, so it runs on a bare clone.
+## Run the consistency checks: the manifests, the fonts, the tests of the tools, and the help
+check: check-manifests check-fonts check-dev-leak test-sideload check-help
+
+## Remove build output
+clean:
+	@rm -rf SaunaApp*.prg SaunaApp*-settings.json test_build* *.debug.xml gen/ internal-mir/ external-mir/ export/ bin/ \
+	  lite/resources-stamp premium/resources-stamp dev/resources-stamp
+	@echo "Clean complete."
+
+## List the targets and the variables
+help:
+	@python3 tools/make-help.py Makefile \
+	  $(foreach v,$(shell python3 tools/make-help.py Makefile --variables),'$(v)=$(subst ','\'',$($(v)))')
+	@test -x "$(SDK_BIN)/monkeyc" || echo "No Connect IQ SDK at SDK_BIN: the targets that run the SDK locally need one."
+
+## Check that every target and variable has help
+check-help:
+	@echo "Checking the help..."
+	@python3 tools/make-help.py Makefile --check

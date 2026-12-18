@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <fonts>
+        <font id="LabelSmall" filename="BarlowSemiCondensed-SemiBold-18.fnt" antialias="true" />
+        <font id="LabelMedium" filename="BarlowSemiCondensed-SemiBold-22.fnt" antialias="true" />
+        <font id="LabelLarge" filename="BarlowSemiCondensed-SemiBold-29.fnt" antialias="true" />
+        <font id="NumberSmall" filename="Inconsolata-Bold-24.fnt" antialias="true" />
+        <font id="NumberMedium" filename="Inconsolata-Bold-46.fnt" antialias="true" />
+        <font id="NumberLong" filename="Inconsolata-Bold-74.fnt" antialias="true" />
+        <font id="NumberLarge" filename="Inconsolata-Bold-99.fnt" antialias="true" />
+    </fonts>
+</resources>

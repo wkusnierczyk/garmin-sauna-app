@@ -1,0 +1,7 @@
+<resources>
+    <string id="AppName">Sauna</string>
+
+    <!-- The build stamp's fallbacks, for a build that does not go through make (STAMP in the Makefile). -->
+    <string id="AppVersion">Unknown</string>
+    <string id="AppCommit">Unknown</string>
+</resources>

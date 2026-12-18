@@ -1,0 +1,6 @@
+<resources>
+    <!-- The app's colours, by name (source/Palette.mc), as design/simulations/watch.html draws them.
+         Solid colours only, no alpha: flash is the simulator's half-transparent red over black.
+         resources-mip/palette replaces them on the 64-colour screens. -->
+    <jsonData id="Palette" filename="palette.json"/>
+</resources>

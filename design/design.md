@@ -212,7 +212,7 @@ Ticking numbers (clock, timers, heart rate, totals) use a custom monospaced bitm
 
 The fonts follow the playbook's pipeline (`reference/fonts.md`): a typeface from `google/fonts` at a pinned commit, its licence committed beside the `.ttf`, bitmaps by `ttf2bmp` and `garmin-font-scaler` with the default `DEVICE` (the epix Pro, Gen 2, 47 mm) as the reference resolution, and `make check-fonts`. Fits are checked by ink, not by the glyph box.
 
-- **Licence.** Only typefaces under the OFL or similar. The simulator uses Ubuntu Mono (Ubuntu Font Licence) and Barlow Semi Condensed (OFL) as stand-ins; the watch's typefaces are still to be chosen. A Reserved Font Name means renaming the bitmaps.
+- **Licence.** Only typefaces under the OFL or similar. The simulator uses Ubuntu Mono (Ubuntu Font Licence) and Barlow Semi Condensed (OFL); the watch keeps Barlow and draws its numbers in Inconsolata (OFL), whose glyphs are as wide as Ubuntu Mono's (`docs/fonts.md`). A Reserved Font Name means renaming the bitmaps.
 - **Credit.** An OFL font is credited last in the store description, and on an About page if the app gets one (the owner's call).
 - **Glyphs.** Every glyph the app draws must be in the charset: the degree sign, `ö` of löyly and the `·` separator are easy to forget.
 
@@ -611,7 +611,7 @@ The watch app is built, tested and released the way the owner's watch faces are,
 
 ### 20.1 Layout
 
-A proposal, to settle before the first code lands:
+The watch app's part is in place as below; the companion's is a proposal.
 
 | Path | Holds |
 |---|---|
@@ -643,7 +643,7 @@ Each release goes through a `dev-<version>` branch, ends at a draft GitHub relea
 
 ### 20.5 Tracking
 
-Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the title prefixes, the `category:`, `urgency:`, `importance:`, `edition:` and `progress:` labels, milestones per edition release plus a backlog per edition, and a project board with `Pending`, `Parked`, `Progressing` and `Done`. Work on the companion takes the same labels; like other shared work, it carries both `edition:lite` and `edition:premium`. None of this is set up in the repository yet.
+Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the title prefixes, the `category:`, `urgency:`, `importance:`, `edition:` and `progress:` labels, milestones per edition release plus a backlog per edition, and a project board with `Pending`, `Parked`, `Progressing` and `Done`. Work on the companion takes the same labels; like other shared work, it carries both `edition:lite` and `edition:premium`. It was set up on 2026-12-10.
 
 ### 20.6 What does not carry over from the faces
 
@@ -667,10 +667,10 @@ Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the tit
 | Personal mode AI | Open | Whether a user may bring their own API key in the native app. |
 | Backend stack | Open | Language, framework and auth library. |
 | Editions | Open | Which features, if any, are Premium, and whether Premium is paid. The layout comes first either way (§20.2). |
-| Display-type policy | Open | AMOLED and MIP both look possible (§5.9); decide by building for one device of each kind. |
+| Display-type policy | Proposed | AMOLED and 64-colour MIP, round, five buttons, 240 px and up (`docs/devices.md`); the owner confirms by looking at one watch of each kind. |
 | Screen timeout on AMOLED | M0 | What the watch shows when the screen times out mid-session, and whether the app keeps it on (§20.6). |
-| Typefaces | Open | OFL or similar, with the digits monospaced (§5.7). |
-| Repository layout | Open | The proposal in §20.1. |
+| Typefaces | Proposed | Barlow Semi Condensed for labels, Inconsolata for numbers, both OFL (`docs/fonts.md`). |
+| Repository layout | Settled for the watch app | §20.1. The companion's part is still a proposal. |
 | Beacons | Later | Heat rating, signal through wood and steam, the watch's battery while scanning, a venue to pilot with (§5.6). |
 
 ## 22. Milestones

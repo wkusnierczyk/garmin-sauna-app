@@ -1,0 +1,20 @@
+info face="Inconsolata-Bold.ttf" size=16 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=6,1
+common lineHeight=17 base=14 scaleW=224 scaleH=17 pages=1 packed=0
+page id=0 file="Inconsolata-Bold-16.png"
+chars count=16
+char id=48 x=0 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=49 x=14 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=50 x=28 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=51 x=42 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=52 x=56 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=53 x=70 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=54 x=84 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=55 x=98 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=56 x=112 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=57 x=126 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=32 x=140 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=58 x=154 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=45 x=168 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=47 x=182 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=215 x=196 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15
+char id=90 x=210 y=0 width=8 height=17 xoffset=0 yoffset=0 xadvance=8 page=0 chnl=15

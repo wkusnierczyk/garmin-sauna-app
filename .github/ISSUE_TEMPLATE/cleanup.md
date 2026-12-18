@@ -1,8 +1,8 @@
 ---
 name: Cleanup
-about: Project cleanup and maintenance
+about: General cleanup and maintenance
 title: "[CLEANUP] "
-labels: ''
+labels: cleanup
 assignees: wkusnierczyk
 
 ---
