@@ -73,9 +73,8 @@ import re
 import sys
 
 # Released edition to manifest, in the order the editions are reported: EDITION and
-# MANIFEST in the Makefile. Lite always; Premium once store/premium exists, so that a
-# release needs neither its texts nor its bundle while what it adds is undecided
-# (design/design.md §21). Never dev: the development build has no store listing.
+# MANIFEST in the Makefile. Lite always; Premium once store/premium exists, as it does from
+# 0.1.0 (design/design.md §20.2). Never dev: the development build has no store listing.
 MANIFESTS = {'lite': 'manifest.xml'}
 if os.path.isdir(os.path.join('store', 'premium')):
     MANIFESTS['premium'] = 'manifest-premium.xml'
