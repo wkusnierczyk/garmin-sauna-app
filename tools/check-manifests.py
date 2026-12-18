@@ -54,7 +54,7 @@ def ok(cond, msg):
 
 def shared(text):
     """The manifest with its application's id and version blanked out, and without the recording's
-    permissions, which only Lite does not ask for (checked above)."""
+    permissions, which each manifest is held to before (PERMISSIONS)."""
     for permission in RECORDING:
         text = re.sub(rf'\s*<iq:uses-permission\s+id="{permission}"\s*/>', '', text)
     tag = re.search(r'<iq:application\b[^>]*>', text)
@@ -84,10 +84,15 @@ for path in (PREMIUM, DEV):
         sys.stdout.writelines(difflib.unified_diff(
             lite.splitlines(keepends=True), other.splitlines(keepends=True), fromfile=LITE, tofile=path))
 
-# The capture build's (capture.jungle) has an entry and an id of its own, and is in no store.
-capture = re.sub(r'entry="CaptureApp"', 'entry="App"', shared(open('manifest-capture.xml', encoding='utf-8').read()))
+# The capture build's (capture.jungle) has an entry and an id of its own, and is in no store. It is
+# a Lite build, so it asks for exactly Lite's permissions: checked before shared() drops the
+# recording's, which would otherwise let it gain them unnoticed.
+capture_text = open('manifest-capture.xml', encoding='utf-8').read()
+asked, want = re.findall(r'<iq:uses-permission\s+id="([^"]+)"', capture_text), PERMISSIONS[LITE]
+ok(asked == want, f"manifest-capture.xml must ask for exactly Lite's {want}" + ('' if asked == want else f", not {asked}"))
+capture = re.sub(r'entry="CaptureApp"', 'entry="App"', shared(capture_text))
 CAPTURE_ID = '00000000-0000-4000-8000-000000000001'
-ok(application_id(open('manifest-capture.xml', encoding='utf-8').read()) == CAPTURE_ID,
+ok(application_id(capture_text) == CAPTURE_ID,
    f'manifest-capture.xml must carry its pinned application id {CAPTURE_ID}')
 named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open('capture.jungle', encoding='utf-8').read(), re.M)
 ok(named == ['manifest-capture.xml'], 'capture.jungle must name manifest-capture.xml')

@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Test tools/check-manifests.py against made-up trees (make test-manifests).
+
+Each case copies the manifests and the jungles into a temporary directory, changes one thing, and
+runs the check there: the tree as it is must pass, and each change must fail. The changes are the
+ones the check exists for, among them the one it once missed: the capture build's manifest asking
+for the recording's permissions, which its comparison with Lite's drops (PR #25's review).
+
+Pure Python, no SDK.
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CHECK = os.path.join(ROOT, 'tools', 'check-manifests.py')
+RECORDING = '            <iq:uses-permission id="Fit"/>\n            <iq:uses-permission id="FitContributor"/>\n'
+SENSOR = '            <iq:uses-permission id="Sensor"/>\n'
+
+
+def gains_recording(text):
+    return text.replace(SENSOR, RECORDING + SENSOR, 1)
+
+
+def loses_recording(text):
+    return text.replace(RECORDING, '', 1)
+
+
+def gains_product(text):
+    return text.replace('<iq:products>\n', '<iq:products>\n            <iq:product id="venu3"/>\n', 1)
+
+
+# (what is changed, in which file, how, whether the check must pass)
+CASES = [
+    ('nothing', None, None, True),
+    ('the capture manifest asks for Fit and FitContributor', 'manifest-capture.xml', gains_recording, False),
+    ("Lite's manifest asks for Fit and FitContributor", 'manifest.xml', gains_recording, False),
+    ("Premium's manifest does not ask for them", 'manifest-premium.xml', loses_recording, False),
+    ("the development build's does not ask for them", 'manifest-dev.xml', loses_recording, False),
+    ('the capture manifest gains a product', 'manifest-capture.xml', gains_product, False),
+    ("Premium's manifest gains a product", 'manifest-premium.xml', gains_product, False),
+]
+
+failed = 0
+for what, path, change, passes in CASES:
+    with tempfile.TemporaryDirectory() as tree:
+        for f in glob.glob(os.path.join(ROOT, 'manifest*.xml')) + glob.glob(os.path.join(ROOT, '*.jungle')):
+            shutil.copy(f, tree)
+        if change:
+            target = os.path.join(tree, path)
+            before = open(target, encoding='utf-8').read()
+            after = change(before)
+            if after == before:
+                sys.exit(f'test-check-manifests: the change "{what}" changed nothing in {path}')
+            open(target, 'w', encoding='utf-8').write(after)
+        run = subprocess.run([sys.executable, CHECK], cwd=tree, capture_output=True, text=True)
+        good = (run.returncode == 0) == passes
+        failed += not good
+        print(f"  {'OK  ' if good else 'FAIL'}  {what}: the check {'passes' if run.returncode == 0 else 'fails'}")
+        if not good:
+            print(run.stdout)
+
+print(f"\n{'ALL AS EXPECTED' if not failed else f'{failed} PROBLEM(S)'}\n")
+sys.exit(1 if failed else 0)
