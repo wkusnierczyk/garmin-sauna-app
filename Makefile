@@ -405,12 +405,13 @@ check-garmin-graphics-generator:
 	$(require_graphics_tool)
 	@echo "garmin-graphics-generator is installed for $(GRAPHICS_PYTHON)."
 
-## Regenerate the launcher icons, their mapping in monkey.jungle, and docs/graphics.md's table [GRAPHICS_PYTHON]
+## Regenerate the launcher icons, their mapping in monkey.jungle, docs/graphics.md's table, Lite's store cover and the site's icons [GRAPHICS_PYTHON]
 icons:
 	$(require_graphics_tool)
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
+	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py cover
 
-## Check the launcher icons, their mapping, and their pixels against the renderer [GRAPHICS_PYTHON]
+## Check the launcher icons, their mapping, and their pixels, the store cover's and the site's icons' against the renderer [GRAPHICS_PYTHON]
 check-icons:
 	$(require_graphics_tool)
 	@echo "Checking the launcher icons..."
