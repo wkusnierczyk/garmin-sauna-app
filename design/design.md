@@ -9,7 +9,7 @@ Process: the Garmin playbook (wkusnierczyk/garmin-playbook), as adapted in [§20
 Watch simulator: [simulations/watch.html](simulations/watch.html), also published for the owner at https://claude.ai/artifact/Qb7C17vU1umjzQ9bRGrT41  
 Companion simulator: [simulations/companion.html](simulations/companion.html), also published for the owner at https://claude.ai/artifact/SpRYheRUkiU91DbDsfbcgy
 
-The product name is open. "Sauna" is used as a working title throughout. See [Risks and open questions](#21-risks-and-open-questions).
+The product's name is "Sauna" for Lite, the free edition, and "Sauna Premium" for the paid one (owner, 2026-12-18, wkusnierczyk/garmin-sauna-app#10). See [Risks and open questions](#21-risks-and-open-questions).
 
 Version 0.2 brings the design in line with the playbook, which grew out of the watch faces after 0.1 was written: on-watch settings (§8), storage limits measured on a watch (§12.4), devices and display types (§5.9), fonts (§5.7), testing against the simulator (§19), the privacy statement for the store (§17.5), and a new §20 on the repository, build and release, which renumbers the former §20 to §22 as §21 to §23. It also adds BLE beacons in sauna rooms as a later boundary source (§5.6).
 
@@ -682,7 +682,7 @@ Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the tit
 
 | Item | Status | Notes |
 |---|---|---|
-| Product name | Open | "Nordic" clashes with Nordic Semiconductor in the Garmin ecosystem (the EmberDip rename). Check trademarks before naming. |
+| Product name | Decided (owner, 2026-12-18) | "Sauna" for Lite and "Sauna Premium" for Premium, as the faces name their editions (#10). "Nordic" was ruled out: it clashes with Nordic Semiconductor in the Garmin ecosystem (the EmberDip rename). |
 | Validator limits | Open | Placeholder numbers in §11 need review. |
 | makeWebRequest limits | M0 | Payload size and behaviour through the phone proxy on target devices. |
 | Health metrics in Connect IQ | M0 | Which `SensorHistory` and profile values exist on target devices. |
