@@ -60,6 +60,7 @@ class Flow {
     var row as Number = 0;
 
     var program as Program? = null;
+    private var _opened as Number = -1;     // the built-in program open, by index; -1 for none
     var scroll as Number = 0;
     var session as Session? = null;
     var page as Number = 0;
@@ -109,12 +110,32 @@ class Flow {
         self.settings = settings;
         heart.setZones(zones);
         warnAt = Zones.warning(settings.warnAt, zones, settings.warnBpm);
-        if (listed >= settings.programs.size()) {
-            listed = 0;
-        }
+        keepListed();
         var s = session;
         if (s != null && !s.complete) {
             _recorder.describe(s, settings);
+        }
+    }
+
+    // A program the list no longer shows is closed, from its detail or from the notice before it
+    // starts, and the list starts at its top; one still listed stays open and selected (design/design.md
+    // §8). Once a session is under way, its program is the session's.
+    private function keepListed() as Void {
+        var at = settings.programs.indexOf(_opened);
+        if (program != null && (screen <= READY || screen == NOTICE)) {
+            if (at >= 0) {
+                listed = at;
+                return;
+            }
+            program = null;
+            _opened = -1;
+            scroll = 0;
+            listed = 0;
+            if (screen == PROGRAM || screen == NOTICE) {
+                screen = PROGRAMS;
+            }
+        } else if (listed >= settings.programs.size()) {
+            listed = 0;
         }
     }
 
@@ -252,7 +273,8 @@ class Flow {
         } else if (button == BACK) {
             screen = MODES;
         } else if (count > 0) {
-            program = Program.load(settings.programs[listed]);
+            _opened = settings.programs[listed];
+            program = Program.load(_opened);
             scroll = 0;
             if (program != null) {
                 screen = PROGRAM;

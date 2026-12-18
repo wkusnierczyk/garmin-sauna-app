@@ -150,6 +150,49 @@ module FlowTest {
         return true;
     }
 
+    // Switched off while open (design/design.md §8): closed, from its detail or the notice before it.
+    (:test)
+    function aProgramNoLongerListedIsClosed(logger as Test.Logger) as Boolean {
+        var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
+        press(flow, [Flow.DOWN, Flow.START, Flow.DOWN, Flow.START] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.PROGRAM);
+        var fewer = new Settings();
+        fewer.programs = [0, 3] as Array<Number>;
+        flow.apply(fewer, Zones.fromMax(175));
+        Test.assertEqual(flow.screen, Flow.PROGRAMS);
+        Test.assert(flow.program == null);
+        Test.assertEqual(flow.listed, 0);
+        press(flow, [Flow.START] as Array<Number>);
+        var opened = flow.program;
+        Test.assertMessage(opened != null && opened.name.equals(BuiltIns.NAMES[0]), "START opens what the list shows");
+
+        var waiting = made(recorder, new Signals());
+        waiting.noticed = false;
+        press(waiting, [Flow.DOWN, Flow.START, Flow.DOWN, Flow.START, Flow.START] as Array<Number>);
+        Test.assertEqual(waiting.screen, Flow.NOTICE);
+        waiting.apply(fewer, Zones.fromMax(175));
+        Test.assertEqualMessage(waiting.screen, Flow.PROGRAMS, "the start it waited for is called off");
+        Test.assert(waiting.program == null);
+        Test.assertEqual(recorder.log.size(), 0);
+        return true;
+    }
+
+    // One still listed stays open, and the list's selection follows it.
+    (:test)
+    function aProgramStillListedStaysOpen(logger as Test.Logger) as Boolean {
+        var flow = made(new Recorder(), new Signals());
+        press(flow, [Flow.DOWN, Flow.START, Flow.DOWN, Flow.DOWN, Flow.START] as Array<Number>);
+        var opened = flow.program;
+        Test.assert(opened != null && opened.name.equals(BuiltIns.NAMES[3]));
+        var fewer = new Settings();
+        fewer.programs = [0, 3] as Array<Number>;
+        flow.apply(fewer, Zones.fromMax(175));
+        Test.assertEqual(flow.screen, Flow.PROGRAM);
+        Test.assert(flow.program == opened);
+        Test.assertEqual(flow.listed, 1);
+        return true;
+    }
+
     (:test)
     function anEmptyListOpensNothing(logger as Test.Logger) as Boolean {
         var flow = made(new Recorder(), new Signals());
