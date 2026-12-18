@@ -24,7 +24,9 @@ The app's page, [`docs/index.html`](docs/index.html), will be served at
 - **Readable in the sauna.** Large monospaced time and heart rate, the heart rate zone in colour and
   as a number, and an outer ring that records the zone over the step.
 - **A heart rate warning** at a level you choose: the watch vibrates and the screen flashes.
-- **Recorded as a Garmin activity**, with a lap for every phase and the time in heat, cold and rest.
+- **Two editions.** *Sauna* is free: two settings, five programs, and nothing recorded, the session
+  ending on its summary. *Sauna Premium* opens every setting and all ten programs, and records the
+  session as a Garmin activity, with a lap for every phase and the time in heat, cold and rest.
 - **On the wrist or off it.** Worn in the sauna, with a warning about the watch's rated temperature,
   or left outside with a chest strap.
 - **A companion** for session history, a program library and builder, sharing, and AI insights. It is
@@ -58,8 +60,8 @@ The watches it runs on are in [`docs/devices.md`](docs/devices.md), its settings
 
 ## Privacy
 
-The app sends nothing anywhere. A session you save is a Garmin activity on your watch:
-[`docs/privacy.md`](docs/privacy.md).
+The app sends nothing anywhere. Sauna records nothing; in Sauna Premium, a session you save is a
+Garmin activity on your watch: [`docs/privacy.md`](docs/privacy.md).
 
 ## Licence
 
