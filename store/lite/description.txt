@@ -1,6 +1,6 @@
 YOUR DATA
 The app works on the watch alone: no account, no companion, no access to the internet. It reads your heart rate, your heart rate zones and the temperature inside the watch, and records nothing: no activity is saved, and once you leave a session's summary nothing of it is kept. The permissions: Sensor for heart rate and temperature, UserProfile for your zones. The full statement: https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md
-This is not a medical device. It is for wellness and for keeping a log.
+This is not a medical device. It is for wellness.
 
 SAUNA
 Follow a sauna, cold plunge or contrast session on your watch.

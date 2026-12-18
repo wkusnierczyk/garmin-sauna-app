@@ -140,7 +140,9 @@ watch's menu in the same change, with its default and its range in `source/Setti
 `programs/*.json` are the built-in programs, in the program model's schema (`design/design.md` §9.1).
 `make programs` holds them to the validator's rules (§11) and writes the compact form the watch loads:
 Lite's five in `resources/programs`, the others in `premium/resources-base/programs`, and all ten into
-the watch simulator's `BUILTINS` block, so that it lists what each edition lists.
+the watch simulator's `BUILTINS` block, so that it lists what each edition lists. When it rewrites
+`design/simulations/watch.html`, republish the simulator published for the owner (the link in
+`design/design.md`'s header) from the new file, as every change to the page needs.
 A program that the validator blocks or warns about fails the build. **The validator's limits are
 placeholders, not safe limits.**
 

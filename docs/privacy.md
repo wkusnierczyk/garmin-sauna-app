@@ -45,5 +45,5 @@ on the watch or in Garmin Connect, as you would any other: activities stay until
 
 ## Not a medical device
 
-The app is for wellness and for keeping a log. It does not diagnose, treat or monitor any condition, and
-its heart rate warning is no safety device: it can be late, or fail.
+The app is for wellness, and Sauna Premium for keeping a log too. It does not diagnose, treat or
+monitor any condition, and its heart rate warning is no safety device: it can be late, or fail.

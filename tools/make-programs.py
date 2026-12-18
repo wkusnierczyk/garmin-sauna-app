@@ -255,6 +255,9 @@ if not problems:
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(text)
             print(f'  wrote {path}')
+            if path == PAGE:
+                print(f'  NOTE  republish the watch simulator published for the owner from {PAGE}'
+                      " (the link in design/design.md's header)")
     table = open(PROPERTIES, encoding='utf-8').read() if WITH_PREMIUM else ''
     screen = open(SETTINGS, encoding='utf-8').read() if WITH_PREMIUM else ''
     for n, p in enumerate(programs if WITH_PREMIUM else []):

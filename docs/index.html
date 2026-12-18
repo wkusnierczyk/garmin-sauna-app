@@ -8,13 +8,13 @@
      (.gitattributes): Pages serves an LFS file's pointer. -->
 <link rel="icon" type="image/png" sizes="32x32" href="images/icon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
-<meta name="description" content="Sauna, a Connect IQ app for Garmin watches: log or follow a sauna, cold plunge or contrast session, with your heart rate and its zone on the screen. Sauna is free; Sauna Premium opens every setting and saves the session as a Garmin activity with a lap for every phase.">
+<meta name="description" content="Sauna, a Connect IQ app for Garmin watches: time or follow a sauna, cold plunge or contrast session, with your heart rate and its zone on the screen. Sauna is free; Sauna Premium opens every setting and saves the session as a Garmin activity with a lap for every phase.">
 <!-- The link preview (WhatsApp, Slack, X): three of the gallery's watches, written by make screens
      as a JPEG, since *.png is in Git LFS. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sauna">
 <meta property="og:title" content="Sauna: sauna, cold plunge and contrast sessions on your Garmin watch">
-<meta property="og:description" content="Log your phases as they happen, or follow a program step by step, with your heart rate and its zone on the screen. In Sauna Premium, saved as a Garmin activity, with a lap for every phase.">
+<meta property="og:description" content="Time your phases as they happen, or follow a program step by step, with your heart rate and its zone on the screen. In Sauna Premium, saved as a Garmin activity, with a lap for every phase.">
 <meta property="og:url" content="https://wkusnierczyk.github.io/garmin-sauna-app/">
 <meta property="og:image" content="https://wkusnierczyk.github.io/garmin-sauna-app/images/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -134,7 +134,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
       <div class="eyebrow">A Connect IQ app for Garmin watches</div>
       <h1>Sauna</h1>
       <div class="phases" aria-hidden="true"><span class="h"></span><span class="c"></span><span class="r"></span></div>
-      <p class="lede">Log or follow a sauna, cold plunge or contrast session on your watch, with your heart rate and its zone on the screen. Sauna is free. <a href="#premium">Sauna Premium</a> opens every setting and all ten programs, and keeps the session as a Garmin activity with a lap for every phase.</p>
+      <p class="lede">Time or follow a sauna, cold plunge or contrast session on your watch, with your heart rate and its zone on the screen. Sauna is free. <a href="#premium">Sauna Premium</a> opens every setting and all ten programs, and keeps the session as a Garmin activity with a lap for every phase.</p>
       <p class="muted">The app works on the watch alone: no account, no phone app of its own, and no access to the internet.</p>
       <div class="links">
         <!-- STORE LINK: no listing yet. The release PR replaces this span with the store link,
@@ -160,7 +160,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="modes-h">Two ways to run a session</h2>
     <div class="ideas">
       <div class="idea"><h3>Tracker</h3>
-        <p>Press <span class="key">BACK</span> to move on, from sauna to cold to rest and round again, and the app logs each phase as it happens. There is no planned length: a phase lasts until you mark the next.</p></div>
+        <p>Press <span class="key">BACK</span> to move on, from sauna to cold to rest and round again, and the app times each phase as it happens. There is no planned length: a phase lasts until you mark the next.</p></div>
       <div class="idea"><h3>Program</h3>
         <p>Pick a plan, and the watch takes you through it step by step, with a vibration at each change and a banner naming the new step. <span class="key">BACK</span> moves on early. Sauna has the first five built-in programs; Sauna Premium has all ten, and lists up to eight of them at a time, as the settings choose.</p>
         <ul class="programs">
@@ -177,7 +177,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <ul>
           <li>The time left in the step, or spent in the phase, in large monospaced digits</li>
           <li>Your heart rate, with its zone in colour and as a number</li>
-          <li>A ring round the edge that records your zone over the step</li>
+          <li>A ring round the edge that shows your zone over the step</li>
           <li>The session's totals on a second page: <span class="key">UP</span> or <span class="key">DOWN</span></li>
         </ul></div>
       <div class="idea"><h3>A heart rate warning</h3>
@@ -217,7 +217,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="data-h">Your data</h2>
     <div class="note">
       <p><b>The app sends nothing anywhere.</b> It reads your heart rate, your heart rate zones and the temperature inside the watch. Sauna records nothing, and keeps nothing of a session once it has ended. In Sauna Premium, a session you save becomes a Garmin activity on your watch, which your watch sends to Garmin Connect like any other, if you use it. Delete it on the watch or in Garmin Connect. The full statement: <a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md">Privacy</a>.</p>
-      <p class="muted">Sauna is not a medical device. It is for wellness and for keeping a log.</p>
+      <p class="muted">Sauna is not a medical device. It is for wellness, and Sauna Premium for keeping a log too.</p>
     </div>
   </section>
 

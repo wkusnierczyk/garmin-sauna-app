@@ -19,10 +19,10 @@ The app's page, [`docs/index.html`](docs/index.html), will be served at
 
 ## What it will do
 
-- **Two ways to run a session.** *Tracker* logs sauna, cold and rest phases as they happen. *Program*
+- **Two ways to run a session.** *Tracker* times sauna, cold and rest phases as they happen. *Program*
   guides you through a planned sequence of steps, with a vibration at each change.
 - **Readable in the sauna.** Large monospaced time and heart rate, the heart rate zone in colour and
-  as a number, and an outer ring that records the zone over the step.
+  as a number, and an outer ring that shows the zone over the step.
 - **A heart rate warning** at a level you choose: the watch vibrates and the screen flashes.
 - **Two editions.** *Sauna* is free: two settings, five programs, and nothing recorded, the session
   ending on its summary. *Sauna Premium* opens every setting and all ten programs, and records the
@@ -32,7 +32,7 @@ The app's page, [`docs/index.html`](docs/index.html), will be served at
 - **A companion** for session history, a program library and builder, sharing, and AI insights. It is
   optional: the watch app works on its own.
 
-It is a wellness and logging tool, not a medical device.
+It is a wellness tool, and in Sauna Premium a logging one too, not a medical device.
 
 ## Design
 

@@ -12,10 +12,10 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 - Two editions: Sauna, free, with the settings Watch and Warn at and the first five programs, which
   records nothing and ends a session on its summary; and Sauna Premium, with every setting and all ten
   programs, which records the session as a Garmin activity.
-- Two ways to run a session: Tracker, which logs sauna, cold and rest phases as BACK marks them, and
+- Two ways to run a session: Tracker, which times sauna, cold and rest phases as BACK marks them, and
   Program, which follows a plan step by step.
 - Ten built-in programs, five of them in Lite.
-- The heart rate, smoothed, with its zone in colour and as a number, and a ring that records the zone
+- The heart rate, smoothed, with its zone in colour and as a number, and a ring that shows the zone
   over the step.
 - A heart rate warning: the watch vibrates and the screen flashes.
 - A summary at the end: times, heart rate, and the time in each zone.
