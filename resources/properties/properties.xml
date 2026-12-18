@@ -5,4 +5,28 @@
          app with an error no catch stops (playbook, settings.md). Not a setting. -->
     <property id="settingsSchema" type="number">1</property>
 
+    <!-- The settings (design/design.md §8; source/Settings.mc reads them, and says what each value means).
+         maxHr 0 is the profile's. -->
+    <property id="wear" type="number">0</property>
+    <property id="zoneSource" type="number">0</property>
+    <property id="maxHr" type="number">0</property>
+    <property id="warnAt" type="number">1</property>
+    <property id="warnBpm" type="number">165</property>
+    <property id="zoneStrip" type="number">0</property>
+    <property id="defaultSaunaType" type="number">0</property>
+    <property id="defaultSaunaTemp" type="number">85</property>
+    <property id="recordAs" type="number">0</property>
+
+    <!-- Which of the built-in programs are listed on the watch, at most eight (make check-programs). -->
+    <property id="showClassicFinnish" type="boolean">true</property>
+    <property id="showFirstTimer" type="boolean">true</property>
+    <property id="showQuickContrast" type="boolean">true</property>
+    <property id="showHeatLadder" type="boolean">true</property>
+    <property id="showInfraredUnwind" type="boolean">true</property>
+    <property id="showSteamAndPlunge" type="boolean">false</property>
+    <property id="showLoylyRounds" type="boolean">false</property>
+    <property id="showSlowEvening" type="boolean">false</property>
+    <property id="showShortBreak" type="boolean">false</property>
+    <property id="showHeatAndRest" type="boolean">false</property>
+
 </properties>

@@ -14,7 +14,8 @@ class Flow {
         RUNNING,
         PAUSED,
         DISCARDING,
-        SAVED
+        SAVED,
+        NOTICE          // what the watch is rated for, before it is first worn in a sauna
     }
 
     enum {
@@ -57,6 +58,9 @@ class Flow {
     var session as Session? = null;
     var page as Number = 0;
     var saved as Boolean = true;
+
+    // The wearer has seen what the watch is rated for, and chose to wear it (§18).
+    var noticed as Boolean = false;
 
     // The app is to close.
     var over as Boolean = false;
@@ -164,7 +168,7 @@ class Flow {
                 if (button == BACK) {
                     screen = MODES;
                 } else if (button == START) {
-                    begin(null, now);
+                    start(null, now);
                 }
                 break;
             case RUNNING:
@@ -179,6 +183,14 @@ class Flow {
             case SAVED:
                 if (button == START || button == BACK) {
                     over = true;
+                }
+                break;
+            case NOTICE:
+                if (button == START) {
+                    noticed = true;
+                    begin(program, now);
+                } else if (button == BACK) {
+                    screen = program != null ? PROGRAM : READY;
                 }
                 break;
         }
@@ -225,6 +237,16 @@ class Flow {
             scroll = scroll > 0 ? scroll - 1 : 0;
         } else if (button == DOWN) {
             scroll = scroll < p.steps.size() - STEP_ROWS ? scroll + 1 : scroll;
+        } else {
+            start(p, now);
+        }
+    }
+
+    // Says first what the watch is rated for, until the wearer has chosen to wear it.
+    private function start(p as Program?, now as Number) as Void {
+        program = p;
+        if (settings.wear == Settings.WRIST && !noticed) {
+            screen = NOTICE;
         } else {
             begin(p, now);
         }

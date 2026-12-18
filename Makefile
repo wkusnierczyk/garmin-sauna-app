@@ -125,7 +125,7 @@ TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export fonts font-sources check-fonts icons check-icons \
-        screens mip check-mip programs check-programs golden check-golden \
+        screens mip check-mip rated check-rated programs check-programs golden check-golden \
         check check-manifests check-lite check-dev-leak check-store test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
 
@@ -325,6 +325,16 @@ mip:
 check-mip:
 	@python3 tools/mip-jungle.py
 
+# What Garmin rates each watch for, shown before it is first worn in a sauna (design/design.md §18).
+## Rewrite monkey.jungle's mapping and docs/devices.md's table of rated temperatures
+rated:
+	@python3 tools/rated-jungle.py --write
+
+## Check that every product has its rated temperature, and that both are current
+check-rated:
+	@echo "Checking the rated temperatures..."
+	@python3 tools/rated-jungle.py
+
 # The built-in programs (design/design.md §10.1): programs/*.json in the program model's schema,
 # the source the companion will ship too, held to the validator's rules (§11) and turned into the
 # compact form the watch loads (§9.2).
@@ -423,8 +433,8 @@ test-sideload:
 	@python3 tools/test-sideload.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the fonts, the programs, the tests of the tools, and the help
-check: check-manifests check-fonts check-programs check-dev-leak test-sideload check-help
+## Run the consistency checks: the manifests, the fonts, the programs, the rated temperatures, the tests of the tools, and the help
+check: check-manifests check-fonts check-programs check-rated check-dev-leak test-sideload check-help
 
 ## Remove build output
 clean:

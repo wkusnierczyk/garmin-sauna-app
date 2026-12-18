@@ -23,6 +23,7 @@ class ActivityRecorder extends Recorder {
         LAP_AMBIENT = 5,        // °C, the room or the water
         LAP_AMBIENT_SOURCE = 6, // "stated", or "none" (§13.3)
         LAP_WEAR = 7,           // "wrist" or "strap", as the wearer set it
+        LAP_ROOM = 15,          // what the program says of the step, or the wearer's usual sauna
         // The session.
         PROGRAM_ID = 8,
         ROUNDS = 9,
@@ -72,6 +73,7 @@ class ActivityRecorder extends Recorder {
         add(activity, LAP_AMBIENT, "ambient", FitContributor.DATA_TYPE_SINT16, lap, 1, "C");
         add(activity, LAP_AMBIENT_SOURCE, "ambient_source", words, lap, WORD_SIZE, "");
         add(activity, LAP_WEAR, "wear", words, lap, WORD_SIZE, "");
+        add(activity, LAP_ROOM, "room", words, lap, NAME_SIZE, "");
         add(activity, PROGRAM_ID, "program", words, whole, ID_SIZE, "");
         add(activity, ROUNDS, "rounds", small, whole, 1, "");
         add(activity, HEAT_MINUTES, "heat", real, whole, 1, "min");
@@ -140,6 +142,7 @@ class ActivityRecorder extends Recorder {
         set(LAP_STEP, step != null ? session.index + 1 : 0);
         set(LAP_AMBIENT, ambient != null ? ambient : NO_TEMPERATURE);
         set(LAP_AMBIENT_SOURCE, ambient != null ? "stated" : "none");
+        set(LAP_ROOM, clipped(roomOf(session, settings), NAME_SIZE));
         set(LAP_WEAR, settings.wear == Settings.STRAP ? "strap" : "wrist");
     }
 
@@ -151,6 +154,15 @@ class ActivityRecorder extends Recorder {
             return step.tempC;
         }
         return session.kind == Kinds.HEAT ? settings.saunaTemp : null;
+    }
+
+    static function roomOf(session as Session, settings as Settings) as String {
+        var step = session.step();
+        if (step != null) {
+            return step.detail;
+        }
+        var saunas = SettingsMenu.names("defaultSaunaType");
+        return session.kind == Kinds.HEAT && saunas != null ? SettingsMenu.say(saunas[settings.saunaType]) : "";
     }
 
     // The text, short enough for a field of so many bytes. A character may take three of them.

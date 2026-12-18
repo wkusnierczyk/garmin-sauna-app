@@ -23,7 +23,7 @@ companion code yet.
 | `design/considerations.md` | the first notes, kept as history |
 | `design/simulations/watch.html`, `companion.html` | the simulators, one HTML file each, opened straight in a browser |
 | `source/`, `resources*/`, `premium/`, `dev/` | the watch app: `docs/development.md` says what each holds |
-| `docs/` | devices, fonts, graphics, development |
+| `docs/` | devices, settings, fonts, graphics, development |
 | `companion/` | not there yet: the web app, the backend and its deployment, `design.md` §20.1 |
 
 ## Rules for this repository

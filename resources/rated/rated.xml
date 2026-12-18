@@ -1,0 +1,6 @@
+<resources>
+    <!-- The highest temperature Garmin rates the watch for, °C: its owner's manual, Specifications
+         (tools/rated-temperatures.json has each product's, and monkey.jungle maps them: make rated).
+         resources/rated holds the lowest there is, for a product nobody has looked up. -->
+    <string id="RatedMax">45</string>
+</resources>

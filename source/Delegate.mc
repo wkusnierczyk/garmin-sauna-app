@@ -46,7 +46,7 @@ class SaunaDelegate extends WatchUi.BehaviorDelegate {
 
     // A swipe goes back through the lists, but never marks a lap or ends a pause.
     function onBack() as Boolean {
-        if (pressed(WatchUi.KEY_ESC) || _flow.screen <= Flow.READY) {
+        if (pressed(WatchUi.KEY_ESC) || _flow.screen <= Flow.READY || _flow.screen == Flow.NOTICE) {
             _app.press(Flow.BACK);
         }
         return true;
@@ -59,6 +59,14 @@ class SaunaDelegate extends WatchUi.BehaviorDelegate {
 
     function onNextPage() as Boolean {
         _app.press(Flow.DOWN);
+        return true;
+    }
+
+    // UP held: the settings, before a session only, so that none is lost sight of.
+    function onMenu() as Boolean {
+        if (_flow.takesMenu()) {
+            WatchUi.pushView(new SettingsView(), new SettingsDelegate(_app), WatchUi.SLIDE_UP);
+        }
         return true;
     }
 

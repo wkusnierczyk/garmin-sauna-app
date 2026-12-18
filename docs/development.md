@@ -49,6 +49,7 @@ Premium-only file.
 | `source/utils/Session.mc` | a session as it runs: steps or phases, laps, time per kind and zone, the warning |
 | `source/utils/HeartRate.mc` | the heart rate between the sensor and the screen |
 | `source/Screens.mc`, `Canvas.mc`, `Icons.mc`, `Palette.mc` | the drawing |
+| `source/Settings.mc`, `SettingsMenu.mc`, `About.mc` | the settings as the app reads them, their menu on the watch, the About page |
 | `source/ActivityRecorder.mc` | the Garmin activity: its laps and the app's own FIT fields |
 | `source/Recorder.mc`, `Signals.mc`, `Sensors.mc` | what the app does to the outside world, and hears from it |
 
@@ -79,6 +80,7 @@ Garmin Connect shows):
 | | `watch_temperature` | °C inside the watch: neither the skin's nor the air's |
 | lap | `phase`, `step` | the step's label, and its place in the program, 0 in Tracker mode |
 | | `ambient`, `ambient_source` | °C of the room or the water, and `stated` or `none` |
+| | `room` | what the program says of the step, or the wearer's usual sauna |
 | | `wear` | `wrist` or `strap`, as set |
 | session | `program` | the program's id, or `tracker` |
 | | `rounds`, `heat`, `cold`, `rest` | rounds (heat laps in Tracker mode), and minutes of each kind |
@@ -86,6 +88,13 @@ Garmin Connect shows):
 
 `python3 tools/read-fit.py <activity.fit>` prints what a file holds, from the simulator or a watch.
 A field's id is never reused or renumbered.
+
+## Settings
+
+Every setting is in Garmin Connect (`resources/settings/settings.xml`) and on the watch (hold UP before a
+session; `source/SettingsMenu.mc`), in the same order. Add one to both in the same change, with its
+default in `resources/properties/properties.xml` and its range in `source/Settings.mc`.
+[`docs/settings.md`](settings.md) describes them.
 
 ## Programs
 

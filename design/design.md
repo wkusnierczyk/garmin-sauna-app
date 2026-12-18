@@ -141,6 +141,8 @@ Watch face ─START─► Activity list ─START on Sauna─► Mode list
                                      Watch face
 ```
 
+Before the first session with the watch on the wrist, START shows what the watch is rated for (§18) instead of starting; START again begins.
+
 When a program's last step ends, the pause menu opens as "Complete" with Save and Discard only.
 
 ### 5.2 Buttons
@@ -586,11 +588,12 @@ No diagnoses, no treatment claims, no instructions framed as medical advice, in 
 
 ## 18. Device temperature limits
 
-Garmin owner's manuals list an operating range, commonly -20 to 60 °C, lower on some models (the Forerunner 735XT is rated to 50 °C). Sauna air is typically 70 to 100 °C. Many users, the owner included, wear their watches in saunas without problems: skin cools the case and exposure is short. The likely damage is cumulative (seals and adhesive), not sudden.
+Garmin owner's manuals list an operating range under Specifications. Read for every watch the app supports (2026-12-10, `docs/devices.md`), the upper limit is **45 °C** for the fēnix 7, 8, E and 9, the epix, the Enduro, the D2, the MARQ and the Descent Mk3, both of the owner's watches included; 50 °C for the Forerunner 265; and 60 °C for the other Forerunners, the Instinct 3 AMOLED and the Descent G2. Sauna air is typically 70 to 100 °C. Many users, the owner included, wear their watches in saunas without problems: skin cools the case and exposure is short. The likely damage is cumulative (seals and adhesive), not sudden.
 
 - The app supports wearing the watch in the sauna, with an explicit, referenced, device-specific warning on first use of the on-wrist profile, and the same statement in the store listing.
-- A table maps device part numbers to their rated maximum, from each manual's Specifications page.
-- A live guard reads `Sensor.Info.temperature` and alerts as it approaches the rated maximum.
+- The warning is a screen of its own (`Rated to 45°C`, then what the manual says and where, the damage heat can do, and the strap as the other way), shown when a session is about to start on the wrist and START has never been pressed on it. START wears it anyway, BACK goes back.
+- `tools/rated-temperatures.json` has each product's rated maximum and the manual it comes from; the build gives each product its own figure, and the lowest to one without.
+- A live guard reads `Sensor.Info.temperature` and alerts as it approaches the rated maximum. Not built: at 45 °C, close to the skin's own temperature, it would alert within minutes on most wrists, so what it should do is open (§21).
 
 The internal sensor is a poor thermometer for the sauna air (it reads a blend of skin and air, with errors amplified about five times when inverted) but a good boundary detector: its slope jumps on entering or leaving. Details in the earlier design notes.
 
@@ -671,6 +674,7 @@ Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the tit
 | Screen timeout on AMOLED | M0 | What the watch shows when the screen times out mid-session, and whether the app keeps it on (§20.6). |
 | Typefaces | Proposed | Barlow Semi Condensed for labels, Inconsolata for numbers, both OFL (`docs/fonts.md`). |
 | Repository layout | Settled for the watch app | §20.1. The companion's part is still a proposal. |
+| Live temperature guard | Open | With a rated maximum of 45 °C the internal sensor passes it early in any sauna. Alert once, record only, or drop it (§18). |
 | Beacons | Later | Heat rating, signal through wood and steam, the watch's battery while scanning, a venue to pilot with (§5.6). |
 
 ## 22. Milestones

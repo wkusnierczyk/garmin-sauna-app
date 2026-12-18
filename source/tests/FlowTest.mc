@@ -76,7 +76,10 @@ module FlowTest {
         var settings = new Settings();
         settings.programs = [0, 2, 3] as Array<Number>;
         settings.warnAt = Zones.WARN_ZONE_5;
-        return new Flow(settings, Zones.fromMax(175), recorder, signals);
+        settings.wear = Settings.WRIST;
+        var flow = new Flow(settings, Zones.fromMax(175), recorder, signals);
+        flow.noticed = true;
+        return flow;
     }
 
     function press(flow as Flow, buttons as Array<Number>) as Void {
@@ -112,6 +115,32 @@ module FlowTest {
         Test.assertEqual(flow.scroll, 11 - Flow.STEP_ROWS);
         press(flow, [Flow.UP, Flow.BACK] as Array<Number>);
         Test.assertEqual(flow.screen, Flow.PROGRAMS);
+        return true;
+    }
+
+    (:test)
+    function theRatedTemperatureIsShownBeforeTheFirstSessionOnTheWrist(logger as Test.Logger) as Boolean {
+        var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
+        flow.noticed = false;
+        press(flow, [Flow.START, Flow.START] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.NOTICE);
+        Test.assert(!flow.takesMenu());
+        press(flow, [Flow.UP, Flow.BACK] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.READY);
+        Test.assertEqualMessage(recorder.log.size(), 0, "nothing has started");
+        press(flow, [Flow.BACK, Flow.DOWN, Flow.START, Flow.START, Flow.START, Flow.BACK] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.PROGRAM);
+        press(flow, [Flow.START, Flow.START] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.RUNNING);
+        Test.assert(flow.noticed);
+        var session = flow.session;
+        Test.assertMessage(session != null && session.program != null, "the program it was asked for");
+
+        var off = made(recorder, new Signals());
+        off.noticed = false;
+        off.settings.wear = Settings.STRAP;
+        press(off, [Flow.START, Flow.START] as Array<Number>);
+        Test.assertEqualMessage(off.screen, Flow.RUNNING, "off the wrist there is nothing to say");
         return true;
     }
 

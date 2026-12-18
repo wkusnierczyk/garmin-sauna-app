@@ -70,4 +70,63 @@
     <string id="FitPhase">Phase</string>
     <string id="FitAmbient">Temperature (stated)</string>
     <string id="FitWarnings">Heart rate warnings</string>
+
+    <!-- The settings, on the watch (source/SettingsMenu.mc) and on the phone (resources/settings). -->
+    <string id="SettingWear">Watch</string>
+    <string id="WearWrist">On the wrist</string>
+    <string id="WearStrap">Off the wrist, chest strap</string>
+    <string id="SettingZoneSource">Heart rate zones</string>
+    <string id="ZonesWatch">From Garmin Connect</string>
+    <string id="ZonesCustom">From the max heart rate</string>
+    <string id="SettingMaxHr">Max heart rate</string>
+    <string id="MaxHrProfile">From Garmin Connect</string>
+    <string id="Bpm">$1$ bpm</string>
+    <string id="SettingWarnAt">Warn at</string>
+    <string id="WarnOff">Off</string>
+    <string id="WarnZone5">Zone 5</string>
+    <string id="WarnMax">Max heart rate</string>
+    <string id="WarnCustom">A level of your own</string>
+    <string id="SettingWarnBpm">Your own warning level</string>
+    <string id="SettingZoneStrip">Zones in the summary</string>
+    <string id="StripPerZone">Time in each zone</string>
+    <string id="StripTimeline">Timeline</string>
+    <string id="StripBoth">Both</string>
+    <string id="SettingSaunaType">Your usual sauna</string>
+    <string id="SaunaFinnish">Finnish</string>
+    <string id="SaunaLoyly">Finnish, löyly</string>
+    <string id="SaunaSteam">Steam</string>
+    <string id="SaunaInfrared">Infrared</string>
+    <string id="SettingSaunaTemp">Its temperature</string>
+    <string id="Degrees">$1$°C</string>
+    <string id="SettingRecordAs">Record as</string>
+    <string id="RecordGeneric">Other</string>
+    <string id="RecordCardio">Cardio</string>
+    <string id="SettingPrograms">Programs</string>
+    <string id="ProgramsOf">$1$ of $2$</string>
+    <string id="SettingsTitle">Settings</string>
+    <!-- The phone's, where they need the unit in the title. -->
+    <string id="PhoneMaxHr">Max heart rate (0: from Garmin Connect)</string>
+    <string id="PhoneWarnBpm">Your own warning level, bpm</string>
+    <string id="PhoneSaunaTemp">Its temperature, °C</string>
+    <string id="PhoneClassicFinnish">Program: Classic Finnish</string>
+    <string id="PhoneFirstTimer">Program: First timer</string>
+    <string id="PhoneQuickContrast">Program: Quick contrast</string>
+    <string id="PhoneHeatLadder">Program: Heat ladder</string>
+    <string id="PhoneInfraredUnwind">Program: Infrared unwind</string>
+    <string id="PhoneSteamAndPlunge">Program: Steam and plunge</string>
+    <string id="PhoneLoylyRounds">Program: Löyly rounds</string>
+    <string id="PhoneSlowEvening">Program: Slow evening</string>
+    <string id="PhoneShortBreak">Program: Short break</string>
+    <string id="PhoneHeatAndRest">Program: Heat and rest</string>
+
+    <!-- The About page (source/About.mc), and the notice before the watch is first worn in a sauna
+         (design/design.md §18). -->
+    <string id="AboutTitle">About</string>
+    <string id="AboutVersion">Version</string>
+    <string id="AboutBuild">Build</string>
+    <string id="AboutFonts">Fonts: Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors. Inconsolata, Copyright 2006 The Inconsolata Project Authors. As bitmaps, under the SIL Open Font License 1.1: openfontlicense.org</string>
+    <string id="NoticeTitle">Rated to $1$°C</string>
+    <string id="NoticeText">Garmin rates this watch for up to $1$°C (owner's manual, Specifications). A sauna is hotter, and heat can damage the watch. You can leave it outside and wear a chest strap: see settings.</string>
+    <string id="NoticeStart">START to wear it anyway</string>
+    <string id="NoticeBack">BACK to go back</string>
 </resources>
