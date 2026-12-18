@@ -1,0 +1,23 @@
+{
+  "id": "b_heat_ladder",
+  "schema": 1,
+  "rev": 1,
+  "name": "Heat ladder",
+  "origin": "builtin",
+  "copiedFrom": null,
+  "author": null,
+  "createdAt": "2026-12-10T00:00:00Z",
+  "updatedAt": "2026-12-10T00:00:00Z",
+  "steps": [
+    {"kind": "heat", "label": "Sauna", "dur": 480, "round": 1, "sauna": {"type": "finnishLoyly", "tempC": 84}},
+    {"kind": "cold", "label": "Plunge", "dur": 120, "round": 1, "water": {"type": "plunge", "tempC": 6}},
+    {"kind": "rest", "label": "Rest", "dur": 600, "round": 1},
+    {"kind": "heat", "label": "Sauna", "dur": 660, "round": 2, "sauna": {"type": "finnishLoyly", "tempC": 87}},
+    {"kind": "cold", "label": "Plunge", "dur": 120, "round": 2, "water": {"type": "plunge", "tempC": 6}},
+    {"kind": "rest", "label": "Rest", "dur": 600, "round": 2},
+    {"kind": "heat", "label": "Sauna", "dur": 840, "round": 3, "sauna": {"type": "finnishLoyly", "tempC": 90}},
+    {"kind": "cold", "label": "Plunge", "dur": 120, "round": 3, "water": {"type": "plunge", "tempC": 6}},
+    {"kind": "rest", "label": "Rest", "dur": 600, "round": 3}
+  ],
+  "tags": ["contrast", "löyly"]
+}

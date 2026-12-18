@@ -134,7 +134,7 @@ used = set()
 for path in glob.glob('resources/strings/*.xml') + glob.glob('*/resources-base/strings/*.xml'):
     body = re.sub(r'<!--.*?-->', '', read(path), flags=re.S)
     for s in re.findall(r'<string\s+id="[^"]*"\s*>([^<]*)</string>', body):
-        used |= set(s.replace('\\n', '').replace('&amp;', '&'))
+        used |= set(re.sub(r'\$\d\$', '', s).replace('\\n', '').replace('&amp;', '&'))
 for path in glob.glob('programs/*.json'):
     program = json.loads(read(path))
     used |= set(program['name']) | {c for s in program['steps'] for c in s['label']}

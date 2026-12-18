@@ -1,0 +1,14 @@
+{"id": "b_loyly_rounds", "rev": 1, "name": "Löyly rounds", "steps": [
+  ["heat", 600, 1, "Sauna", "80°C · löyly", 80],
+  ["cold", 60, 1, "Plunge", "10°C water", 10],
+  ["rest", 600, 1, "Rest", "Room air", null],
+  ["heat", 600, 2, "Sauna", "80°C · löyly", 80],
+  ["cold", 60, 2, "Plunge", "10°C water", 10],
+  ["rest", 600, 2, "Rest", "Room air", null],
+  ["heat", 600, 3, "Sauna", "80°C · löyly", 80],
+  ["cold", 60, 3, "Plunge", "10°C water", 10],
+  ["rest", 600, 3, "Rest", "Room air", null],
+  ["heat", 600, 4, "Sauna", "80°C · löyly", 80],
+  ["cold", 60, 4, "Plunge", "10°C water", 10],
+  ["rest", 600, 4, "Rest", "Room air", null]
+]}

@@ -1,0 +1,120 @@
+using Toybox.Test;
+
+import Toybox.Lang;
+
+
+// The rules against design/simulations/watch.html's own output (Golden, made by make golden).
+(:test)
+module GoldenTest {
+
+    // The scripted heart rate at second t, between keyframes of second and bpm, as
+    // tools/make-golden.mjs gives it to the simulator.
+    function scripted(keys as Array<Number>, t as Number) as Number {
+        var i = 0;
+        while (i + 4 < keys.size() && t >= keys[i + 2]) {
+            i += 2;
+        }
+        var t0 = keys[i], a = keys[i + 1], t1 = keys[i + 2], b = keys[i + 3];
+        return t >= t1 ? b : a + (b - a) * (t - t0) / (t1 - t0);
+    }
+
+    function same(want as Array<Number>, got as Array<Number>, what as String) as Void {
+        Test.assertEqualMessage(want.toString(), got.toString(), what);
+    }
+
+    function flat(history as History) as Array<Number> {
+        var out = [] as Array<Number>;
+        for (var i = 0; i < history.size(); i++) {
+            out.add(history.starts[i]);
+            out.add(history.zones[i]);
+        }
+        return out;
+    }
+
+    function goldenProgram() as Program {
+        var steps = [] as Array<Step>;
+        for (var i = 0; i < Golden.PROGRAM_STEPS.size(); i += 3) {
+            steps.add(new Step(Golden.PROGRAM_STEPS[i], Golden.PROGRAM_STEPS[i + 1], Golden.PROGRAM_STEPS[i + 2], "", "", null));
+        }
+        return new Program("golden", 1, "Golden", steps);
+    }
+
+    // Runs a session by the script; returns what the simulator's SHOWN, ZONE and RING hold.
+    function run(session as Session, heart as HeartRate, keys as Array<Number>, skips as Array<Number>,
+            stop as Number, warnAt as Number?) as Array<Array<Number>> {
+        var shown = [] as Array<Number>, zone = [] as Array<Number>, ring = [] as Array<Number>;
+        heart.sample(scripted(keys, 0));
+        for (var t = 1; t <= stop && !session.complete; t++) {
+            heart.sample(scripted(keys, t));
+            session.tick(heart, warnAt);
+            if (t == skips[0]) {
+                ring = flat(session.ring);
+            }
+            if (skips.indexOf(t) >= 0) {
+                session.advance();
+            }
+            if (t % Golden.EVERY == 0) {
+                shown.add(heart.shown);
+                zone.add(heart.zone);
+            }
+        }
+        session.finish();
+        return [shown, zone, ring] as Array<Array<Number>>;
+    }
+
+    function sums(s as Session) as Array<Number> {
+        return [s.total, s.marks.size(), s.rounds, s.heartMean(), s.heartMost, s.warnings, s.warningTime] as Array<Number>;
+    }
+
+    (:test)
+    function aProgramRunsAsInTheSimulator(logger as Test.Logger) as Boolean {
+        var zones = Zones.fromMax(175);
+        var session = new Session(goldenProgram());
+        var out = run(session, new HeartRate(zones), Golden.PROGRAM_KEYS, Golden.PROGRAM_SKIPS, 14400,
+            Zones.warning(Zones.WARN_ZONE_5, zones, 0));
+        same(Golden.PROGRAM_SHOWN, out[0], "the displayed heart rate");
+        same(Golden.PROGRAM_ZONE, out[1], "the displayed zone");
+        same(Golden.PROGRAM_RING, out[2], "the ring");
+        same(Golden.PROGRAM_HISTORY, flat(session.timeline), "the timeline");
+        same(Golden.PROGRAM_MARKS, session.marks, "the laps' ends");
+        same(Golden.PROGRAM_ZONE_TIMES, session.zoneTimes, "the time per zone");
+        same(Golden.PROGRAM_KIND_TIMES, session.kindTimes, "the time per kind");
+        same(Golden.PROGRAM_SUMS, sums(session), "the sums");
+        return true;
+    }
+
+    (:test)
+    function aTrackerSessionRunsAsInTheSimulator(logger as Test.Logger) as Boolean {
+        var session = new Session(null);
+        var out = run(session, new HeartRate(Zones.fromMax(190)), Golden.TRACKER_KEYS, Golden.TRACKER_SKIPS,
+            Golden.TRACKER_STOP, 150);
+        same(Golden.TRACKER_SHOWN, out[0], "the displayed heart rate");
+        same(Golden.TRACKER_ZONE, out[1], "the displayed zone");
+        same(Golden.TRACKER_RING, out[2], "the ring");
+        same(Golden.TRACKER_HISTORY, flat(session.timeline), "the timeline");
+        same(Golden.TRACKER_MARKS, session.marks, "the laps' ends");
+        same(Golden.TRACKER_ZONE_TIMES, session.zoneTimes, "the time per zone");
+        same(Golden.TRACKER_KIND_TIMES, session.kindTimes, "the time per kind");
+        same(Golden.TRACKER_SUMS, sums(session), "the sums");
+        return true;
+    }
+
+    (:test)
+    function theCutoffsAreTheSimulators(logger as Test.Logger) as Boolean {
+        for (var i = 0; i < Golden.MAXES.size(); i++) {
+            var want = (Golden.CUTOFFS.slice(5 * i, 5 * i + 5) as Array<Number>).add(Golden.MAXES[i]);
+            same(want, Zones.fromMax(Golden.MAXES[i]), "the cutoffs at " + Golden.MAXES[i]);
+        }
+        return true;
+    }
+
+    (:test)
+    function timesReadAsInTheSimulator(logger as Test.Logger) as Boolean {
+        for (var i = 0; i < Golden.SECONDS.size(); i++) {
+            Test.assertEqual(Golden.CLOCKS[i], Clock.full(Golden.SECONDS[i]));
+            Test.assertEqual(Golden.BRIEFS[i], Clock.brief(Golden.SECONDS[i]));
+        }
+        return true;
+    }
+
+}

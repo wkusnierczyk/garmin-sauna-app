@@ -1,0 +1,20 @@
+{
+  "id": "b_heat_and_rest",
+  "schema": 1,
+  "rev": 1,
+  "name": "Heat and rest",
+  "origin": "builtin",
+  "copiedFrom": null,
+  "author": null,
+  "createdAt": "2026-12-10T00:00:00Z",
+  "updatedAt": "2026-12-10T00:00:00Z",
+  "steps": [
+    {"kind": "heat", "label": "Sauna", "dur": 600, "round": 1, "sauna": {"type": "finnish", "tempC": 80}},
+    {"kind": "rest", "label": "Rest", "dur": 600, "round": 1},
+    {"kind": "heat", "label": "Sauna", "dur": 600, "round": 2, "sauna": {"type": "finnish", "tempC": 80}},
+    {"kind": "rest", "label": "Rest", "dur": 600, "round": 2},
+    {"kind": "heat", "label": "Sauna", "dur": 600, "round": 3, "sauna": {"type": "finnish", "tempC": 80}},
+    {"kind": "rest", "label": "Rest", "dur": 600, "round": 3}
+  ],
+  "tags": ["no cold"]
+}

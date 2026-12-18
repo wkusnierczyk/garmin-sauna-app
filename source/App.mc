@@ -1,5 +1,7 @@
 using Toybox.Application;
 using Toybox.Graphics;
+using Toybox.System;
+using Toybox.Timer;
 using Toybox.WatchUi;
 
 import Toybox.Lang;
@@ -7,26 +9,116 @@ import Toybox.Lang;
 
 class App extends Application.AppBase {
 
+    // How often the app looks at the clock: once a second, or faster while the warning flashes or a
+    // banner is up (Flow.lively).
+    private const CALM = 1000;
+    private const LIVELY = 250;
+
+    private var _flow as Flow? = null;
+    private var _sensors as Sensors = new Sensors();
+    private var _ticker as Ticker = new Ticker();
+    private var _timer as Timer.Timer = new Timer.Timer();
+    private var _pace as Number = 0;
+
     function initialize() {
         AppBase.initialize();
     }
 
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
-        return [new AppView()];
+        var settings = new Settings();
+        var flow = new Flow(settings, settings.zones(Sensors.profileZones()), new Recorder(), new Signals());
+        _flow = flow;
+        _sensors.start(settings.wear);
+        _ticker.restart(System.getTimer());
+        pace(CALM);
+        return [new SaunaView(flow), new SaunaDelegate(flow, self)];
+    }
+
+    function onStop(state as Dictionary?) as Void {
+        var flow = _flow;
+        if (flow != null) {
+            _timer.stop();
+            flow.close();
+            _sensors.stop();
+        }
+    }
+
+    // The settings were changed, on the phone or on the watch.
+    function onSettingsChanged() as Void {
+        var flow = _flow;
+        if (flow != null) {
+            var settings = new Settings();
+            if (settings.wear != flow.settings.wear) {
+                _sensors.start(settings.wear);
+            }
+            flow.apply(settings, settings.zones(Sensors.profileZones()));
+            WatchUi.requestUpdate();
+        }
+    }
+
+    private function pace(ms as Number) as Void {
+        if (ms != _pace) {
+            _pace = ms;
+            _timer.stop();
+            _timer.start(method(:onTimer), ms, true);
+        }
+    }
+
+    function onTimer() as Void {
+        var flow = _flow;
+        if (flow == null) {
+            return;
+        }
+        var now = System.getTimer();
+        for (var n = _ticker.due(now); n > 0; n--) {
+            flow.second(_sensors.heartRate(), now);
+        }
+        flow.pulse(now);
+        pace(flow.lively(now) ? LIVELY : CALM);
+        WatchUi.requestUpdate();
+    }
+
+    // A button, from the delegate.
+    function press(button as Number) as Void {
+        var flow = _flow;
+        if (flow == null) {
+            return;
+        }
+        var now = System.getTimer(), was = flow.screen;
+        flow.press(button, now);
+        if (flow.over) {
+            System.exit();
+        }
+        if (flow.screen == Flow.RUNNING && was != Flow.RUNNING) {
+            // The session's seconds start here, not at the timer's next turn.
+            _ticker.restart(now);
+        }
+        pace(flow.lively(now) ? LIVELY : CALM);
+        WatchUi.requestUpdate();
     }
 
 }
 
 
-class AppView extends WatchUi.View {
+class SaunaView extends WatchUi.View {
 
-    function initialize() {
+    private var _flow as Flow;
+    private var _screens as Screens?;
+
+    function initialize(flow as Flow) {
         View.initialize();
+        _flow = flow;
+    }
+
+    function onLayout(dc as Graphics.Dc) as Void {
+        _screens = new Screens(dc.getWidth());
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.clear();
+        var screens = _screens;
+        if (screens != null) {
+            screens.draw(dc, _flow, System.getTimer());
+        }
     }
 
 }

@@ -357,7 +357,7 @@ Programs are not edited here. A program is a list of structured steps, and the s
 
 ### 9.2 Watch form
 
-The watch receives a compact form: id, rev, name, and steps as `[kind, dur, round, label, detail]`, where detail is a short display string such as "86°C · löyly". A program is well under 1 KB.
+The watch receives a compact form: id, rev, name, and steps as `[kind, dur, round, label, detail, tempC]`, where detail is a short display string such as "86°C · löyly" and tempC the stated temperature of the room or the water, null for rest, which the FIT record needs as a number (§13.1). A program is well under 1 KB.
 
 ## 10. Program sources and ownership
 

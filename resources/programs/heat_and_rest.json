@@ -1,0 +1,8 @@
+{"id": "b_heat_and_rest", "rev": 1, "name": "Heat and rest", "steps": [
+  ["heat", 600, 1, "Sauna", "80°C · Finnish", 80],
+  ["rest", 600, 1, "Rest", "Room air", null],
+  ["heat", 600, 2, "Sauna", "80°C · Finnish", 80],
+  ["rest", 600, 2, "Rest", "Room air", null],
+  ["heat", 600, 3, "Sauna", "80°C · Finnish", 80],
+  ["rest", 600, 3, "Rest", "Room air", null]
+]}

@@ -12,6 +12,9 @@ make run                         # build and load into the simulator
 make test                        # the unit tests, in the simulator
 make sideload                    # build for the watch connected by USB and copy it over
 make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.iq
+make programs                    # the watch's programs, from programs/*.json
+make golden                      # the tests' expected values, from the watch simulator's page
+make screens                     # every screen, captured into docs/images (needs Docker)
 make check                       # every consistency check that needs no SDK
 make check-store                 # nothing of the development build is in a store build
 ```
@@ -37,6 +40,38 @@ development build is the one to sideload. `make check-manifests` holds the manif
 ids and to each other, and `make check-lite` proves that Lite's release build does not depend on any
 Premium-only file.
 
+## How the app is put together
+
+| File | What it does |
+|:--|:--|
+| `source/App.mc` | the app: the one timer, the sensors, and the buttons handed to the flow |
+| `source/Flow.mc` | which screen is shown, and what each button does there |
+| `source/utils/Session.mc` | a session as it runs: steps or phases, laps, time per kind and zone, the warning |
+| `source/utils/HeartRate.mc` | the heart rate between the sensor and the screen |
+| `source/Screens.mc`, `Canvas.mc`, `Icons.mc`, `Palette.mc` | the drawing |
+| `source/Recorder.mc`, `Signals.mc`, `Sensors.mc` | what the app does to the outside world, and hears from it |
+
+A session moves on one second at a time (`Session.tick`), from a clock that counts real seconds however
+late the timer comes (`Ticker`). Nothing in `Session`, `HeartRate` or `Flow` touches the watch, so the
+tests run whole sessions at once.
+
+## Testing against the simulator
+
+`design/simulations/watch.html` is the reference. `make golden` runs the page's own script in Node
+with a scripted heart rate, and writes what it shows and sums up into `source/tests/Golden.mc`; the
+tests run the same sessions through the app and compare. A change of behaviour goes into the page
+first. Never put the app's own output into `Golden.mc`.
+
+`make screens` poses every screen (`capture/`) and captures it on one AMOLED and one MIP watch, in a
+container. Rerun it when a screen changes.
+
+## Programs
+
+`programs/*.json` are the built-in programs, in the program model's schema (`design/design.md` §9.1).
+`make programs` holds them to the validator's rules (§11) and writes the compact form the watch loads.
+A program that the validator blocks or warns about fails the build. **The validator's limits are
+placeholders, not safe limits.**
+
 ## Layout
 
 | Path | What it is |
@@ -44,6 +79,8 @@ Premium-only file.
 | `design/` | the design, the earlier notes, and the two simulators |
 | `source/` | the watch app; the rules that draw nothing in `source/utils/`, the tests in `source/tests/` |
 | `premium/`, `dev/` | what only those builds have |
+| `programs/` | the built-in programs |
+| `capture/` | the build `make screens` photographs |
 | `resources/`, `resources-round-*/` | strings, settings, colours, and the fonts for each screen |
 | `resources-mip/` | the colours of the 64-colour screens |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |

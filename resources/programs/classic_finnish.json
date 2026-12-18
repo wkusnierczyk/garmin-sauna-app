@@ -1,0 +1,11 @@
+{"id": "b_classic_finnish", "rev": 1, "name": "Classic Finnish", "steps": [
+  ["heat", 720, 1, "Sauna", "85°C · Finnish", 85],
+  ["cold", 90, 1, "Plunge", "8°C water", 8],
+  ["rest", 720, 1, "Rest", "Room air", null],
+  ["heat", 720, 2, "Sauna", "85°C · Finnish", 85],
+  ["cold", 90, 2, "Plunge", "8°C water", 8],
+  ["rest", 720, 2, "Rest", "Room air", null],
+  ["heat", 720, 3, "Sauna", "85°C · Finnish", 85],
+  ["cold", 90, 3, "Plunge", "8°C water", 8],
+  ["rest", 720, 3, "Rest", "Room air", null]
+]}

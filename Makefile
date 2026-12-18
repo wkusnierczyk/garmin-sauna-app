@@ -112,6 +112,12 @@ define require_key
   exit 1; }
 endef
 
+# The programs are made from programs/*.json, and a build must not ship stale ones.
+define require_programs
+@python3 tools/make-programs.py --check >/dev/null || { \
+  echo "The built-in programs are out of date or invalid: run make check-programs."; exit 1; }
+endef
+
 # -w: warn, -y: private key, -d: device, -f: jungle files, -o: output. export packages every
 # product in the manifest (-e, no -d) and strips debug information (-r).
 BUILD_FLAGS  := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" $(if $(RELEASE),-r,)
@@ -119,7 +125,7 @@ TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export fonts font-sources check-fonts icons check-icons \
-        mip check-mip \
+        screens mip check-mip programs check-programs golden check-golden \
         check check-manifests check-lite check-dev-leak check-store test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
 
@@ -130,6 +136,7 @@ all: build
 build:
 	$(require_sdk)
 	$(require_key)
+	$(require_programs)
 	$(stamp)
 	@echo "Building $(EDITION) for $(DEVICE)..."
 	@$(MONKEYC) $(BUILD_FLAGS) -o $(OUTPUT)
@@ -153,6 +160,7 @@ run: build sim
 test:
 	$(require_sdk)
 	$(require_key)
+	$(require_programs)
 	$(stamp)
 	@echo "Running the $(EDITION) unit tests on $(DEVICE)..."
 	@mkdir -p gen
@@ -225,6 +233,7 @@ export:
 	  echo "The manifests fail make check-manifests: run it for the details."; exit 1; }
 	$(require_sdk)
 	$(require_key)
+	$(require_programs)
 	$(stamp)
 	@rm -f "$(EXPORT)"
 	@echo "Exporting $(EXPORT) for every product in $(MANIFEST)..."
@@ -316,6 +325,27 @@ mip:
 check-mip:
 	@python3 tools/mip-jungle.py
 
+# The built-in programs (design/design.md §10.1): programs/*.json in the program model's schema,
+# the source the companion will ship too, held to the validator's rules (§11) and turned into the
+# compact form the watch loads (§9.2).
+## Regenerate resources/programs from programs/*.json
+programs:
+	@python3 tools/make-programs.py
+
+## Check that the programs pass the validator and that resources/programs is current
+check-programs:
+	@echo "Checking the built-in programs..."
+	@python3 tools/make-programs.py --check
+
+# The watch is tested against the simulator's output, never its own (design/design.md §19).
+## Regenerate source/tests/Golden.mc from design/simulations/watch.html (needs Node.js)
+golden:
+	@node tools/make-golden.mjs
+
+## Check that source/tests/Golden.mc is what the simulator computes (needs Node.js)
+check-golden:
+	@node tools/make-golden.mjs --check
+
 # The launcher icons: their size is a per-device property, so the icons and the per-product
 # mapping in monkey.jungle are generated from the manifest and the device definitions by
 # garmin-graphics-generator's icons command, with tools/launcher_icon.py drawing. Both the
@@ -356,6 +386,14 @@ check-icons:
 	@$(ICONS_TOOL) icons $(ICONS_README) --check
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
+# The app's own screens, posed by capture/ and captured in the tester image, so nothing opens on
+# the desktop. Rerun it whenever what a screen draws changes: no check can tell.
+## Capture every screen on one AMOLED and one MIP watch into docs/images (needs Docker) [GRAPHICS_PYTHON]
+screens:
+	$(require_graphics_tool)
+	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm docs/images/screens-amoled.png
+	@"$(GRAPHICS_PYTHON)" tools/make-screens.py fenix7x docs/images/screens-mip.png
+
 ## Check that the three manifests carry their pinned ids and agree on everything else
 check-manifests:
 	@echo "Checking the manifests..."
@@ -385,8 +423,8 @@ test-sideload:
 	@python3 tools/test-sideload.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the fonts, the tests of the tools, and the help
-check: check-manifests check-fonts check-dev-leak test-sideload check-help
+## Run the consistency checks: the manifests, the fonts, the programs, the tests of the tools, and the help
+check: check-manifests check-fonts check-programs check-dev-leak test-sideload check-help
 
 ## Remove build output
 clean:

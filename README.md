@@ -6,6 +6,8 @@ turns the recorded sessions into history, statistics, programs and insights.
 **Status: the watch app is being built.** There is no app to install from the store yet, and no
 companion.
 
+![The watch app's screens on an epix Pro](docs/images/screens-amoled.png)
+
 ## What it will do
 
 - **Two ways to run a session.** *Tracker* logs sauna, cold and rest phases as they happen. *Program*

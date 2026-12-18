@@ -1,0 +1,20 @@
+{
+  "id": "b_infrared_unwind",
+  "schema": 1,
+  "rev": 1,
+  "name": "Infrared unwind",
+  "origin": "builtin",
+  "copiedFrom": null,
+  "author": null,
+  "createdAt": "2026-12-10T00:00:00Z",
+  "updatedAt": "2026-12-10T00:00:00Z",
+  "steps": [
+    {"kind": "heat", "label": "Infrared", "dur": 1200, "round": 1, "sauna": {"type": "infrared", "tempC": 55}},
+    {"kind": "cold", "label": "Cold shower", "dur": 60, "round": 1, "water": {"type": "shower", "tempC": 18}},
+    {"kind": "rest", "label": "Rest", "dur": 600, "round": 1},
+    {"kind": "heat", "label": "Infrared", "dur": 1200, "round": 2, "sauna": {"type": "infrared", "tempC": 55}},
+    {"kind": "cold", "label": "Cold shower", "dur": 60, "round": 2, "water": {"type": "shower", "tempC": 18}},
+    {"kind": "rest", "label": "Rest", "dur": 600, "round": 2}
+  ],
+  "tags": ["infrared"]
+}

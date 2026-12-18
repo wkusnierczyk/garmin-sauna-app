@@ -1,0 +1,11 @@
+{"id": "b_slow_evening", "rev": 1, "name": "Slow evening", "steps": [
+  ["heat", 900, 1, "Sauna", "75°C · Finnish", 75],
+  ["cold", 60, 1, "Cold shower", "14°C water", 14],
+  ["rest", 900, 1, "Rest", "Room air", null],
+  ["heat", 900, 2, "Sauna", "75°C · Finnish", 75],
+  ["cold", 60, 2, "Cold shower", "14°C water", 14],
+  ["rest", 900, 2, "Rest", "Room air", null],
+  ["heat", 900, 3, "Sauna", "75°C · Finnish", 75],
+  ["cold", 60, 3, "Cold shower", "14°C water", 14],
+  ["rest", 900, 3, "Rest", "Room air", null]
+]}

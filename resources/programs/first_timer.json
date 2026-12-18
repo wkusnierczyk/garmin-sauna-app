@@ -1,0 +1,8 @@
+{"id": "b_first_timer", "rev": 1, "name": "First timer", "steps": [
+  ["heat", 480, 1, "Sauna", "70°C · Finnish", 70],
+  ["cold", 60, 1, "Cold shower", "16°C water", 16],
+  ["rest", 720, 1, "Rest", "Room air", null],
+  ["heat", 480, 2, "Sauna", "70°C · Finnish", 70],
+  ["cold", 60, 2, "Cold shower", "16°C water", 16],
+  ["rest", 720, 2, "Rest", "Room air", null]
+]}

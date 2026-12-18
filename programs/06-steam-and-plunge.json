@@ -1,0 +1,23 @@
+{
+  "id": "b_steam_and_plunge",
+  "schema": 1,
+  "rev": 1,
+  "name": "Steam and plunge",
+  "origin": "builtin",
+  "copiedFrom": null,
+  "author": null,
+  "createdAt": "2026-12-10T00:00:00Z",
+  "updatedAt": "2026-12-10T00:00:00Z",
+  "steps": [
+    {"kind": "heat", "label": "Steam", "dur": 720, "round": 1, "sauna": {"type": "steam", "tempC": 46}},
+    {"kind": "cold", "label": "Plunge", "dur": 90, "round": 1, "water": {"type": "plunge", "tempC": 10}},
+    {"kind": "rest", "label": "Rest", "dur": 480, "round": 1},
+    {"kind": "heat", "label": "Steam", "dur": 720, "round": 2, "sauna": {"type": "steam", "tempC": 46}},
+    {"kind": "cold", "label": "Plunge", "dur": 90, "round": 2, "water": {"type": "plunge", "tempC": 10}},
+    {"kind": "rest", "label": "Rest", "dur": 480, "round": 2},
+    {"kind": "heat", "label": "Steam", "dur": 720, "round": 3, "sauna": {"type": "steam", "tempC": 46}},
+    {"kind": "cold", "label": "Plunge", "dur": 90, "round": 3, "water": {"type": "plunge", "tempC": 10}},
+    {"kind": "rest", "label": "Rest", "dur": 480, "round": 3}
+  ],
+  "tags": ["steam"]
+}
