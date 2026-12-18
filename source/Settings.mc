@@ -48,12 +48,21 @@ class Settings {
         saunaType = PropertyUtils.getChoice("defaultSaunaType", 0, 4);
         saunaTemp = PropertyUtils.getNumber("defaultSaunaTemp", 85, 30, 120);
         recordAs = PropertyUtils.getChoice("recordAs", GENERIC, 2);
-        programs = [] as Array<Number>;
-        for (var i = 0; i < BuiltIns.COUNT && programs.size() < BuiltIns.MOST; i++) {
+        programs = chosen();
+        if (programs.size() > BuiltIns.MOST) {
+            programs = programs.slice(0, BuiltIns.MOST) as Array<Number>;
+        }
+    }
+
+    // Every program switched on. The phone lets more be than the list takes; the first are listed.
+    static function chosen() as Array<Number> {
+        var out = [] as Array<Number>;
+        for (var i = 0; i < BuiltIns.COUNT; i++) {
             if (PropertyUtils.getBoolean(BuiltIns.PROPERTIES[i], i < 5)) {
-                programs.add(i);
+                out.add(i);
             }
         }
+        return out;
     }
 
     // The zones: the profile's, or the default shares of a maximum the wearer gave.

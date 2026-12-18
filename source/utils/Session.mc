@@ -14,7 +14,8 @@ class Session {
         MOVED = 1,          // on to another step or phase
         COMPLETED = 2,      // the program's last step ended
         WARNING_ON = 4,
-        WARNING_OFF = 8
+        WARNING_OFF = 8,
+        LAP = 16            // with MOVED: a lap ended. Not where the step was left in its first second.
     }
 
     // Null in Tracker mode.
@@ -130,7 +131,7 @@ class Session {
         if (complete) {
             return NOTHING;
         }
-        endLap();
+        var ended = endLap() ? LAP : NOTHING;
         var p = program;
         if (p == null) {
             kind = Kinds.next(kind);
@@ -144,19 +145,21 @@ class Session {
         }
         stepTime = 0;
         ring = new History();
-        return MOVED;
+        return MOVED | ended;
     }
 
-    // One BACK too many, at second 0, leaves no lap behind.
-    private function endLap() as Void {
+    // Whether there was one: a step or phase left in its first second leaves no lap, here or in the
+    // recording.
+    private function endLap() as Boolean {
         if (stepTime == 0) {
-            return;
+            return false;
         }
         marks.add(total);
         if (kind == Kinds.HEAT) {
             var s = step();
             rounds = s == null ? rounds + 1 : (s.round > rounds ? s.round : rounds);
         }
+        return true;
     }
 
     // Stops for good, before the session is saved: the lap under way ends here.

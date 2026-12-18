@@ -58,6 +58,7 @@ class Flow {
     var session as Session? = null;
     var page as Number = 0;
     var saved as Boolean = true;
+    var recording as Boolean = true;
 
     // The wearer has seen what the watch is rated for, and chose to wear it (§18).
     var noticed as Boolean = false;
@@ -86,6 +87,10 @@ class Flow {
         if (listed >= settings.programs.size()) {
             listed = 0;
         }
+        var s = session;
+        if (s != null && !s.complete) {
+            _recorder.describe(s, settings);
+        }
     }
 
     // ---- time
@@ -106,7 +111,11 @@ class Flow {
             _buzzedAt = null;
         }
         if ((events & Session.MOVED) != 0) {
-            _recorder.lap(s);
+            if ((events & Session.LAP) != 0) {
+                _recorder.lap(s);
+            } else {
+                _recorder.describe(s, settings);
+            }
             _bannerAt = now;
             _signals.moved();
         }
@@ -181,7 +190,10 @@ class Flow {
                 pressDiscarding(button);
                 break;
             case SAVED:
-                if (button == START || button == BACK) {
+                // One that could not be saved is tried again with START, and given up with BACK.
+                if (button == START && !saved) {
+                    retry();
+                } else if (button == START || button == BACK) {
                     over = true;
                 }
                 break;
@@ -259,7 +271,7 @@ class Flow {
         screen = RUNNING;
         _buzzedAt = null;
         _bannerAt = now;
-        _recorder.begin(s, settings);
+        recording = _recorder.begin(s, settings);
         _signals.moved();
     }
 
@@ -298,7 +310,7 @@ class Flow {
         var choice = button == BACK ? RESUME : offered[row];
         if (choice == RESUME) {
             if (!s.complete) {
-                _recorder.resume();
+                recording = _recorder.resume();
                 screen = RUNNING;
             }
         } else if (choice == SAVE) {
@@ -314,6 +326,13 @@ class Flow {
     private function save(s as Session) as Void {
         s.finish();
         saved = _recorder.save(s);
+    }
+
+    private function retry() as Void {
+        var s = session;
+        if (s != null) {
+            saved = _recorder.save(s);
+        }
     }
 
     // No, the first row, or BACK keeps the session.
@@ -336,6 +355,8 @@ class Flow {
         if (s != null && (screen == RUNNING || screen == PAUSED || screen == DISCARDING)) {
             save(s);
             screen = SAVED;
+        } else if (s != null && screen == SAVED && !saved && !over) {
+            retry();
         }
     }
 

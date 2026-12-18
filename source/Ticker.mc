@@ -10,6 +10,7 @@ class Ticker {
 
     private var _last as Number? = null;
     private var _owed as Number = 0;
+    private var _held as Number = 0;
 
     function initialize() {
     }
@@ -18,6 +19,17 @@ class Ticker {
     function restart(now as Number) as Void {
         _last = now;
         _owed = 0;
+    }
+
+    // The session pauses: the part of a second it had run is kept for when it goes on, so that
+    // pauses do not eat time.
+    function pause() as Void {
+        _held = _owed;
+    }
+
+    function resume(now as Number) as Void {
+        _last = now;
+        _owed = _held;
     }
 
     // The whole seconds since the last call, what is left over being kept.

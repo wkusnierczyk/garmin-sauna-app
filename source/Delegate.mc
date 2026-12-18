@@ -5,18 +5,22 @@ import Toybox.Lang;
 
 
 // The buttons, for the flow. START and BACK arrive as the behaviours a tap and a swipe send too, and
-// a wet screen taps and swipes by itself in a sauna: so they count only when their key has just gone
-// down. UP and DOWN are safe either way, and a swipe serves for them.
+// a wet screen taps and swipes by itself in a sauna. So they count only when their key is down, or
+// has just been let go: the system may take its time between the two, the more so when it is busy.
+// Where UP and DOWN choose between keeping and ending a session they are held to the same; elsewhere
+// a swipe serves for them.
 class SaunaDelegate extends WatchUi.BehaviorDelegate {
 
-    // How long after its key went down a behaviour is still that key's, in ms. One held longer
-    // than this does nothing.
-    private const RECENT = 1500;
+    // How long after its key was let go a behaviour is still that key's, and how long a key can be
+    // down: one whose release the system kept to itself is not down for ever. In ms.
+    private const AFTER = 1000;
+    private const LONGEST = 10000;
 
     private var _flow as Flow;
     private var _app as App;
     private var _key as WatchUi.Key? = null;
     private var _downAt as Number = 0;
+    private var _upAt as Number? = null;
 
     function initialize(flow as Flow, app as App) {
         BehaviorDelegate.initialize();
@@ -25,19 +29,36 @@ class SaunaDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onKeyPressed(event as WatchUi.KeyEvent) as Boolean {
+        Probe.event("onKeyPressed", event.getKey());
         _key = event.getKey();
         _downAt = System.getTimer();
+        _upAt = null;
         return false;
     }
 
-    // Whether this key has just gone down; asked once for each press.
+    function onKeyReleased(event as WatchUi.KeyEvent) as Boolean {
+        Probe.event("onKeyReleased", event.getKey());
+        if (event.getKey() == _key) {
+            _upAt = System.getTimer();
+        }
+        return false;
+    }
+
+    // Whether this key is what sent the behaviour; asked once for each press.
     private function pressed(key as WatchUi.Key) as Boolean {
-        var recent = _key == key && System.getTimer() - _downAt < RECENT;
+        var up = _upAt, now = System.getTimer();
+        var mine = _key == key && (up != null ? now - up < AFTER : now - _downAt < LONGEST);
         _key = null;
-        return recent;
+        return mine;
+    }
+
+    // Whether a swipe here could end a session by itself.
+    private function deciding() as Boolean {
+        return _flow.screen == Flow.PAUSED || _flow.screen == Flow.DISCARDING;
     }
 
     function onSelect() as Boolean {
+        Probe.event("onSelect", -1);
         if (pressed(WatchUi.KEY_ENTER)) {
             _app.press(Flow.START);
         }
@@ -46,6 +67,7 @@ class SaunaDelegate extends WatchUi.BehaviorDelegate {
 
     // A swipe goes back through the lists, but never marks a lap or ends a pause.
     function onBack() as Boolean {
+        Probe.event("onBack", -1);
         if (pressed(WatchUi.KEY_ESC) || _flow.screen <= Flow.READY || _flow.screen == Flow.NOTICE) {
             _app.press(Flow.BACK);
         }
@@ -53,19 +75,28 @@ class SaunaDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onPreviousPage() as Boolean {
-        _app.press(Flow.UP);
+        Probe.event("onPreviousPage", -1);
+        if (pressed(WatchUi.KEY_UP) || !deciding()) {
+            _app.press(Flow.UP);
+        }
         return true;
     }
 
     function onNextPage() as Boolean {
-        _app.press(Flow.DOWN);
+        Probe.event("onNextPage", -1);
+        if (pressed(WatchUi.KEY_DOWN) || !deciding()) {
+            _app.press(Flow.DOWN);
+        }
         return true;
     }
 
     // UP held: the settings, before a session only, so that none is lost sight of.
     function onMenu() as Boolean {
+        Probe.event("onMenu", -1);
         if (_flow.takesMenu()) {
             WatchUi.pushView(new SettingsView(), new SettingsDelegate(_app), WatchUi.SLIDE_UP);
+        } else {
+            Probe.open();
         }
         return true;
     }

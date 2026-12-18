@@ -48,6 +48,8 @@
     <string id="Rest">Rest</string>
     <string id="MaxHr">Max HR</string>
     <string id="Saved">Saved: </string>
+    <string id="NotRecording">NOT RECORDING</string>
+    <string id="SaveAgain">START to try again</string>
     <string id="NotSaved">Not saved: </string>
     <string id="Time">Time</string>
     <string id="Rounds">Rounds</string>

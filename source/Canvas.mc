@@ -180,20 +180,15 @@ class Canvas {
         if (to <= from) {
             return;
         }
+        var ends = Arcs.whole(from, to);
         ink(colour);
         dc().setPenWidth(px(pen));
-        if (to - from >= 360) {
+        if (ends == null) {
             dc().drawCircle(width / 2, width / 2, px(radius));
         } else {
-            dc().drawArc(width / 2, width / 2, px(radius), Graphics.ARC_CLOCKWISE, degrees(from), degrees(to));
+            dc().drawArc(width / 2, width / 2, px(radius), Graphics.ARC_CLOCKWISE, ends[0], ends[1]);
         }
         dc().setPenWidth(1);
-    }
-
-    // Garmin counts degrees anticlockwise from three o'clock.
-    private function degrees(clockwise as Numeric) as Float {
-        var d = 90.0 - clockwise.toFloat();
-        return d < 0 ? d + 360.0 : d;
     }
 
     // A line from the centre's direction, across the ring: where the step is now.

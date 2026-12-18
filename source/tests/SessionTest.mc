@@ -69,7 +69,7 @@ module SessionTest {
         for (var i = 0; i < 6; i++) {
             events.add(session.tick(heart, null));
         }
-        Test.assertEqual(events.toString(), [0, 0, Session.MOVED, 0, Session.COMPLETED, 0].toString());
+        Test.assertEqual(events.toString(), [0, 0, Session.MOVED | Session.LAP, 0, Session.COMPLETED, 0].toString());
         Test.assertEqual(session.total, 5);
         Test.assertEqual(session.rounds, 1);
         Test.assertEqualMessage(session.advance(), Session.NOTHING, "a completed session goes nowhere");

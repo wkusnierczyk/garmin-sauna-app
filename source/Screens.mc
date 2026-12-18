@@ -248,7 +248,7 @@ class Screens {
         if (flow.page == 1) {
             drawTotals(s);
         } else {
-            drawStep(s, flow.heart);
+            drawStep(s, flow.heart, flow.recording);
         }
         if (flow.banner(now)) {
             drawBanner(s);
@@ -274,12 +274,14 @@ class Screens {
         return say(([Rez.Strings.PhaseHeat, Rez.Strings.PhaseCold, Rez.Strings.PhaseRest] as Array<ResourceId>)[kind]);
     }
 
-    private function drawStep(s as Session, heart as HeartRate) as Void {
+    private function drawStep(s as Session, heart as HeartRate, recording as Boolean) as Void {
         var st = s.step(), p = s.program;
         _c.centred(st != null ? st.label.toUpper() : upper(s.kind), 82, Canvas.LARGE, _p.kinds[s.kind]);
         if (s.warning) {
             _c.pill(109, 102, 236, 38, 19, _p.bad);
             _c.centred(say(Rez.Strings.HighHeartRate), 122, Canvas.SMALL, Graphics.COLOR_BLACK);
+        } else if (!recording) {
+            _c.centred(say(Rez.Strings.NotRecording), 120, Canvas.SMALL, _p.bad);
         } else {
             _c.centred(st != null ? _c.fit(st.detail, Canvas.SMALL, 280) : format(Rez.Strings.Lap, [s.lap]), 120, Canvas.SMALL, _p.dim);
         }
@@ -380,7 +382,9 @@ class Screens {
             _c.left(_c.fit(say(labels[i]), Canvas.SMALL, 244 - _c.wide(values[i], Canvas.NUMBER)), 98, y, Canvas.SMALL, _p.dim);
         }
         var strip = flow.settings.zoneStrip;
-        if (strip == Settings.BOTH) {
+        if (!flow.saved) {
+            _c.centred(say(Rez.Strings.SaveAgain), 376, Canvas.SMALL, _p.bad);
+        } else if (strip == Settings.BOTH) {
             drawTimeline(s, 360, 12);
             drawZoneTimes(s, 377, 12);
         } else if (strip == Settings.TIMELINE) {

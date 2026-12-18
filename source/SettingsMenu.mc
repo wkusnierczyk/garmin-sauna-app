@@ -170,10 +170,10 @@ class ProgramsView extends WatchUi.Menu2 {
 
     function initialize() {
         Menu2.initialize({ :title => SettingsMenu.say(Rez.Strings.SettingPrograms) });
-        var listed = new Settings().programs;
+        var on = Settings.chosen();
         for (var i = 0; i < BuiltIns.COUNT; i++) {
             var size = Lang.format(SettingsMenu.say(Rez.Strings.ProgramSize), [BuiltIns.ROUNDS[i], Clock.minutes(BuiltIns.TOTALS[i])]);
-            addItem(new WatchUi.ToggleMenuItem(BuiltIns.NAMES[i], size, i, listed.indexOf(i) >= 0, null));
+            addItem(new WatchUi.ToggleMenuItem(BuiltIns.NAMES[i], size, i, on.indexOf(i) >= 0, null));
         }
     }
 
@@ -195,7 +195,7 @@ class ProgramsDelegate extends WatchUi.Menu2InputDelegate {
             return;
         }
         var on = item.isEnabled();
-        if (on && new Settings().programs.size() >= BuiltIns.MOST) {
+        if (on && Settings.chosen().size() >= BuiltIns.MOST) {
             item.setEnabled(false);
             WatchUi.requestUpdate();
             return;
