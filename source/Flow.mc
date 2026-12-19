@@ -20,7 +20,8 @@ class Flow {
         PAUSED,
         DISCARDING,     // Premium's
         SUMMARY,
-        NOTICE          // what the watch is rated for, before it is first worn in a sauna
+        NOTICE,         // what the watch is rated for, before it is first worn in a sauna
+        NOTICE_MORE     // the notice's details, on DOWN
     }
 
     enum {
@@ -116,7 +117,7 @@ class Flow {
     // §8). Once a session is under way, its program is the session's.
     private function keepListed() as Void {
         var at = settings.programs.indexOf(_opened);
-        if (program != null && (screen <= READY || screen == NOTICE)) {
+        if (program != null && (screen <= READY || noticing())) {
             if (at >= 0) {
                 listed = at;
                 return;
@@ -125,7 +126,7 @@ class Flow {
             _opened = -1;
             scroll = 0;
             listed = 0;
-            if (screen == PROGRAM || screen == NOTICE) {
+            if (screen == PROGRAM || noticing()) {
                 screen = PROGRAMS;
             }
         } else if (listed >= settings.programs.size()) {
@@ -198,6 +199,11 @@ class Flow {
     // ---- buttons
 
     // Whether holding UP opens the settings here: everywhere before a session.
+    // The rated-temperature notice, short or in full (design/design.md §18).
+    function noticing() as Boolean {
+        return screen == NOTICE || screen == NOTICE_MORE;
+    }
+
     function takesMenu() as Boolean {
         return screen <= READY;
     }
@@ -238,6 +244,16 @@ class Flow {
                     begin(program, now);
                 } else if (button == BACK) {
                     screen = program != null ? PROGRAM : READY;
+                } else if (button == DOWN) {
+                    screen = NOTICE_MORE;
+                }
+                break;
+            case NOTICE_MORE:
+                if (button == START) {
+                    noticed = true;
+                    begin(program, now);
+                } else if (button == BACK) {
+                    screen = NOTICE;
                 }
                 break;
         }

@@ -15,7 +15,7 @@ class App extends Application.AppBase {
     private const CALM = 1000;
     private const LIVELY = 250;
 
-    // Set once the wearer has read what the watch is rated for (Flow.NOTICE).
+    // Set once the wearer has read what the watch is rated for (Flow.NOTICE, NOTICE_MORE).
     private const NOTICED = "noticed";
 
     private var _flow as Flow? = null;

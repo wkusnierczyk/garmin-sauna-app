@@ -68,7 +68,7 @@ class SaunaDelegate extends WatchUi.BehaviorDelegate {
     // A swipe goes back through the lists, but never marks a lap or ends a pause.
     function onBack() as Boolean {
         Probe.event("onBack", -1);
-        if (pressed(WatchUi.KEY_ESC) || _flow.screen <= Flow.READY || _flow.screen == Flow.NOTICE) {
+        if (pressed(WatchUi.KEY_ESC) || _flow.screen <= Flow.READY || _flow.noticing()) {
             _app.press(Flow.BACK);
         }
         return true;

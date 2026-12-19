@@ -131,13 +131,20 @@ module FlowTest {
         press(flow, [Flow.START, Flow.START] as Array<Number>);
         Test.assertEqual(flow.screen, Flow.NOTICE);
         Test.assert(!flow.takesMenu());
+        press(flow, [Flow.DOWN] as Array<Number>);
+        Test.assertEqualMessage(flow.screen, Flow.NOTICE_MORE, "DOWN shows the details");
+        Test.assert(!flow.takesMenu());
+        press(flow, [Flow.UP, Flow.DOWN] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.NOTICE_MORE);
+        press(flow, [Flow.BACK] as Array<Number>);
+        Test.assertEqualMessage(flow.screen, Flow.NOTICE, "BACK from the details is the notice");
         press(flow, [Flow.UP, Flow.BACK] as Array<Number>);
         Test.assertEqual(flow.screen, Flow.READY);
         Test.assertEqualMessage(recorder.log.size(), 0, "nothing has started");
         press(flow, [Flow.BACK, Flow.DOWN, Flow.START, Flow.START, Flow.START, Flow.BACK] as Array<Number>);
         Test.assertEqual(flow.screen, Flow.PROGRAM);
-        press(flow, [Flow.START, Flow.START] as Array<Number>);
-        Test.assertEqual(flow.screen, Flow.RUNNING);
+        press(flow, [Flow.START, Flow.DOWN, Flow.START] as Array<Number>);
+        Test.assertEqualMessage(flow.screen, Flow.RUNNING, "START begins from the details too");
         Test.assert(flow.noticed);
         var session = flow.session;
         Test.assertMessage(session != null && session.program != null, "the program it was asked for");
@@ -173,6 +180,14 @@ module FlowTest {
         waiting.apply(fewer, Zones.fromMax(175));
         Test.assertEqualMessage(waiting.screen, Flow.PROGRAMS, "the start it waited for is called off");
         Test.assert(waiting.program == null);
+        Test.assertEqual(recorder.log.size(), 0);
+
+        var reading = made(recorder, new Signals());
+        reading.noticed = false;
+        press(reading, [Flow.DOWN, Flow.START, Flow.DOWN, Flow.START, Flow.START, Flow.DOWN] as Array<Number>);
+        Test.assertEqual(reading.screen, Flow.NOTICE_MORE);
+        reading.apply(fewer, Zones.fromMax(175));
+        Test.assertEqualMessage(reading.screen, Flow.PROGRAMS, "called off from the details too");
         Test.assertEqual(recorder.log.size(), 0);
         return true;
     }

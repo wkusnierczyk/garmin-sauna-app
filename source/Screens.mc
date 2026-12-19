@@ -62,6 +62,9 @@ class Screens {
             case Flow.NOTICE:
                 drawNotice();
                 break;
+            case Flow.NOTICE_MORE:
+                drawNoticeMore();
+                break;
         }
         _c.end();
     }
@@ -245,14 +248,26 @@ class Screens {
         _c.startHint(heat);
     }
 
-    // It says what the manual says, and leaves the choice to the wearer.
+    // It says what the manual says, and leaves the choice to the wearer: short and large, with the
+    // details on DOWN (design/design.md §18). No small labels: they are hard to read here.
     private function drawNotice() as Void {
-        var most = say(Rez.Strings.RatedMax), heat = _p.kinds[Kinds.HEAT];
-        _c.icon(Icons.HEAT, Canvas.MIDDLE, 62, 22, heat, false);
-        _c.centred(format(Rez.Strings.NoticeTitle, [most]), 108, Canvas.LARGE, _p.text);
-        _c.paragraph(format(Rez.Strings.NoticeText, [most]), 154, 29, Canvas.SMALL, _p.dim);
-        _c.centred(say(Rez.Strings.NoticeStart), 372, Canvas.SMALL, heat);
-        _c.centred(say(Rez.Strings.NoticeBack), 400, Canvas.SMALL, _p.dim);
+        var heat = _p.kinds[Kinds.HEAT];
+        _c.icon(Icons.HEAT, Canvas.MIDDLE, 66, 24, heat, false);
+        _c.centred(format(Rez.Strings.NoticeTitle, [say(Rez.Strings.RatedMax)]), 124, Canvas.LARGE, _p.text);
+        _c.centred(say(Rez.Strings.NoticeShort1), 180, Canvas.MEDIUM, _p.text);
+        _c.centred(say(Rez.Strings.NoticeShort2), 214, Canvas.MEDIUM, _p.text);
+        _c.centred(say(Rez.Strings.NoticeMore), 268, Canvas.MEDIUM, _p.dim);
+        _c.centred(say(Rez.Strings.NoticeStart), 336, Canvas.MEDIUM, heat);
+        _c.centred(say(Rez.Strings.NoticeBack), 374, Canvas.MEDIUM, _p.dim);
+        _c.startHint(heat);
+        _c.arc(221, 6, 216, 228, _p.dim);
+    }
+
+    private function drawNoticeMore() as Void {
+        var heat = _p.kinds[Kinds.HEAT];
+        _c.paragraph(format(Rez.Strings.NoticeText, [say(Rez.Strings.RatedMax)]), 100, 33, Canvas.MEDIUM, _p.text);
+        _c.centred(say(Rez.Strings.NoticeStart), 350, Canvas.MEDIUM, heat);
+        _c.centred(say(Rez.Strings.NoticeBack), 388, Canvas.MEDIUM, _p.dim);
         _c.startHint(heat);
     }
 
