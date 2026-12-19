@@ -198,12 +198,12 @@ class Flow {
 
     // ---- buttons
 
-    // Whether holding UP opens the settings here: everywhere before a session.
     // The rated-temperature notice, short or in full (design/design.md §18).
     function noticing() as Boolean {
         return screen == NOTICE || screen == NOTICE_MORE;
     }
 
+    // Whether holding UP opens the settings here: everywhere before a session.
     function takesMenu() as Boolean {
         return screen <= READY;
     }
