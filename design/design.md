@@ -176,10 +176,10 @@ UP and DOWN step through the pages in either layout, and the page dots on the le
 #### 5.4.1 Large layout
 
 1. **Timer and heart rate**, one above the other at the same size, about 0.26 each, because the heart rate matters as much as the time. Above them the phase label in the phase colour (about 0.07), replaced by the warning pill while a warning is on (§7.1); below the heart rate the zone badge. The heart rate keeps the packed block's rule: a box sized for the heart and three digits is centred once and the digits are right-aligned in it, so they never move.
-2. **The step**: the phase label in the phase colour (about 0.13); the step detail (Program) or lap number (Tracker); the round, "Round 2 of 3" (Program), or the session total (Tracker); and the next step. These lines are about 0.08 and shrink to about 0.066 before they are cut short. The timer sits small at the bottom.
+2. **The step**: the phase label in the phase colour (about 0.13); the step detail (Program) or lap number (Tracker); the round, "Round 2 of 3" (Program), or the session total (Tracker); and the next step. These lines are about 0.08 and shrink to about 0.066 before they are cut short. The timer sits small at the bottom (about 0.075). While a warning is on, its badge sits above the step (§7.1), so the automatic page never hides it.
 3. **Session totals**, as in the packed layout.
 
-**The step page shows itself.** At the start of a session and at every step or phase change the watch vibrates and page 2 shows for 6 s, framed by a thin ring in the step colour, then the page that was showing comes back. It takes the place of the banner, which says the same in smaller type. A press of UP or DOWN during those seconds takes over: the page stays where the press puts it. Nobody has to press a button with wet fingers to learn what comes next.
+**The step page shows itself.** At the start of a session and at every step or phase change the watch vibrates and page 2 shows for 6 s, framed by a thin ring in the step colour, then the page that was showing comes back. It takes the place of the banner, which says the same in smaller type. A press of UP or DOWN during those seconds takes over: the page stays where the press puts it. The 6 s are counted in real time, also while paused. Nobody has to press a button with wet fingers to learn what comes next.
 
 #### 5.4.2 Packed layout
 
@@ -191,7 +191,7 @@ From the top: phase label in the phase colour (heat orange, cold blue, rest grey
 - **Ring:** the outer ring is the step's progress, coloured by heart rate zone over time (§6.4). In Program one turn is the planned step. In Tracker one turn is a reference length (heat 15 min, cold 3 min, rest 15 min) until the phase runs over, then the ring rescales to the elapsed time.
 - **Heart rate block (packed):** heart icon, value and zone badge ("Z4"), all in the zone colour. The block is a fixed-width box, sized for three digits and the badge, centred once. Content is right-aligned in it, so only the heart icon moves when the value gains a digit. The badge slot is reserved below zone 1.
 - **Session totals page:** total time, heat, cold, rest and max heart rate. No zone strip here, because it collides with the ring.
-- **Warnings** (§7.1) flash the whole screen on every page.
+- **Warnings** (§7.1) flash the whole screen on every page; where the badge sits depends on the layout and page.
 
 ### 5.5 Saved summary
 
@@ -237,7 +237,7 @@ The fonts follow the playbook's pipeline (`reference/fonts.md`): a typeface from
 - **Licence.** Only typefaces under the OFL or similar. The simulator uses Ubuntu Mono (Ubuntu Font Licence) and Barlow Semi Condensed (OFL) as stand-ins; the watch's typefaces are still to be chosen. A Reserved Font Name means renaming the bitmaps.
 - **Credit.** An OFL font is credited last in the store description, and on an About page if the app gets one (the owner's call).
 - **Glyphs.** Every glyph the app draws must be in the charset: the degree sign, `ö` of löyly and the `·` separator are easy to forget.
-- **Sizes.** The large running screen (§5.4.1) needs larger cuts of both fonts: digits at about 0.26 of the screen height, labels at about 0.08 and 0.13.
+- **Sizes.** The large running screen (§5.4.1) needs larger cuts of both fonts: digits at about 0.26 of the screen height, labels at about 0.066, 0.07, 0.08 and 0.13, and the small timer at about 0.075.
 
 ### 5.8 Built-in programs on the watch
 
@@ -307,7 +307,7 @@ Each stretch of the ring takes the colour of the displayed zone at that time. A 
 | Custom | A bpm value the user enters |
 
 - **On** when the fast estimate reaches the threshold. **Off** when it falls 2 bpm below.
-- While on: vibration every 2.5 s, the screen flashes red at 2 Hz (under the 3 flashes per second photosensitivity limit), and a "HIGH HEART RATE" badge replaces the step detail line.
+- While on: vibration every 2.5 s, the screen flashes red at 2 Hz (under the 3 flashes per second photosensitivity limit), and a "HIGH HEART RATE" badge shows: in the packed layout in place of the step detail line, in the large layout in place of the phase label on page 1 and above the step on page 2 (§5.4). On the session totals page the flash and the vibration carry it.
 - The saved summary records how many times the warning fired and for how long.
 
 ### 7.2 Other alerts
@@ -343,7 +343,7 @@ Programs are not edited here. A program is a list of structured steps, and the s
 
 - **Read with care.** Every property has a default and is read through `PropertyUtils`. `Properties.getValue` on an undeclared key raises an exception a `catch` handles, but with no property table at all (no `properties.xml`, or one declaring nothing) it ends the app with an error no `catch` stops. The table's `settingsSchema` marker keeps it from ever being empty.
 - **A property set on the watch is saved at `onStop()`**, not at `setValue()`. If a background service (§12.4) must see a setting changed on the watch while the app runs, mirror it into `Application.Storage` at once.
-- `onSettingsChanged()` re-runs everything derived from settings: zone cutoffs, the warning level, the zone strip.
+- `onSettingsChanged()` re-runs everything derived from settings: zone cutoffs, the warning level, the zone strip, and the running screen's layout. A change of layout during a session starts again on page 1, since the layouts' pages differ, and ends an automatic step page.
 
 `recordAs`: depending on the sport type, Garmin may count an HR-heavy sauna session toward training load. Generic is the default; cardio is an explicit opt-in. Verify how Connect IQ sessions affect training load.
 

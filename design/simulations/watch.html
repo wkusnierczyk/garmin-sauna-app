@@ -1523,8 +1523,10 @@ function drawLargeStep(s, st, now) {
   const col = KIND_COLOR[st.kind], auto = !!S.autoPage;
   if (auto) {
     // The page's frame lights in the step colour while it is showing by itself.
-    ctx.beginPath(); ctx.arc(C, C, 200, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(C, C, 188, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
   }
+  // A warning stays in view on this page too: the badge above the step, as on page 1.
+  if (s.warn) { rrect(C - 118, 34, 236, 38, 19); ctx.fillStyle = K.bad; ctx.fill(); txt('HIGH HEART RATE', C, 54, 22, '#000', 700, 'center', 1); }
   txt(fit(st.label.toUpperCase(), 58, 700, 330), C, 118, 58, col, 700, 'center', 2);
   const detail = s.mode === 'program' ? (st.detail || '') : `Lap ${s.lap}`;
   // Long lines shrink to 30 px before they are cut short.
@@ -1744,14 +1746,17 @@ for (const name of ['edition', 'speed', 'wear', 'response', 'warnAt', 'zoneBar',
       if (inp.checked && name === 'edition' && S.session) { settingsChanged(); return; }
       if (inp.checked) {
         cfg[name] = inp.value; saveCfg(); settingsChanged();
-        if (name === 'edition') log('sim', '', `${premium() ? 'Premium' : 'Lite'}: ${premium() ? 'every setting, the session recorded' : 'Watch and Warn at, nothing recorded'}`);
+        if (name === 'edition') log('sim', '', `${premium() ? 'Premium' : 'Lite'}: ${premium() ? 'every setting, the session recorded' : 'Watch, Running screen and Warn at, nothing recorded'}`);
       }
       if (lastPointer) inp.blur();
     });
   }
 }
 // Whatever changed a setting, here or in the watch's menu: the side panel and the menu follow.
+// The running screen's pages differ between layouts, so a change of layout starts again on page 1.
+let shownLayout = cfg.layout;
 function settingsChanged() {
+  if (cfg.layout !== shownLayout) { shownLayout = cfg.layout; S.page = 0; S.autoPage = null; }
   for (const inp of document.querySelectorAll('input[name="wear"], input[name="edition"], input[name="layout"]')) inp.checked = cfg[inp.name] === inp.value;
   S.sel.settings = Math.min(S.sel.settings, menuRows().length - 1);
   // A program opened before the change may no longer be listed (another edition, or switched off): it
@@ -1785,7 +1790,7 @@ function lockEdition() {
 function renderEdition() {
   document.getElementById('ed-hint').textContent = premium()
     ? 'Sauna Premium. Every setting, all ten programs with up to eight listed, and the session recorded as a Garmin activity: pause offers Resume, Save and Discard. Hold UP before a session for its settings menu.'
-    : 'Sauna, free. Two settings, Watch and Warn at (off, zone 5, the max heart rate); the rest are fixed at their defaults, the first five programs listed. It records nothing: pause offers Resume and End, and the session ends on the summary, on the watch only. Hold UP before a session for its settings menu.';
+    : 'Sauna, free. Three settings, Watch, Running screen (large or packed) and Warn at (off, zone 5, the max heart rate); the rest are fixed at their defaults, the first five programs listed. It records nothing: pause offers Resume and End, and the session ends on the summary, on the watch only. Hold UP before a session for its settings menu.';
 }
 
 const tel = {
