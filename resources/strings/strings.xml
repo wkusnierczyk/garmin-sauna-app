@@ -73,7 +73,10 @@
     <string id="AboutVersion">Version</string>
     <string id="AboutBuild">Build</string>
     <string id="AboutFonts">Fonts: Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors. Inconsolata, Copyright 2006 The Inconsolata Project Authors. As bitmaps, under the SIL Open Font License 1.1: openfontlicense.org</string>
-    <string id="NoticeTitle">Rated to $1$°C</string>
+    <string id="NoticeTitle">Watch rated to $1$°C</string>
+    <string id="NoticeShort1">A sauna is hotter, and</string>
+    <string id="NoticeShort2">heat can harm the watch.</string>
+    <string id="NoticeMore">DOWN for more</string>
     <string id="NoticeText">Garmin rates this watch for up to $1$°C (owner's manual, Specifications). A sauna is hotter, and heat can damage the watch. You can leave it outside and wear a chest strap: see settings.</string>
     <string id="NoticeStart">START to wear it anyway</string>
     <string id="NoticeBack">BACK to go back</string>

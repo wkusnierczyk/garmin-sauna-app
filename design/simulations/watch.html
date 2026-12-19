@@ -842,6 +842,11 @@ function press(btn) {
     case 'notice':
       if (btn === 'START') { cfg.noticed = true; saveCfg(); return startSession(S.pending.mode, S.pending.prog); }
       if (btn === 'BACK') { go(S.pending.mode === 'program' ? 'prog' : 'pre'); return 'not started'; }
+      if (btn === 'DOWN') { go('noticeMore'); return 'the details'; }
+      return 'no action';
+    case 'noticeMore':
+      if (btn === 'START') { cfg.noticed = true; saveCfg(); return startSession(S.pending.mode, S.pending.prog); }
+      if (btn === 'BACK') { go('notice'); return 'back to the notice'; }
       return 'no action';
     case 'run': {
       const s = S.session;
@@ -989,7 +994,8 @@ function help(btn) {
     progs: { START: 'Open program', BACK: 'Modes', UP: 'Previous · hold: settings', DOWN: 'Next' },
     prog: { START: 'Begin', BACK: 'Programs', UP: 'Scroll steps · hold: settings', DOWN: 'Scroll steps' },
     pre: { START: 'Begin', BACK: 'Modes', UP: 'Hold: settings', DOWN: '–' },
-    notice: { START: 'Wear it, begin', BACK: 'Back', UP: '–', DOWN: '–' },
+    notice: { START: 'Wear it, begin', BACK: 'Back', UP: '–', DOWN: 'More' },
+    noticeMore: { START: 'Wear it, begin', BACK: 'The notice', UP: '–', DOWN: '–' },
     run: { START: 'Pause', BACK: s && s.mode === 'program' ? 'Lap: skip step' : 'Lap: next phase', UP: 'Data page', DOWN: 'Data page' },
     pause: { START: 'Select', BACK: s && s.complete ? '–' : 'Resume', ...list },
     confirm: { START: 'Select', BACK: 'Keep session', ...list },
@@ -1000,7 +1006,7 @@ function help(btn) {
   };
   return T[sc][btn];
 }
-const SCREEN_NAME = { face: 'Watch face', acts: 'Activity list', sauna: 'Sauna: mode', progs: 'Sauna: programs', prog: 'Sauna: program detail', pre: 'Sauna: tracker ready', notice: 'Sauna: rated temperature', run: 'Sauna: running', pause: 'Sauna: paused', confirm: 'Sauna: discard?', summary: 'Sauna: summary', settings: 'Sauna: settings', about: 'Sauna: about', progmenu: 'Sauna: settings, programs' };
+const SCREEN_NAME = { face: 'Watch face', acts: 'Activity list', sauna: 'Sauna: mode', progs: 'Sauna: programs', prog: 'Sauna: program detail', pre: 'Sauna: tracker ready', notice: 'Sauna: rated temperature', noticeMore: 'Sauna: rated temperature, details', run: 'Sauna: running', pause: 'Sauna: paused', confirm: 'Sauna: discard?', summary: 'Sauna: summary', settings: 'Sauna: settings', about: 'Sauna: about', progmenu: 'Sauna: settings, programs' };
 
 function placeLabels() {
   const size = watchEl.getBoundingClientRect().width;
@@ -1323,12 +1329,24 @@ function paragraph(text, y, step, size, color) {
   if (line) txt(line, C, y, size, color, 500);
 }
 
+// The notice is short and large (owner, 2026-12-19, #26); DOWN shows the details. Text in the watch's
+// LARGE (36) and MEDIUM (28) labels only: SMALL (23) is hard to read here.
 function drawNotice() {
-  icon('heat', C, 62, 22, K.heat);
-  txt(`Rated to ${RATED_MAX}°C`, C, 108, 36, K.fg, 600);
-  paragraph(`Garmin rates this watch for up to ${RATED_MAX}°C (owner's manual, Specifications). A sauna is hotter, and heat can damage the watch. You can leave it outside and wear a chest strap: see settings.`, 154, 29, 23, K.dim);
-  txt('START to wear it anyway', C, 372, 23, K.heat, 600);
-  txt('BACK to go back', C, 400, 23, K.dim, 500);
+  icon('heat', C, 66, 24, K.heat);
+  txt(`Watch rated to ${RATED_MAX}°C`, C, 124, 36, K.fg, 600);
+  txt('A sauna is hotter, and', C, 180, 28, K.fg, 500);
+  txt('heat can harm the watch.', C, 214, 28, K.fg, 500);
+  txt('DOWN for more', C, 268, 28, K.dim, 500);
+  txt('START to wear it anyway', C, 336, 28, K.heat, 600);
+  txt('BACK to go back', C, 374, 28, K.dim, 500);
+  bezelArc(START_ANGLE, 16, K.heat);
+  bezelArc(BTN_ANGLE.DOWN, 12, K.dim);
+}
+
+function drawNoticeMore() {
+  paragraph(`Garmin rates this watch for up to ${RATED_MAX}°C (owner's manual, Specifications). A sauna is hotter, and heat can damage the watch. You can leave it outside and wear a chest strap: see settings.`, 100, 33, 28, K.fg);
+  txt('START to wear it anyway', C, 350, 28, K.heat, 600);
+  txt('BACK to go back', C, 388, 28, K.dim, 500);
   bezelArc(START_ANGLE, 16, K.heat);
 }
 
@@ -1542,6 +1560,7 @@ function draw(now) {
     case 'prog': drawProgDetail(); break;
     case 'pre': drawPre(); break;
     case 'notice': drawNotice(); break;
+    case 'noticeMore': drawNoticeMore(); break;
     case 'run': drawRun(now); break;
     case 'pause': {
       const s = S.session;
@@ -1673,7 +1692,7 @@ function settingsChanged() {
     if (S.screen === 'prog') go('progs');
     if (S.menuFrom === 'prog') S.menuFrom = 'progs';
   }
-  if (S.screen === 'notice' && S.pending && S.pending.prog && !listed.includes(S.pending.prog)) {
+  if ((S.screen === 'notice' || S.screen === 'noticeMore') && S.pending && S.pending.prog && !listed.includes(S.pending.prog)) {
     S.pending = null; S.prog = null; S.sel.progs = 0;
     go('progs');
   }

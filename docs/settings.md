@@ -23,7 +23,9 @@ The phone takes any number in a range. The watch steps by five through the usual
 Zones from the max heart rate start at 50, 60, 70, 80 and 90 % of it.
 
 Before the first session with the watch on the wrist, the app says what temperature Garmin rates the
-watch for ([`docs/devices.md`](devices.md)). START goes on, and it is not said again.
+watch for ([`docs/devices.md`](devices.md)), in short. DOWN shows the details: what the manual says,
+the damage heat can do, and the chest strap as the other way; BACK returns to the notice. START goes
+on from either, and it is not said again.
 
 ## Lite
 
