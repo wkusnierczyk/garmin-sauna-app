@@ -505,6 +505,8 @@ One adaptive layout, not separate mobile and desktop sites.
 
 The web app shares the watch's vocabulary: the same zone colours, heat orange and cold blue, monospaced numbers, and the zone strip. A session on the web reads like a larger version of what the watch showed.
 
+**The logo** is the Sauuna wordmark, the default logo of the app's typeface project (wkusnierczyk/sauuna, `logo/`), copied into `design/logo/` as SVG and PNG. It is used by the companion web app, the store listing and, cut down to fit, the launcher icon. Colour variants are made in the typeface project as they are needed and copied here.
+
 ## 15. AI insights and suggestions
 
 ### 15.1 Pipeline
