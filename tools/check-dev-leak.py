@@ -6,7 +6,7 @@ instruments the store builds leave out (design/design.md §20.2). None of it may
 Lite or the Premium binary. Three checks:
 
   1. The jungles, which need no build: lite.jungle and premium.jungle exclude the (:dev)
-     annotation and name nothing under dev/; dev.jungle excludes (:store) and has
+     annotation and name nothing under dev/; dev.jungle excludes (:store) and (:lite), and has
      dev/source on its sourcePath; monkey.jungle, which every build shares, names nothing
      under dev/.
 
@@ -84,9 +84,10 @@ def setting(text, key):
 
 
 # What each build leaves out, exactly: an exclusion lost or swapped compiles the wrong edition, or the
-# replay's made-up heart rate, and everything still builds.
+# replay's made-up heart rate, and everything still builds. The development build has what Premium
+# has, (:premium) declarations included, and leaves out what only the store builds have.
 EXCLUSIONS = {'lite.jungle': {'premium', 'dev'}, 'premium.jungle': {'lite', 'dev'},
-              'dev.jungle': {'lite', 'premium', 'store'}, 'replay.jungle': {'live'},
+              'dev.jungle': {'lite', 'store'}, 'replay.jungle': {'live'},
               'capture.jungle': {'premium', 'dev'}, 'monkey.jungle': set()}
 # The folders of the builds that are never released, which no store build may name.
 PRIVATE = ('dev', 'replay', 'capture')

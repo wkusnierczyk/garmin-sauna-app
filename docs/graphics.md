@@ -86,7 +86,8 @@ Lite's, in `store/lite/graphics/`, beside its texts, as the family keeps them. P
 
 The gallery shows what a buyer should see, in this order: the first screen, Tracker or Program; the
 Classic Finnish program; a sauna step under way, with the heart rate, its zone and the ring; the pause
-menu; and a saved session's summary. They are poses 0, 2, 5, 10 and 12 of `capture/Capture.mc`
+menu, Resume and End; and a session's summary. They are Lite's screens: the capture build leaves
+out `(:premium)`, as Lite does. They are poses 0, 2, 5, 10 and 12 of `capture/Capture.mc`
 (`GALLERY` in `tools/make-screens.py`), taken from the AMOLED capture alone, as the family's galleries
 are. They are the app's own drawing, never an image model's.
 

@@ -12,9 +12,10 @@ the API level and the rest exist three times. This is the check that the copies 
     read the expected ids from the manifests could see neither
     (wkusnierczyk/garmin-heartrate-time#127);
   - the versions may differ: each edition gets a new version on its own terms;
-  - nothing else may. The name is @Strings.AppName in all three, and Premium's and the
-    development build's come from their own resources-base;
-  - each asks for exactly the PERMISSIONS below. Every permission is listed in the store and
+  - nothing else may, but the permissions: Lite records no activity (design/design.md §13.1), so
+    it does not ask for the two that recording needs. The name is @Strings.AppName in all three,
+    and Premium's and the development build's come from their own resources-base;
+  - each asks for exactly its PERMISSIONS below. Every permission is listed in the store and
     answered for in docs/privacy.md, so adding one is a decision, never a side effect.
 
 manifest.xml is the one to edit first; copy the change across. Pure Python, no SDK.
@@ -33,7 +34,13 @@ PINNED = {
     PREMIUM: '3acb72bc-e85b-4273-9fae-ba12927eaa34',
     DEV: '9f9332f1-3760-48dd-b508-e697d3c5c79a',
 }
-PERMISSIONS = ['Fit', 'FitContributor', 'Sensor', 'UserProfile']
+# Recording a Garmin activity, which Lite does not.
+RECORDING = ['Fit', 'FitContributor']
+PERMISSIONS = {
+    LITE: ['Sensor', 'UserProfile'],
+    PREMIUM: RECORDING + ['Sensor', 'UserProfile'],
+    DEV: RECORDING + ['Sensor', 'UserProfile'],
+}
 JUNGLES = {'lite.jungle': LITE, 'premium.jungle': PREMIUM, 'dev.jungle': DEV}
 
 fail = []
@@ -46,7 +53,10 @@ def ok(cond, msg):
 
 
 def shared(text):
-    """The manifest with its application's id and version blanked out."""
+    """The manifest with its application's id and version blanked out, and without the recording's
+    permissions, which each manifest is held to before (PERMISSIONS)."""
+    for permission in RECORDING:
+        text = re.sub(rf'\s*<iq:uses-permission\s+id="{permission}"\s*/>', '', text)
     tag = re.search(r'<iq:application\b[^>]*>', text)
     if not tag:
         sys.exit('no <iq:application> element')
@@ -60,8 +70,8 @@ print("\nMANIFESTS")
 for path, want in PINNED.items():
     got = application_id(texts[path])
     ok(got == want, f"{path} must carry its pinned application id {want}" + ('' if got == want else f", not {got}"))
-    asked = re.findall(r'<iq:uses-permission\s+id="([^"]+)"', texts[path])
-    ok(asked == PERMISSIONS, f"{path} must ask for exactly {PERMISSIONS}" + ('' if asked == PERMISSIONS else f", not {asked}"))
+    asked, want = re.findall(r'<iq:uses-permission\s+id="([^"]+)"', texts[path]), PERMISSIONS[path]
+    ok(asked == want, f"{path} must ask for exactly {want}" + ('' if asked == want else f", not {asked}"))
 for jungle, manifest in JUNGLES.items():
     named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open(jungle, encoding='utf-8').read(), re.M)
     ok(named == [manifest], f"{jungle} must name {manifest}" + ('' if named == [manifest] else f", not {named}"))
@@ -69,15 +79,20 @@ for jungle, manifest in JUNGLES.items():
 lite = shared(texts[LITE])
 for path in (PREMIUM, DEV):
     other = shared(texts[path])
-    ok(lite == other, f"{path} must match {LITE} in everything but id and version")
+    ok(lite == other, f"{path} must match {LITE} in everything but id, version and the recording's permissions")
     if lite != other:
         sys.stdout.writelines(difflib.unified_diff(
             lite.splitlines(keepends=True), other.splitlines(keepends=True), fromfile=LITE, tofile=path))
 
-# The capture build's (capture.jungle) has an entry and an id of its own, and is in no store.
-capture = re.sub(r'entry="CaptureApp"', 'entry="App"', shared(open('manifest-capture.xml', encoding='utf-8').read()))
+# The capture build's (capture.jungle) has an entry and an id of its own, and is in no store. It is
+# a Lite build, so it asks for exactly Lite's permissions: checked before shared() drops the
+# recording's, which would otherwise let it gain them unnoticed.
+capture_text = open('manifest-capture.xml', encoding='utf-8').read()
+asked, want = re.findall(r'<iq:uses-permission\s+id="([^"]+)"', capture_text), PERMISSIONS[LITE]
+ok(asked == want, f"manifest-capture.xml must ask for exactly Lite's {want}" + ('' if asked == want else f", not {asked}"))
+capture = re.sub(r'entry="CaptureApp"', 'entry="App"', shared(capture_text))
 CAPTURE_ID = '00000000-0000-4000-8000-000000000001'
-ok(application_id(open('manifest-capture.xml', encoding='utf-8').read()) == CAPTURE_ID,
+ok(application_id(capture_text) == CAPTURE_ID,
    f'manifest-capture.xml must carry its pinned application id {CAPTURE_ID}')
 named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open('capture.jungle', encoding='utf-8').read(), re.M)
 ok(named == ['manifest-capture.xml'], 'capture.jungle must name manifest-capture.xml')

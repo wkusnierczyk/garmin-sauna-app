@@ -9,14 +9,17 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 - The project: Lite, Premium and a development build from one source tree, for every round
   five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.
-- Two ways to run a session: Tracker, which logs sauna, cold and rest phases as BACK marks them, and
+- Two editions: Sauna, free, with the settings Watch and Warn at and the first five programs, which
+  records nothing and ends a session on its summary; and Sauna Premium, with every setting and all ten
+  programs, which records the session as a Garmin activity.
+- Two ways to run a session: Tracker, which times sauna, cold and rest phases as BACK marks them, and
   Program, which follows a plan step by step.
-- Ten built-in programs.
-- The heart rate, smoothed, with its zone in colour and as a number, and a ring that records the zone
+- Ten built-in programs, five of them in Lite.
+- The heart rate, smoothed, with its zone in colour and as a number, and a ring that shows the zone
   over the step.
 - A heart rate warning: the watch vibrates and the screen flashes.
 - A summary at the end: times, heart rate, and the time in each zone.
-- The session is recorded as a Garmin activity, with a lap for every step or phase, and with the zone,
-  the watch's temperature, the stated temperature and the time in heat, cold and rest.
+- In Premium, the session is recorded as a Garmin activity, with a lap for every step or phase, and
+  with the zone, the watch's temperature, the stated temperature and the time in heat, cold and rest.
 - Settings in Garmin Connect and on the watch, and an About page.
 - Before the first session on the wrist, the temperature Garmin rates the watch for.

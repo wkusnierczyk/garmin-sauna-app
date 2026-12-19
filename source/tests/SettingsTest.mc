@@ -13,7 +13,11 @@ module SettingsTest {
     function everyRowStepsThroughItsValuesAndRound(logger as Test.Logger) as Boolean {
         var rows = SettingsMenu.rows();
         for (var i = 0; i < rows.size(); i++) {
-            var key = rows[i][0], was = Properties.getValue(key) as Number;
+            var key = rows[i][0];
+            if (key.equals("programs")) {
+                continue;   // Premium's menu of its own
+            }
+            var was = Properties.getValue(key) as Number;
             var first = SettingsMenu.next(key, new Settings()), count = 0, next = first;
             do {
                 Properties.setValue(key, next);
@@ -28,6 +32,47 @@ module SettingsTest {
         return true;
     }
 
+    // Lite's settings are Watch and Warn at; the others keep their defaults (design/design.md §8).
+    // Lite's build declares no property for them; where they are declared, PremiumSettingsTest
+    // stores other values first and reads as Lite.
+    (:test)
+    function liteFixesAllButTwo(logger as Test.Logger) as Boolean {
+        var settings = new Settings();
+        settings.read(false);
+        Test.assertEqual(settings.zoneSource, Settings.WATCH_ZONES);
+        Test.assertEqual(settings.maxHr, 0);
+        Test.assertEqual(settings.warnBpm, 165);
+        Test.assertEqual(settings.zoneStrip, Settings.PER_ZONE);
+        Test.assertEqual(settings.saunaType, 0);
+        Test.assertEqual(settings.saunaTemp, 85);
+        Test.assertEqual(settings.recordAs, Settings.GENERIC);
+        Test.assertEqual(settings.programs.toString(), [0, 1, 2, 3, 4].toString());
+        return true;
+    }
+
+    // A level of the wearer's own is Premium's: Lite reads it as zone 5.
+    (:test)
+    function liteHasNoWarningLevelOfYourOwn(logger as Test.Logger) as Boolean {
+        var was = Properties.getValue("warnAt") as Number;
+        Properties.setValue("warnAt", Zones.WARN_CUSTOM);
+        var settings = new Settings();
+        settings.read(false);
+        Properties.setValue("warnAt", was);
+        Test.assertEqual(settings.warnAt, Zones.WARN_ZONE_5);
+        return true;
+    }
+
+    // Each edition's menu has its own rows: Lite's two, or Premium's nine and the programs.
+    (:test)
+    function theMenuIsTheEditions(logger as Test.Logger) as Boolean {
+        var rows = SettingsMenu.rows();
+        Test.assertEqual(rows.size(), Edition.isPremium() ? 10 : 2);
+        Test.assertEqual(rows[0][0], "wear");
+        var warn = SettingsMenu.names("warnAt");
+        Test.assertEqual(warn != null ? warn.size() : 0, Edition.isPremium() ? 4 : 3);
+        return true;
+    }
+
     (:test)
     function aValueBetweenTwoStepsGoesOnToTheNext(logger as Test.Logger) as Boolean {
         Test.assertEqual(Steps.after(163, 120, 200, 5, false), 165);
@@ -36,31 +81,6 @@ module SettingsTest {
         Test.assertEqual(Steps.after(200, 120, 200, 5, false), 120);
         Test.assertEqual(Steps.after(0, 140, 210, 5, true), 140);
         Test.assertEqual(Steps.after(212, 140, 210, 5, true), 0);
-        return true;
-    }
-
-    (:test)
-    function aValueOutOfRangeIsTheDefault(logger as Test.Logger) as Boolean {
-        var was = Properties.getValue("warnBpm") as Number;
-        Properties.setValue("warnBpm", 20);
-        Test.assertEqual(new Settings().warnBpm, 165);
-        Properties.setValue("warnBpm", was);
-        return true;
-    }
-
-    (:test)
-    function noMoreProgramsThanFitAreListed(logger as Test.Logger) as Boolean {
-        var was = [] as Array<Boolean>;
-        for (var i = 0; i < BuiltIns.COUNT; i++) {
-            was.add(Properties.getValue(BuiltIns.PROPERTIES[i]) as Boolean);
-            Properties.setValue(BuiltIns.PROPERTIES[i], true);
-        }
-        var listed = new Settings().programs;
-        for (var i = 0; i < BuiltIns.COUNT; i++) {
-            Properties.setValue(BuiltIns.PROPERTIES[i], was[i]);
-        }
-        Test.assertEqual(listed.size(), BuiltIns.MOST);
-        Test.assertEqual(listed[0], 0);
         return true;
     }
 

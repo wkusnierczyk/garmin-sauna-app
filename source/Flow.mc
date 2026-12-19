@@ -4,6 +4,11 @@ import Toybox.Lang;
 // Which screen the app is on, and what its buttons do there (design/design.md §5.1, §5.2): the
 // simulator's press() without its watch face and activity list, which are the system's. It draws
 // nothing and reads no clock: times are milliseconds given to it.
+//
+// How a session ends is the edition's: Lite records nothing, so its pause menu offers Resume and
+// End, and End shows the summary; Premium's offers Resume, Save and Discard. Premium's part is in
+// the (:premium) declarations, which Lite's build leaves out; they act as Lite's when premium is
+// false, as it is in the development build switched to Lite, or in a test.
 class Flow {
 
     enum {
@@ -13,8 +18,8 @@ class Flow {
         READY,
         RUNNING,
         PAUSED,
-        DISCARDING,
-        SAVED,
+        DISCARDING,     // Premium's
+        SUMMARY,
         NOTICE          // what the watch is rated for, before it is first worn in a sauna
     }
 
@@ -32,7 +37,8 @@ class Flow {
     }
     enum {
         RESUME,
-        SAVE,
+        END,            // Lite's
+        SAVE,           // Premium's
         DISCARD
     }
 
@@ -54,11 +60,15 @@ class Flow {
     var row as Number = 0;
 
     var program as Program? = null;
+    private var _opened as Number = -1;     // the built-in program open, by index; -1 for none
     var scroll as Number = 0;
     var session as Session? = null;
     var page as Number = 0;
     var saved as Boolean = true;
     var recording as Boolean = true;
+
+    // Whether the session is recorded, saved or discarded, as in Premium; or ended, as in Lite.
+    var premium as Boolean = false;
 
     // The wearer has seen what the watch is rated for, and chose to wear it (§18).
     var noticed as Boolean = false;
@@ -73,10 +83,20 @@ class Flow {
 
     function initialize(settings as Settings, zones as Array<Number>, recorder as Recorder, signals as Signals) {
         self.settings = settings;
+        premium = Edition.isPremium();
         heart = new HeartRate(zones);
         _recorder = recorder;
         _signals = signals;
         apply(settings, zones);
+    }
+
+    // The development build's switch moved, before a session. The new edition's settings follow
+    // (App.onEditionChanged), and apply closes a program open before only if the new edition does
+    // not list it (Lite has five of Premium's ten), as for any change of settings (design/design.md §8).
+    (:dev)
+    function edition(premium as Boolean, recorder as Recorder) as Void {
+        self.premium = premium;
+        _recorder = recorder;
     }
 
     // The settings as they are now, at the start and after a change.
@@ -84,12 +104,32 @@ class Flow {
         self.settings = settings;
         heart.setZones(zones);
         warnAt = Zones.warning(settings.warnAt, zones, settings.warnBpm);
-        if (listed >= settings.programs.size()) {
-            listed = 0;
-        }
+        keepListed();
         var s = session;
         if (s != null && !s.complete) {
             _recorder.describe(s, settings);
+        }
+    }
+
+    // A program the list no longer shows is closed, from its detail or from the notice before it
+    // starts, and the list starts at its top; one still listed stays open and selected (design/design.md
+    // §8). Once a session is under way, its program is the session's.
+    private function keepListed() as Void {
+        var at = settings.programs.indexOf(_opened);
+        if (program != null && (screen <= READY || screen == NOTICE)) {
+            if (at >= 0) {
+                listed = at;
+                return;
+            }
+            program = null;
+            _opened = -1;
+            scroll = 0;
+            listed = 0;
+            if (screen == PROGRAM || screen == NOTICE) {
+                screen = PROGRAMS;
+            }
+        } else if (listed >= settings.programs.size()) {
+            listed = 0;
         }
     }
 
@@ -189,13 +229,8 @@ class Flow {
             case DISCARDING:
                 pressDiscarding(button);
                 break;
-            case SAVED:
-                // One that could not be saved is tried again with START, and given up with BACK.
-                if (button == START && !saved) {
-                    retry();
-                } else if (button == START || button == BACK) {
-                    over = true;
-                }
+            case SUMMARY:
+                pressSummary(button);
                 break;
             case NOTICE:
                 if (button == START) {
@@ -232,7 +267,8 @@ class Flow {
         } else if (button == BACK) {
             screen = MODES;
         } else if (count > 0) {
-            program = Program.load(settings.programs[listed]);
+            _opened = settings.programs[listed];
+            program = Program.load(_opened);
             scroll = 0;
             if (program != null) {
                 screen = PROGRAM;
@@ -292,9 +328,14 @@ class Flow {
     }
 
     // What the pause menu offers: no going on after the last step.
-    function choices() as Array<Number> {
+    function liteChoices() as Array<Number> {
         var s = session;
-        return (s != null && s.complete ? [SAVE, DISCARD] : [RESUME, SAVE, DISCARD]) as Array<Number>;
+        return (s != null && s.complete ? [END] : [RESUME, END]) as Array<Number>;
+    }
+
+    (:lite)
+    function choices() as Array<Number> {
+        return liteChoices();
     }
 
     private function pressPaused(button as Number) as Void {
@@ -313,21 +354,80 @@ class Flow {
                 recording = _recorder.resume();
                 screen = RUNNING;
             }
-        } else if (choice == SAVE) {
+        } else if (choice == END) {
+            s.finish();
+            _signals.moved();
+            screen = SUMMARY;
+        } else {
+            choose(choice, s);
+        }
+    }
+
+    // Done with the summary.
+    private function liteSummary(button as Number) as Void {
+        if (button == START || button == BACK) {
+            over = true;
+        }
+    }
+
+    (:lite)
+    private function pressSummary(button as Number) as Void {
+        liteSummary(button);
+    }
+
+    (:lite)
+    private function choose(choice as Number, s as Session) as Void {
+    }
+
+    (:lite)
+    private function pressDiscarding(button as Number) as Void {
+    }
+
+    // The app stops, whoever stopped it. Lite keeps nothing, so nothing is left to do.
+    (:lite)
+    function close() as Void {
+    }
+
+    // ---- Premium's
+
+    (:premium)
+    function choices() as Array<Number> {
+        var s = session;
+        if (!premium) {
+            return liteChoices();
+        }
+        return (s != null && s.complete ? [SAVE, DISCARD] : [RESUME, SAVE, DISCARD]) as Array<Number>;
+    }
+
+    (:premium)
+    private function choose(choice as Number, s as Session) as Void {
+        if (choice == SAVE) {
             save(s);
             _signals.moved();
-            screen = SAVED;
-        } else {
+            screen = SUMMARY;
+        } else if (choice == DISCARD) {
             row = 0;
             screen = DISCARDING;
         }
     }
 
+    // One that could not be saved is tried again with START, and given up with BACK.
+    (:premium)
+    private function pressSummary(button as Number) as Void {
+        if (button == START && !saved) {
+            retry();
+        } else {
+            liteSummary(button);
+        }
+    }
+
+    (:premium)
     private function save(s as Session) as Void {
         s.finish();
         saved = _recorder.save(s);
     }
 
+    (:premium)
     private function retry() as Void {
         var s = session;
         if (s != null) {
@@ -336,6 +436,7 @@ class Flow {
     }
 
     // No, the first row, or BACK keeps the session.
+    (:premium)
     private function pressDiscarding(button as Number) as Void {
         if (button == UP || button == DOWN) {
             row = moved(row, 2, button);
@@ -350,12 +451,16 @@ class Flow {
     }
 
     // The app stops, whoever stopped it: a session not yet saved or discarded is saved as it is.
+    (:premium)
     function close() as Void {
         var s = session;
-        if (s != null && (screen == RUNNING || screen == PAUSED || screen == DISCARDING)) {
+        if (!premium || s == null) {
+            return;
+        }
+        if (screen == RUNNING || screen == PAUSED || screen == DISCARDING) {
             save(s);
-            screen = SAVED;
-        } else if (s != null && screen == SAVED && !saved && !over) {
+            screen = SUMMARY;
+        } else if (screen == SUMMARY && !saved && !over) {
             retry();
         }
     }

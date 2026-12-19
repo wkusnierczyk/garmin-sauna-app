@@ -7,10 +7,10 @@ using Toybox.System;
 import Toybox.Lang;
 
 
-// Records the session as a Garmin activity: a lap for every step or phase, and developer fields for
-// what Garmin has no field for (design/design.md §13.1). resources/fit/fit.xml says how Garmin
-// Connect shows them, by the same ids. Ids are never reused or renumbered, so that older
-// activities keep their meaning.
+// Records the session as a Garmin activity, in Premium alone (Lite records nothing): a lap for every
+// step or phase, and developer fields for what Garmin has no field for (design/design.md §13.1).
+// premium/resources-base/fit/fit.xml says how Garmin Connect shows them, by the same ids. Ids are
+// never reused or renumbered, so that older activities keep their meaning.
 class ActivityRecorder extends Recorder {
 
     enum {

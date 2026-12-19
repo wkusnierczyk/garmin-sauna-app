@@ -1,20 +1,21 @@
 # Settings
 
 In Garmin Connect, under the app's settings, and on the watch: hold UP in any of the app's lists, before
-a session. There, START steps to the next value.
+a session. There, START steps to the next value. Each edition has its own: Lite, the free one, has two
+settings and fixes the others at the values in the last column; Premium has them all.
 
-| Setting | Values | At first |
-|:--|:--|:--|
-| Watch | on the wrist; off the wrist, with a chest strap | on the wrist |
-| Heart rate zones | from Garmin Connect; from the max heart rate | from Garmin Connect |
-| Max heart rate | 120 to 220 bpm, or from Garmin Connect. Counts when the zones come from it | from Garmin Connect |
-| Warn at | off; zone 5; the max heart rate; a level of your own | zone 5 |
-| Your own warning level | 100 to 220 bpm. Counts when the warning is at it | 165 bpm |
-| Zones in the summary | time in each zone; timeline; both | time in each zone |
-| Your usual sauna | Finnish; Finnish, löyly; steam; infrared. Written into the activity in Tracker mode | Finnish |
-| Its temperature | 30 to 120 °C. Written into the activity in Tracker mode, as stated | 85 °C |
-| Record as | other; cardio. Cardio may count towards training load | other |
-| Programs | which of the ten built-in programs are listed, at most eight | the first five |
+| Setting | Values | At first | Lite |
+|:--|:--|:--|:--|
+| Watch | on the wrist; off the wrist, with a chest strap | on the wrist | a setting |
+| Heart rate zones | from Garmin Connect; from the max heart rate | from Garmin Connect | from Garmin Connect |
+| Max heart rate | 120 to 220 bpm, or from Garmin Connect. Counts when the zones come from it | from Garmin Connect | from Garmin Connect |
+| Warn at | off; zone 5; the max heart rate; a level of your own | zone 5 | a setting, without a level of your own |
+| Your own warning level | 100 to 220 bpm. Counts when the warning is at it | 165 bpm | none |
+| Zones in the summary | time in each zone; timeline; both | time in each zone | time in each zone |
+| Your usual sauna | Finnish; Finnish, löyly; steam; infrared. Written into the activity in Tracker mode | Finnish | none: Lite records nothing |
+| Its temperature | 30 to 120 °C. Written into the activity in Tracker mode, as stated | 85 °C | none: Lite records nothing |
+| Record as | other; cardio. Cardio may count towards training load | other | none: Lite records nothing |
+| Programs | which of the ten built-in programs are listed, at most eight | the first five | the first five, the only ones Lite has |
 
 The phone takes any number in a range. The watch steps by five through the usual part of it: 140 to
 210 bpm for the max heart rate, 120 to 200 for the warning, 40 to 110 °C for the sauna.
@@ -23,3 +24,16 @@ Zones from the max heart rate start at 50, 60, 70, 80 and 90 % of it.
 
 Before the first session with the watch on the wrist, the app says what temperature Garmin rates the
 watch for ([`docs/devices.md`](devices.md)). START goes on, and it is not said again.
+
+## Lite
+
+Lite's menu on the watch is Watch, Warn at and About, and its settings in Garmin Connect are Watch and
+Warn at. It records no activity: a session's pause menu offers Resume and End, and End shows the
+summary, on the watch only. Nothing of the session is kept once the summary is left
+([`docs/privacy.md`](privacy.md)).
+
+## Premium
+
+Premium's menu on the watch has every setting above, then Programs, a list of the ten with a switch
+each, and About. Its pause menu offers Resume, Save and Discard: a saved session is a Garmin activity,
+and Discard asks first.

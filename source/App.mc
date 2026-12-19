@@ -30,7 +30,7 @@ class App extends Application.AppBase {
 
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         var settings = new Settings();
-        var flow = new Flow(settings, settings.zones(Sensors.profileZones()), new ActivityRecorder(_sensors), new Signals());
+        var flow = new Flow(settings, settings.zones(Sensors.profileZones()), recorder(), new Signals());
         flow.noticed = Storage.getValue(NOTICED) != null;
         _flow = flow;
         _sensors.start(settings.wear);
@@ -38,6 +38,29 @@ class App extends Application.AppBase {
         _ticker.restart(System.getTimer());
         pace(CALM);
         return [new SaunaView(flow), new SaunaDelegate(flow, self)];
+    }
+
+    // What a session leaves in Garmin Connect: nothing in Lite, which asks for no permission to
+    // record (design/design.md §13.1); a Garmin activity in Premium.
+    (:lite)
+    private function recorder() as Recorder {
+        return new Recorder();
+    }
+
+    (:premium)
+    private function recorder() as Recorder {
+        return Edition.isPremium() ? new ActivityRecorder(_sensors) : new Recorder();
+    }
+
+    // The development build's switch moved, before a session: the flow is the other edition's from
+    // now on.
+    (:dev)
+    function onEditionChanged() as Void {
+        var flow = _flow;
+        if (flow != null) {
+            flow.edition(Edition.isPremium(), recorder());
+        }
+        onSettingsChanged();
     }
 
     function onStop(state as Dictionary?) as Void {

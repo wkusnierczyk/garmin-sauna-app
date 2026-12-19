@@ -138,7 +138,7 @@ EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export fonts font-sources check-fonts icons check-icons \
         screens mip check-mip check-palettes rated check-rated programs check-programs replay golden check-golden \
-        check check-manifests check-lite check-dev-leak check-store check-release test-release test-sideload \
+        check check-manifests test-manifests check-lite check-dev-leak check-store check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -433,6 +433,11 @@ check-manifests:
 	@echo "Checking the manifests..."
 	@python3 tools/check-manifests.py
 
+## Test check-manifests against made-up trees: each change it exists for must fail it
+test-manifests:
+	@echo "Testing the manifests' check..."
+	@python3 tools/test-check-manifests.py
+
 # Lite's release build must not depend on any Premium-only file.
 ## Check that Lite's release .prg is the same without the Premium files [DEVICE DEV_KEY]
 check-lite:
@@ -470,8 +475,8 @@ test-release:
 
 # The checks that need no SDK and nothing but Python, so they run on a bare clone. check-golden
 # needs Node.js and check-icons garmin-graphics-generator: CI runs those beside it.
-## Run the consistency checks: the manifests, the fonts, the programs, the rated temperatures, the palettes, the tests of the tools, and the help
-check: check-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-release test-sideload check-help
+## Run the consistency checks: the manifests and their check's test, the fonts, the programs, the rated temperatures, the palettes, the tests of the tools, and the help
+check: check-manifests test-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-release test-sideload check-help
 
 ## Remove build output
 clean:

@@ -42,7 +42,7 @@ module SessionTest {
         Test.assertEqual(session.total, 10);
         Test.assertEqual(session.heartMean(), 0);
         Test.assertEqual(session.warnings, 0);
-        Test.assertEqual(session.timeline.zones[0], -1);
+        Test.assertEqual(session.ring.zones[0], -1);
         return true;
     }
 
@@ -74,8 +74,19 @@ module SessionTest {
         Test.assertEqual(session.rounds, 1);
         Test.assertEqualMessage(session.advance(), Session.NOTHING, "a completed session goes nowhere");
         session.finish();
-        Test.assertEqualMessage(session.marks.size(), 2, "its last lap ends once");
+        Test.assertEqual(session.rounds, 1);
+        lapsEndOnce(session);
         return true;
+    }
+
+    // Premium counts the laps' ends (Session.marks); Lite keeps none.
+    (:lite)
+    function lapsEndOnce(session as Session) as Void {
+    }
+
+    (:premium)
+    function lapsEndOnce(session as Session) as Void {
+        Test.assertEqualMessage(session.marks.size(), 2, "its last lap ends once");
     }
 
     (:test)

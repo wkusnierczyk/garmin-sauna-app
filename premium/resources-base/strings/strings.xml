@@ -1,3 +1,70 @@
 <resources>
     <string id="AppName">Sauna Premium</string>
+
+    <!-- Premium's alone: Lite records nothing, and has only the settings Watch and Warn at
+         (design/design.md §8, §13.1). Nothing here may be in Lite's build (make check-lite). -->
+
+    <!-- The recording and its screens: the pause menu, the question before discarding, the
+         summary of a saved session, and a recording the watch refused (source/Screens.mc). -->
+    <string id="Save">Save</string>
+    <string id="Discard">Discard</string>
+    <string id="DiscardTitle">DISCARD SESSION?</string>
+    <string id="No">No</string>
+    <string id="YesDiscard">Yes, discard</string>
+    <string id="Saved">Saved: </string>
+    <string id="NotSaved">Not saved: </string>
+    <string id="SaveAgain">START to try again</string>
+    <string id="NotRecording">NOT RECORDING</string>
+
+    <!-- The activity, as Garmin Connect shows it (fit/fit.xml). Its name takes 15 characters. -->
+    <string id="ActivityName">Sauna</string>
+    <string id="FitNone"> </string>
+    <string id="FitCelsius">°C</string>
+    <string id="FitMinutes">min</string>
+    <string id="FitZone">Heart rate zone</string>
+    <string id="FitWatchTemperature">Watch temperature</string>
+    <string id="FitPhase">Phase</string>
+    <string id="FitAmbient">Temperature (stated)</string>
+    <string id="FitWarnings">Heart rate warnings</string>
+
+    <!-- The settings Lite fixes, on the watch (source/SettingsMenu.mc, ProgramsMenu.mc) and on the
+         phone (settings/settings.xml). -->
+    <string id="SettingZoneSource">Heart rate zones</string>
+    <string id="ZonesWatch">From Garmin Connect</string>
+    <string id="ZonesCustom">From the max heart rate</string>
+    <string id="SettingMaxHr">Max heart rate</string>
+    <string id="MaxHrProfile">From Garmin Connect</string>
+    <string id="Bpm">$1$ bpm</string>
+    <string id="WarnCustom">A level of your own</string>
+    <string id="SettingWarnBpm">Your own warning level</string>
+    <string id="SettingZoneStrip">Zones in the summary</string>
+    <string id="StripPerZone">Time in each zone</string>
+    <string id="StripTimeline">Timeline</string>
+    <string id="StripBoth">Both</string>
+    <string id="SettingSaunaType">Your usual sauna</string>
+    <string id="SaunaFinnish">Finnish</string>
+    <string id="SaunaLoyly">Finnish, löyly</string>
+    <string id="SaunaSteam">Steam</string>
+    <string id="SaunaInfrared">Infrared</string>
+    <string id="SettingSaunaTemp">Its temperature</string>
+    <string id="Degrees">$1$°C</string>
+    <string id="SettingRecordAs">Record as</string>
+    <string id="RecordGeneric">Other</string>
+    <string id="RecordCardio">Cardio</string>
+    <string id="SettingPrograms">Programs</string>
+    <string id="ProgramsOf">$1$ of $2$</string>
+    <!-- The phone's, where they need the unit in the title. -->
+    <string id="PhoneMaxHr">Max heart rate (0: from Garmin Connect)</string>
+    <string id="PhoneWarnBpm">Your own warning level, bpm</string>
+    <string id="PhoneSaunaTemp">Its temperature, °C</string>
+    <string id="PhoneClassicFinnish">Program: Classic Finnish</string>
+    <string id="PhoneFirstTimer">Program: First timer</string>
+    <string id="PhoneQuickContrast">Program: Quick contrast</string>
+    <string id="PhoneHeatLadder">Program: Heat ladder</string>
+    <string id="PhoneInfraredUnwind">Program: Infrared unwind</string>
+    <string id="PhoneSteamAndPlunge">Program: Steam and plunge</string>
+    <string id="PhoneLoylyRounds">Program: Löyly rounds</string>
+    <string id="PhoneSlowEvening">Program: Slow evening</string>
+    <string id="PhoneShortBreak">Program: Short break</string>
+    <string id="PhoneHeatAndRest">Program: Heat and rest</string>
 </resources>

@@ -20,8 +20,11 @@
 #
 # What this does NOT catch is a (:premium) declaration in a shared file leaking into
 # Lite: the copy has the same shared file and the same lite.jungle, so both builds
-# would leak alike. That is lite.jungle's exclusion, and the (:test :premium) test in
-# source/tests/EditionTest.mc is what fails if it is dropped.
+# would leak alike. That is lite.jungle's exclusion of (:premium), and two things fail
+# if it is dropped: the Lite build itself, since most such declarations have a (:lite)
+# twin of the same name, and each pair is then a redefinition (source/Edition.mc's
+# isPremium among them); and tools/check-dev-leak.py (make check), which holds each
+# jungle to exactly its exclusions.
 set -eu
 
 # Every file the build reads that exists for Premium alone. Delete any of these and Lite

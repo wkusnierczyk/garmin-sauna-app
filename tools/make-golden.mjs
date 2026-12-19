@@ -66,7 +66,8 @@ function run(sim, keys, skips, stop, program) {
 }
 
 const sim = simulator();
-Object.assign(sim.cfg, { maxHr: 175, warnAt: 'z5' });
+// Premium's settings, for the warning at a level of the wearer's own in the tracker session.
+Object.assign(sim.cfg, { edition: 'premium', maxHr: 175, warnAt: 'z5' });
 const program = sim.genPrograms(20261210).find(p => p.steps.length >= 6);
 const PROGRAM = { keys: [[0, 66], [420, 131], [700, 171], [760, 166], [900, 96], [1300, 70], [2100, 158], [2460, 172],
   [2640, 104], [3400, 71], [4300, 163], [4600, 92], [6000, 64]], skips: [800] };

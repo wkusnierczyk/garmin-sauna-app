@@ -74,7 +74,8 @@ their product id with editions rated to 45 °C.
 
 ## Changing the list
 
-Edit `manifest.xml`, copy the change to `manifest-premium.xml` and `manifest-dev.xml`
-(`make check-manifests`), download the new products' definitions in the SDK manager, and run
+Edit `manifest.xml`, copy the change to `manifest-premium.xml`, `manifest-dev.xml` and
+`manifest-capture.xml` (`make check-manifests`; Premium's and the development build's alone ask for
+`Fit` and `FitContributor`), download the new products' definitions in the SDK manager, and run
 `make icons`, `make mip` and `make check-fonts`. Look up its rated temperature in its manual, add it to
 `tools/rated-temperatures.json`, and run `make rated`.

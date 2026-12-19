@@ -62,8 +62,25 @@ module GoldenTest {
         return [shown, zone, ring] as Array<Array<Number>>;
     }
 
+    // The sums but the laps (SUMS[1]), which Lite does not count.
     function sums(s as Session) as Array<Number> {
-        return [s.total, s.marks.size(), s.rounds, s.heartMean(), s.heartMost, s.warnings, s.warningTime] as Array<Number>;
+        return [s.total, s.rounds, s.heartMean(), s.heartMost, s.warnings, s.warningTime] as Array<Number>;
+    }
+
+    function wanted(sums as Array<Number>) as Array<Number> {
+        return [sums[0]].addAll(sums.slice(2, null)) as Array<Number>;
+    }
+
+    // Premium's: the session's timeline, the laps' ends and their number. Lite keeps none of them.
+    (:lite)
+    function timeline(session as Session, history as Array<Number>, marks as Array<Number>, sums as Array<Number>) as Void {
+    }
+
+    (:premium)
+    function timeline(session as Session, history as Array<Number>, marks as Array<Number>, sums as Array<Number>) as Void {
+        same(history, flat(session.timeline), "the timeline");
+        same(marks, session.marks, "the laps' ends");
+        Test.assertEqualMessage(session.marks.size(), sums[1], "the laps");
     }
 
     (:test)
@@ -75,11 +92,10 @@ module GoldenTest {
         same(Golden.PROGRAM_SHOWN, out[0], "the displayed heart rate");
         same(Golden.PROGRAM_ZONE, out[1], "the displayed zone");
         same(Golden.PROGRAM_RING, out[2], "the ring");
-        same(Golden.PROGRAM_HISTORY, flat(session.timeline), "the timeline");
-        same(Golden.PROGRAM_MARKS, session.marks, "the laps' ends");
+        timeline(session, Golden.PROGRAM_HISTORY, Golden.PROGRAM_MARKS, Golden.PROGRAM_SUMS);
         same(Golden.PROGRAM_ZONE_TIMES, session.zoneTimes, "the time per zone");
         same(Golden.PROGRAM_KIND_TIMES, session.kindTimes, "the time per kind");
-        same(Golden.PROGRAM_SUMS, sums(session), "the sums");
+        same(wanted(Golden.PROGRAM_SUMS), sums(session), "the sums");
         return true;
     }
 
@@ -91,11 +107,10 @@ module GoldenTest {
         same(Golden.TRACKER_SHOWN, out[0], "the displayed heart rate");
         same(Golden.TRACKER_ZONE, out[1], "the displayed zone");
         same(Golden.TRACKER_RING, out[2], "the ring");
-        same(Golden.TRACKER_HISTORY, flat(session.timeline), "the timeline");
-        same(Golden.TRACKER_MARKS, session.marks, "the laps' ends");
+        timeline(session, Golden.TRACKER_HISTORY, Golden.TRACKER_MARKS, Golden.TRACKER_SUMS);
         same(Golden.TRACKER_ZONE_TIMES, session.zoneTimes, "the time per zone");
         same(Golden.TRACKER_KIND_TIMES, session.kindTimes, "the time per kind");
-        same(Golden.TRACKER_SUMS, sums(session), "the sums");
+        same(wanted(Golden.TRACKER_SUMS), sums(session), "the sums");
         return true;
     }
 

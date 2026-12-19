@@ -32,9 +32,14 @@ class Session {
     var kindTimes as Array<Number> = [0, 0, 0] as Array<Number>;
     var zoneTimes as Array<Number> = [0, 0, 0, 0, 0, 0] as Array<Number>;
 
-    // The zones over this step or phase, and over the session; marks are when each lap ended.
+    // The zones over this step or phase, for the ring.
     var ring as History = new History();
+
+    // Premium's: the zones over the session, and when each lap ended, for the summary's timeline
+    // (§5.5), which only Premium draws. Lite keeps neither.
+    (:premium)
     var timeline as History = new History();
+    (:premium)
     var marks as Array<Number> = [] as Array<Number>;
 
     // Rounds with heat in them (Program), or heat laps (Tracker), that have ended.
@@ -89,7 +94,7 @@ class Session {
         }
         var zone = heart.zoneNow();
         ring.add(stepTime, zone);
-        timeline.add(total, zone);
+        keep(zone);
         stepTime++;
         total++;
         kindTimes[kind]++;
@@ -154,12 +159,30 @@ class Session {
         if (stepTime == 0) {
             return false;
         }
-        marks.add(total);
+        mark();
         if (kind == Kinds.HEAT) {
             var s = step();
             rounds = s == null ? rounds + 1 : (s.round > rounds ? s.round : rounds);
         }
         return true;
+    }
+
+    (:lite)
+    private function keep(zone as Number) as Void {
+    }
+
+    (:lite)
+    private function mark() as Void {
+    }
+
+    (:premium)
+    private function keep(zone as Number) as Void {
+        timeline.add(total, zone);
+    }
+
+    (:premium)
+    private function mark() as Void {
+        marks.add(total);
     }
 
     // Stops for good, before the session is saved: the lap under way ends here.

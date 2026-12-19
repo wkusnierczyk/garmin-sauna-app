@@ -33,11 +33,29 @@ three can sit on one watch.
 | Make | `EDITION=dev`, the default | `EDITION=lite` | `EDITION=premium` |
 | Jungles | `monkey.jungle;dev.jungle` | `monkey.jungle;lite.jungle` | `monkey.jungle;premium.jungle` |
 | Manifest | `manifest-dev.xml` | `manifest.xml` | `manifest-premium.xml` |
-| Adds | `premium/`, `dev/` | | `premium/` |
+| Adds | `premium/`, `dev/` | `lite/` | `premium/` |
+| Records an activity | with its switch on Premium | no | yes |
 | In the store | never | yes | yes |
 
-What Premium adds is not decided yet, so today it differs from Lite in name and id alone. The
-development build is the one to sideload. `make check-manifests` holds the manifests to their pinned
+Lite has two settings, Watch and Warn at, and the first five programs, and records nothing: a session
+ends on its summary. Premium has every setting and all ten programs, and records the session as a
+Garmin activity ([`design/design.md`](../design/design.md) §20.2). The development build has
+everything Premium has, and a switch between the two: *Dev: edition* in its settings menu on the
+watch, before a session (the property `devPremium`, `source/Edition.mc`). It starts as Lite. It is
+the one to sideload.
+
+What only Premium has is kept out of Lite's build, so that Lite can be frozen:
+
+- whole files under `premium/`: `premium/source/` (the recording, the programs' menu, their tests),
+  and `premium/resources-base/` (Premium's strings, properties, phone settings, FIT field names, and
+  the five programs Lite does not have);
+- in a shared file, a pair of declarations marked `(:lite)` and `(:premium)`, of the function that
+  differs. `lite.jungle` excludes `(:premium)`, `premium.jungle` `(:lite)`, and the development build
+  excludes `(:lite)` and `(:store)`, so it has Premium's, which act as Lite's when its switch is on
+  Lite. Premium's own `Edition.isPremium` is marked `(:premium :store)`, so that the development build
+  leaves it out for its own;
+- Lite's phone settings in `lite/resources-base/`, on no other build's path: Warn at has a value more
+  in Premium's. `make check-manifests` holds the manifests to their pinned
 ids and to each other, and `make check-lite` proves that Lite's release build does not depend on any
 Premium-only file.
 
@@ -51,8 +69,10 @@ Premium-only file.
 | `source/utils/HeartRate.mc` | the heart rate between the sensor and the screen |
 | `source/Screens.mc`, `Canvas.mc`, `Icons.mc`, `Palette.mc` | the drawing |
 | `source/Settings.mc`, `SettingsMenu.mc`, `About.mc` | the settings as the app reads them, their menu on the watch, the About page |
-| `source/ActivityRecorder.mc` | the Garmin activity: its laps and the app's own FIT fields |
-| `source/Recorder.mc`, `Signals.mc`, `Sensors.mc` | what the app does to the outside world, and hears from it |
+| `premium/source/ProgramsMenu.mc` | Premium's menu of the programs listed |
+| `premium/source/ActivityRecorder.mc` | Premium's Garmin activity: its laps and the app's own FIT fields |
+| `source/Recorder.mc`, `Signals.mc`, `Sensors.mc` | what the app does to the outside world, and hears from it; `Recorder` records nothing, as Lite does |
+| `source/Edition.mc` | which edition the build behaves as |
 
 A session moves on one second at a time (`Session.tick`), from a clock that counts real seconds however
 late the timer comes (`Ticker`). Nothing in `Session`, `HeartRate` or `Flow` touches the watch, so the
@@ -85,8 +105,9 @@ None of this is in a store build: `make check-store` builds all three and search
 
 ## The recording
 
-A session is a Garmin activity with a lap for every step or phase. The fields Garmin has no place for
-are the app's own (`source/ActivityRecorder.mc` writes them, `resources/fit/fit.xml` names those that
+Premium's alone: Lite records nothing, and its manifest does not ask for the `Fit` and
+`FitContributor` permissions. A session is a Garmin activity with a lap for every step or phase. The fields Garmin has no place for
+are the app's own (`premium/source/ActivityRecorder.mc` writes them, `premium/resources-base/fit/fit.xml` names those that
 Garmin Connect shows):
 
 | Message | Field | Holds |
@@ -107,15 +128,21 @@ A field's id is never reused or renumbered.
 
 ## Settings
 
-Every setting is in Garmin Connect (`resources/settings/settings.xml`) and on the watch (hold UP before a
-session; `source/SettingsMenu.mc`), in the same order. Add one to both in the same change, with its
-default in `resources/properties/properties.xml` and its range in `source/Settings.mc`.
+Every setting is in Garmin Connect and on the watch (hold UP before a session; `source/SettingsMenu.mc`),
+in the same order. Lite's are in `lite/resources-base/settings/settings.xml`, with their defaults in
+`resources/properties/properties.xml`; Premium's in `premium/resources-base/settings/settings.xml` and
+`premium/resources-base/properties/properties.xml`. Add a setting to the phone's screen and the
+watch's menu in the same change, with its default and its range in `source/Settings.mc`.
 [`docs/settings.md`](settings.md) describes them.
 
 ## Programs
 
 `programs/*.json` are the built-in programs, in the program model's schema (`design/design.md` §9.1).
-`make programs` holds them to the validator's rules (§11) and writes the compact form the watch loads.
+`make programs` holds them to the validator's rules (§11) and writes the compact form the watch loads:
+Lite's five in `resources/programs`, the others in `premium/resources-base/programs`, and all ten into
+the watch simulator's `BUILTINS` block, so that it lists what each edition lists. When it rewrites
+`design/simulations/watch.html`, republish the simulator published for the owner (the link in
+`design/design.md`'s header) from the new file, as every change to the page needs.
 A program that the validator blocks or warns about fails the build. **The validator's limits are
 placeholders, not safe limits.**
 

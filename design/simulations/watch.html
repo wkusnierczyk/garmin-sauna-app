@@ -8,7 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Ubuntu+Mono:wght@400;700&display=swap">
 <style>
-/* Layout: instrument bench, same family as the Wrist Asteroids simulator. Device and button legend on the left, simulation knobs, programs and telemetry in a side rail; stacks on phones. */
+/* Layout: instrument bench, same family as the Wrist Asteroids simulator. Device and button legend on the left, simulation knobs, programs and telemetry in a side rail; stacks on phones.
+   With two columns the watch's column stays in view (sticky) while the rail scrolls, the watch sized to fit the window; the
+   button legend stays under it only while the column still fits, and otherwise moves to the top of the rail (playbook,
+   reference/mocks.md, "Simulators too"). Sticky holds only while .bench keeps align-items: start and no ancestor sets overflow. */
 :root {
   --bg: #e9e7e5;
   --panel: #f6f5f4;
@@ -53,8 +56,18 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 @media (max-width: 880px) { .bench { grid-template-columns: minmax(0, 1fr); } }
 
 .stage { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding-inline: 16px; padding-block: 34px 18px; display: grid; justify-items: center; gap: 22px; }
+/* Two columns: the watch's column stays in view, and the watch fits the window. 110px is the rest of the column: its sticky
+   gap above (12px), its padding and borders (54px), the page's padding below (36px), which the column cannot enter at the
+   page's end, and a little clearance. 100vh first, for a browser without dvh. One column: nothing sticky. */
+@media (min-width: 881px) {
+  .stage { position: sticky; top: 12px; }
+  .bench .watch { --size: min(330px, calc(100vh - 110px), 40vw); --size: min(330px, calc(100dvh - 110px), 40vw); }
+}
+.legend-box { box-sizing: border-box; width: 100%; max-width: 460px; display: grid; gap: 22px; justify-items: center; }
+.rail .legend-box { max-width: none; }
 .device { position: relative; padding-inline: 118px; }
-@media (max-width: 640px) { .device { padding-inline: 0; } .blabel { display: none; } }
+/* The labels beside the buttons need 118px a side: none on a phone, nor where two columns leave the watch's too narrow. */
+@media (max-width: 640px), (min-width: 881px) and (max-width: 1010px) { .device { padding-inline: 0; } .blabel { display: none; } }
 
 .watch {
   --size: min(330px, 72vw);
@@ -97,10 +110,13 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
   .watch.buzz { animation: none; box-shadow: 0 0 0 3px var(--accent), 0 14px 34px rgba(0,0,0,0.32); }
 }
 
-.legend { width: 100%; max-width: 460px; border-collapse: collapse; font-size: 14px; }
+/* One line a row, whatever the screen's actions say, so the legend keeps its height and never moves the column. */
+.legend { width: 100%; max-width: 460px; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.legend th, .legend td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend th:first-child { width: 80px; }
 .legend th { text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 0 8px 6px 0; border-bottom: 1px solid var(--line); }
 .legend td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.legend td:nth-child(2) { width: 110px; white-space: nowrap; }
+.legend th:nth-child(2) { width: 110px; }
 .legend kbd + kbd { margin-left: 4px; }
 .legend tr:last-child td { border-bottom: 0; }
 .legend .sys { color: var(--muted); }
@@ -118,6 +134,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 .seg label:first-of-type { border-left: 0; }
 .seg input:checked + label { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -3px; }
+.seg input:disabled + label { opacity: 0.45; cursor: not-allowed; }
 .hint { font-size: 13px; color: var(--muted); margin: 0; }
 .tool { justify-self: start; font: inherit; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
 .tool:hover:not(:disabled) { border-color: var(--accent); }
@@ -129,7 +146,8 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 .progs { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .progs li { display: grid; gap: 4px; min-width: 0; }
 .progs .ph { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.progs .pn { font-weight: 600; font-size: 15px; }
+.progs .pn { font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+.progs .pn input { margin: 0; accent-color: var(--accent); }
 .progs .pm { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .progs .pd { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .pbar { display: flex; gap: 2px; height: 8px; border-radius: 3px; overflow: hidden; }
@@ -163,7 +181,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 <div class="page">
   <header>
     <h1>Sauna Watch Simulator</h1>
-    <p>A browser model of the Connect IQ sauna app on a 5-button round watch. It starts on the watch face. Press START to open the activity list, scroll to Sauna, then pick Tracker or Program. Keys: <kbd>↑</kbd> <kbd>↓</kbd> for UP and DOWN, <kbd>Enter</kbd> for START, <kbd>Esc</kbd> for BACK. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, as in the Asteroids simulator. Holding UP for one second sends <code>onMenu</code>.</p>
+    <p>A browser model of the Connect IQ sauna app on a 5-button round watch. It starts on the watch face. Press START to open the activity list, scroll to Sauna, then pick Tracker or Program. Keys: <kbd>↑</kbd> <kbd>↓</kbd> for UP and DOWN, <kbd>Enter</kbd> for START, <kbd>Esc</kbd> for BACK. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, as in the Asteroids simulator. Holding UP for one second sends <code>onMenu</code>: before a session, it opens the app's settings menu. The Edition card switches between Lite and Premium, which differ in their settings and in how a session ends.</p>
   </header>
 
   <div class="bench">
@@ -173,14 +191,26 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
           <div class="screen"><canvas id="cv" width="454" height="454" aria-label="Watch screen"></canvas></div>
         </div>
       </div>
+      <div class="legend-box" id="legend-box">
       <table class="legend" id="legend" aria-label="Button actions on the current screen">
         <thead><tr><th>Button</th><th>Key</th><th id="legend-now">Now</th></tr></thead>
         <tbody></tbody>
       </table>
       <p class="hint keyhint">Actions fire on <code>onKey</code>, after release, as in the Asteroids model. UP waits for release so a long press can become <code>onMenu</code> without also scrolling.</p>
+      </div>
     </section>
 
     <aside class="rail">
+      <section class="card" aria-labelledby="h-ed">
+        <h2 id="h-ed">Edition</h2>
+        <div class="seg" role="radiogroup" aria-labelledby="h-ed">
+          <input type="radio" name="edition" id="ed-lite" value="lite"><label for="ed-lite">Lite, free</label>
+          <input type="radio" name="edition" id="ed-premium" value="premium"><label for="ed-premium">Premium</label>
+        </div>
+        <p class="hint" id="ed-hint"></p>
+        <p class="hint" id="ed-lock" hidden>The watch switches only before a session: end this one first.</p>
+      </section>
+
       <section class="card" aria-labelledby="h-sim">
         <h2 id="h-sim">Simulation</h2>
         <div class="field">
@@ -221,13 +251,13 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
           </div>
         </div>
         <div class="field">
-          <span id="lbl-zbar">Zone strip on the saved summary</span>
+          <span id="lbl-zbar">Zone strip on the summary</span>
           <div class="seg" role="radiogroup" aria-labelledby="lbl-zbar">
             <input type="radio" name="zoneBar" id="zbar-cumulative" value="cumulative"><label for="zbar-cumulative">Time per zone</label>
             <input type="radio" name="zoneBar" id="zbar-timeline" value="timeline"><label for="zbar-timeline">Timeline</label>
             <input type="radio" name="zoneBar" id="zbar-both" value="both"><label for="zbar-both">Both</label>
           </div>
-          <p class="hint">Time per zone sorts the session by zone, like a histogram laid end to end. Timeline keeps the order, start to end, with a notch at each phase change. Both stacks the timeline above the time per zone.</p>
+          <p class="hint">Time per zone sorts the session by zone, like a histogram laid end to end. Timeline keeps the order, start to end, with a notch at each phase change. Both stacks the timeline above the time per zone. A Premium setting: Lite always shows the time per zone.</p>
         </div>
         <div class="field">
           <span id="lbl-warn">Warn (vibrate and flash) at</span>
@@ -237,17 +267,16 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
             <input type="radio" name="warnAt" id="warn-max" value="max"><label for="warn-max">Max HR</label>
             <input type="radio" name="warnAt" id="warn-custom" value="custom"><label for="warn-custom">Custom</label>
           </div>
-          <label class="inline" for="warn-bpm">Custom level <input type="number" id="warn-bpm" min="100" max="220" step="1"> bpm</label>
+          <label class="inline" for="warn-bpm">Custom level (Premium) <input type="number" id="warn-bpm" min="100" max="220" step="1"> bpm</label>
           <p class="hint" id="warn-hint"></p>
         </div>
       </section>
 
       <section class="card" aria-labelledby="h-progs">
         <h2 id="h-progs">Programs on the watch</h2>
-        <p class="hint">Example programs, generated at random. In the real app they are authored in the companion app and synced to the watch.</p>
+        <p class="hint" id="progs-hint"></p>
         <ul class="progs" id="progs"></ul>
         <div class="keyrow"><span><i class="k-heat"></i>Heat</span><span><i class="k-cold"></i>Cold</span><span><i class="k-rest"></i>Rest</span></div>
-        <button type="button" class="tool" id="regen">Generate new programs</button>
       </section>
 
       <section class="card" aria-labelledby="h-tel">
@@ -305,16 +334,75 @@ const KEYMAP = { q: 'LIGHT', w: 'UP', s: 'DOWN', o: 'START', l: 'BACK', arrowup:
 
 // ---------- settings ----------
 const STORE = 'sauna-watch-sim-v1';
-const cfg = { speed: '10', wear: 'wrist', seed: (Math.random() * 1e9) | 0, maxHr: 175, response: 'typical', warnAt: 'z5', warnBpm: 165, zoneBar: 'cumulative', noticed: false };
+const cfg = { speed: '10', wear: 'wrist', maxHr: 175, response: 'typical', warnAt: 'z5', warnBpm: 165, zoneBar: 'cumulative', noticed: false,
+  edition: 'lite', zoneSource: 'watch', ownMax: 0, saunaType: 'finnish', saunaTemp: 85, recordAs: 'generic', listed: [0, 1, 2, 3, 4] };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (_) {}
 function saveCfg() { try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch (_) {} }
-function cutoffs() { return ZONE_PCT.map(p => Math.round(p * cfg.maxHr)); }
+// ---------- editions ----------
+// Lite fixes most settings at their defaults and records nothing; Premium opens the settings and records the
+// session as a Garmin activity (design.md §8, §13.1, §20.2). A value Lite does not offer reads as its default.
+function premium() { return cfg.edition === 'premium'; }
+function warnAt() { return cfg.warnAt === 'custom' && !premium() ? 'z5' : cfg.warnAt; }
+function zoneBarOf() { return premium() ? cfg.zoneBar : 'cumulative'; }
+// The maximum the zones are shares of: the profile's (cfg.maxHr, the simulated person's), or in Premium one of
+// the wearer's own.
+function zoneMax() { return premium() && cfg.zoneSource === 'max' && cfg.ownMax ? cfg.ownMax : cfg.maxHr; }
+function cutoffs() { return ZONE_PCT.map(p => Math.round(p * zoneMax())); }
 function zoneOf(h) { const c = cutoffs(); let z = 0; for (let i = 0; i < 5; i++) if (h >= c[i]) z = i + 1; return z; }
 function warnLevel() {
-  if (cfg.warnAt === 'z5') return cutoffs()[4];
-  if (cfg.warnAt === 'max') return cfg.maxHr;
-  if (cfg.warnAt === 'custom') return cfg.warnBpm;
+  const at = warnAt();
+  if (at === 'z5') return cutoffs()[4];
+  if (at === 'max') return zoneMax();
+  if (at === 'custom') return cfg.warnBpm;
   return null;
+}
+
+// The settings menu on the watch, the system's Menu2: one row per setting of the edition, its value under its
+// name, START steps to the next value (design.md §8). Numbers step by five through the usual part of their range.
+function stepAfter(v, lo, hi, by, zero) {
+  if (v < lo) return lo;
+  const n = (Math.floor(v / by) + 1) * by;
+  return n > hi ? (zero ? 0 : lo) : n;
+}
+const SETTINGS = {
+  wear: { label: 'Watch', values: { wrist: 'On the wrist', strap: 'Off the wrist, chest strap' } },
+  zoneSource: { label: 'Heart rate zones', values: { watch: 'From Garmin Connect', max: 'From the max heart rate' } },
+  ownMax: { label: 'Max heart rate', step: v => stepAfter(v, 140, 210, 5, true), show: v => (v ? `${v} bpm` : 'From Garmin Connect') },
+  warnAt: { label: 'Warn at', values: { off: 'Off', z5: 'Zone 5', max: 'Max heart rate', custom: 'A level of your own' } },
+  warnBpm: { label: 'Your own warning level', step: v => stepAfter(v, 120, 200, 5, false), show: v => `${v} bpm` },
+  zoneBar: { label: 'Zones in the summary', values: { cumulative: 'Time in each zone', timeline: 'Timeline', both: 'Both' } },
+  saunaType: { label: 'Your usual sauna', values: { finnish: 'Finnish', loyly: 'Finnish, löyly', steam: 'Steam', infrared: 'Infrared' } },
+  saunaTemp: { label: 'Its temperature', step: v => stepAfter(v, 40, 110, 5, false), show: v => `${v}°C` },
+  recordAs: { label: 'Record as', values: { generic: 'Other', cardio: 'Cardio' } },
+  programs: { label: 'Programs', show: () => `${listedPrograms().length} of ${LIBRARY.length}` },
+  about: { label: 'About' },
+};
+function menuRows() {
+  return premium()
+    ? ['wear', 'zoneSource', 'ownMax', 'warnAt', 'warnBpm', 'zoneBar', 'saunaType', 'saunaTemp', 'recordAs', 'programs', 'about']
+    : ['wear', 'warnAt', 'about'];
+}
+// Lite's Warn at offers no level of your own.
+function choicesOf(key) {
+  const all = Object.keys(SETTINGS[key].values);
+  return key === 'warnAt' && !premium() ? all.filter(v => v !== 'custom') : all;
+}
+function shownOf(key) {
+  const d = SETTINGS[key];
+  if (d.values) return d.values[key === 'warnAt' ? warnAt() : cfg[key]];
+  return d.show ? d.show(cfg[key]) : null;
+}
+// What START does on a row: steps it, or says what it opens.
+function stepSetting(key) {
+  const d = SETTINGS[key];
+  if (d.values) {
+    const all = choicesOf(key), now = key === 'warnAt' ? warnAt() : cfg[key];
+    cfg[key] = all[(all.indexOf(now) + 1) % all.length];
+  } else {
+    cfg[key] = d.step(cfg[key]);
+  }
+  saveCfg();
+  return `${d.label}: ${shownOf(key)}`;
 }
 
 // ---------- program generator ----------
@@ -352,7 +440,133 @@ function genPrograms(seed) {
     return { name: p.name, rounds: p.rounds, steps, total: steps.reduce((a, s) => a + s.dur, 0) };
   });
 }
-let programs = genPrograms(cfg.seed);
+// genPrograms makes the golden values' program (tools/make-golden.mjs). The watch lists the built-in
+// library: the first five in Lite, which has no others, and in Premium those of the ten the wearer
+// switched on, up to eight, in the library's order (design.md §8, §10.5).
+// BEGIN built-in programs -- GENERATED by tools/make-programs.py (make programs) from programs/*.json. Do not edit.
+const BUILTINS = [
+  { name: "Classic Finnish", steps: [
+    ["heat", 720, 1, "Sauna", "85°C · Finnish", 85],
+    ["cold", 90, 1, "Plunge", "8°C water", 8],
+    ["rest", 720, 1, "Rest", "Room air", null],
+    ["heat", 720, 2, "Sauna", "85°C · Finnish", 85],
+    ["cold", 90, 2, "Plunge", "8°C water", 8],
+    ["rest", 720, 2, "Rest", "Room air", null],
+    ["heat", 720, 3, "Sauna", "85°C · Finnish", 85],
+    ["cold", 90, 3, "Plunge", "8°C water", 8],
+    ["rest", 720, 3, "Rest", "Room air", null]
+  ] },
+  { name: "First timer", steps: [
+    ["heat", 480, 1, "Sauna", "70°C · Finnish", 70],
+    ["cold", 60, 1, "Cold shower", "16°C water", 16],
+    ["rest", 720, 1, "Rest", "Room air", null],
+    ["heat", 480, 2, "Sauna", "70°C · Finnish", 70],
+    ["cold", 60, 2, "Cold shower", "16°C water", 16],
+    ["rest", 720, 2, "Rest", "Room air", null]
+  ] },
+  { name: "Quick contrast", steps: [
+    ["heat", 420, 1, "Sauna", "90°C · Finnish", 90],
+    ["cold", 60, 1, "Plunge", "8°C water", 8],
+    ["rest", 60, 1, "Rest", "Transition", null],
+    ["heat", 420, 2, "Sauna", "90°C · Finnish", 90],
+    ["cold", 60, 2, "Plunge", "8°C water", 8],
+    ["rest", 60, 2, "Rest", "Transition", null],
+    ["heat", 420, 3, "Sauna", "90°C · Finnish", 90],
+    ["cold", 60, 3, "Plunge", "8°C water", 8],
+    ["rest", 60, 3, "Rest", "Transition", null],
+    ["heat", 420, 4, "Sauna", "90°C · Finnish", 90],
+    ["cold", 60, 4, "Plunge", "8°C water", 8]
+  ] },
+  { name: "Heat ladder", steps: [
+    ["heat", 480, 1, "Sauna", "84°C · löyly", 84],
+    ["cold", 120, 1, "Plunge", "6°C water", 6],
+    ["rest", 600, 1, "Rest", "Room air", null],
+    ["heat", 660, 2, "Sauna", "87°C · löyly", 87],
+    ["cold", 120, 2, "Plunge", "6°C water", 6],
+    ["rest", 600, 2, "Rest", "Room air", null],
+    ["heat", 840, 3, "Sauna", "90°C · löyly", 90],
+    ["cold", 120, 3, "Plunge", "6°C water", 6],
+    ["rest", 600, 3, "Rest", "Room air", null]
+  ] },
+  { name: "Infrared unwind", steps: [
+    ["heat", 1200, 1, "Infrared", "55°C · infrared", 55],
+    ["cold", 60, 1, "Cold shower", "18°C water", 18],
+    ["rest", 600, 1, "Rest", "Room air", null],
+    ["heat", 1200, 2, "Infrared", "55°C · infrared", 55],
+    ["cold", 60, 2, "Cold shower", "18°C water", 18],
+    ["rest", 600, 2, "Rest", "Room air", null]
+  ] },
+  { name: "Steam and plunge", steps: [
+    ["heat", 720, 1, "Steam", "46°C · steam", 46],
+    ["cold", 90, 1, "Plunge", "10°C water", 10],
+    ["rest", 480, 1, "Rest", "Room air", null],
+    ["heat", 720, 2, "Steam", "46°C · steam", 46],
+    ["cold", 90, 2, "Plunge", "10°C water", 10],
+    ["rest", 480, 2, "Rest", "Room air", null],
+    ["heat", 720, 3, "Steam", "46°C · steam", 46],
+    ["cold", 90, 3, "Plunge", "10°C water", 10],
+    ["rest", 480, 3, "Rest", "Room air", null]
+  ] },
+  { name: "Löyly rounds", steps: [
+    ["heat", 600, 1, "Sauna", "80°C · löyly", 80],
+    ["cold", 60, 1, "Plunge", "10°C water", 10],
+    ["rest", 600, 1, "Rest", "Room air", null],
+    ["heat", 600, 2, "Sauna", "80°C · löyly", 80],
+    ["cold", 60, 2, "Plunge", "10°C water", 10],
+    ["rest", 600, 2, "Rest", "Room air", null],
+    ["heat", 600, 3, "Sauna", "80°C · löyly", 80],
+    ["cold", 60, 3, "Plunge", "10°C water", 10],
+    ["rest", 600, 3, "Rest", "Room air", null],
+    ["heat", 600, 4, "Sauna", "80°C · löyly", 80],
+    ["cold", 60, 4, "Plunge", "10°C water", 10],
+    ["rest", 600, 4, "Rest", "Room air", null]
+  ] },
+  { name: "Slow evening", steps: [
+    ["heat", 900, 1, "Sauna", "75°C · Finnish", 75],
+    ["cold", 60, 1, "Cold shower", "14°C water", 14],
+    ["rest", 900, 1, "Rest", "Room air", null],
+    ["heat", 900, 2, "Sauna", "75°C · Finnish", 75],
+    ["cold", 60, 2, "Cold shower", "14°C water", 14],
+    ["rest", 900, 2, "Rest", "Room air", null],
+    ["heat", 900, 3, "Sauna", "75°C · Finnish", 75],
+    ["cold", 60, 3, "Cold shower", "14°C water", 14],
+    ["rest", 900, 3, "Rest", "Room air", null]
+  ] },
+  { name: "Short break", steps: [
+    ["heat", 600, 1, "Sauna", "85°C · Finnish", 85],
+    ["cold", 60, 1, "Cold shower", "15°C water", 15],
+    ["rest", 300, 1, "Rest", "Room air", null],
+    ["heat", 600, 2, "Sauna", "85°C · Finnish", 85],
+    ["cold", 60, 2, "Cold shower", "15°C water", 15],
+    ["rest", 300, 2, "Rest", "Room air", null]
+  ] },
+  { name: "Heat and rest", steps: [
+    ["heat", 600, 1, "Sauna", "80°C · Finnish", 80],
+    ["rest", 600, 1, "Rest", "Room air", null],
+    ["heat", 600, 2, "Sauna", "80°C · Finnish", 80],
+    ["rest", 600, 2, "Rest", "Room air", null],
+    ["heat", 600, 3, "Sauna", "80°C · Finnish", 80],
+    ["rest", 600, 3, "Rest", "Room air", null]
+  ] },
+];
+// END built-in programs
+const LITE_PROGRAMS = 5, MOST_LISTED = 8;
+const LIBRARY = BUILTINS.map(p => {
+  const steps = p.steps.map(([kind, dur, round, label, detail]) => ({ kind, dur, round, label, detail }));
+  return { name: p.name, rounds: Math.max(...steps.map(s => s.round)), steps, total: steps.reduce((a, s) => a + s.dur, 0) };
+});
+function listedPrograms() {
+  if (!premium()) return LIBRARY.slice(0, LITE_PROGRAMS);
+  return LIBRARY.filter((p, i) => cfg.listed.includes(i)).slice(0, MOST_LISTED);
+}
+// Premium's Programs menu: a switch per program; a ninth switches itself off again.
+function toggleProgram(i) {
+  const on = cfg.listed.includes(i);
+  if (!on && cfg.listed.length >= MOST_LISTED) return null;
+  cfg.listed = on ? cfg.listed.filter(k => k !== i) : cfg.listed.concat([i]).sort((a, b) => a - b);
+  saveCfg();
+  return !on;
+}
 
 // ---------- formatting ----------
 const pad = n => String(n).padStart(2, '0');
@@ -367,7 +581,7 @@ function fmtMin(sec) { return `${Math.round(sec / 60)} min`; }
 // ---------- state ----------
 const S = {
   screen: 'face',
-  sel: { acts: 0, sauna: 0, progs: 0, pause: 0, confirm: 0 },
+  sel: { acts: 0, sauna: 0, progs: 0, pause: 0, confirm: 0, settings: 0, progmenu: 0 }, menuFrom: 'sauna',
   prog: null, stepScroll: 0, page: 0,
   session: null, summary: null,
   toast: null, banner: null,
@@ -412,12 +626,18 @@ const ACTS = [
 const LISTS = {
   acts: { key: 'acts', items: () => ACTS },
   sauna: { key: 'sauna', items: () => [
-    { label: 'Tracker', sub: 'Log phases as you go', icon: 'tracker', color: K.heat },
-    { label: 'Program', sub: `${programs.length} programs`, icon: 'program', color: K.heat },
+    { label: 'Tracker', sub: 'Time phases as you go', icon: 'tracker', color: K.heat },
+    { label: 'Program', sub: `${listedPrograms().length} programs`, icon: 'program', color: K.heat },
   ] },
-  progs: { key: 'progs', items: () => programs.map(p => ({ label: p.name, sub: `${p.rounds} rounds · ${fmtMin(p.total)}`, icon: 'program', color: K.heat })) },
+  progs: { key: 'progs', items: () => listedPrograms().map(p => ({ label: p.name, sub: `${p.rounds} rounds · ${fmtMin(p.total)}`, icon: 'program', color: K.heat })) },
+  progmenu: { key: 'progmenu', items: () => LIBRARY.map((p, i) => (cfg.listed.includes(i)
+    ? { label: p.name, sub: `On · ${p.rounds} rounds · ${fmtMin(p.total)}`, icon: 'save', color: K.ok }
+    : { label: p.name, sub: `Off · ${p.rounds} rounds · ${fmtMin(p.total)}`, icon: 'discard', color: '#535c65' })) },
+  // Premium saves or discards the session; Lite records nothing, so it only ends it.
   pause: { key: 'pause', items: () => (S.session && S.session.complete ? [] : [{ label: 'Resume', icon: 'resume', color: K.ok }])
-    .concat([{ label: 'Save', icon: 'save', color: K.ok }, { label: 'Discard', icon: 'discard', color: K.bad }]) },
+    .concat(premium() ? [{ label: 'Save', icon: 'save', color: K.ok }, { label: 'Discard', icon: 'discard', color: K.bad }]
+      : [{ label: 'End', icon: 'save', color: K.ok }]) },
+  settings: { key: 'settings', items: () => menuRows().map(k => ({ key: k, label: SETTINGS[k].label, sub: shownOf(k) })) },
   confirm: { key: 'confirm', items: () => [{ label: 'No', icon: 'back', color: '#6b757f' }, { label: 'Yes, discard', icon: 'discard', color: K.bad }] },
 };
 
@@ -457,7 +677,7 @@ function advance(s, manual) {
     if (s.idx + 1 >= s.steps.length) {
       s.complete = true; s.stepT = s.steps[s.idx].dur;
       vibrate(); S.sel.pause = 0; go('pause');
-      log('timer', '', 'program complete, save or discard');
+      log('timer', '', `program complete, ${premium() ? 'save or discard' : 'end'}`);
       return;
     }
     s.idx++; s.stepT = 0;
@@ -496,7 +716,7 @@ function updateFF() {
   end.disabled = !live || s.mode !== 'program';
   document.getElementById('ff-hint').textContent = !s
     ? 'Start a session to skip ahead.'
-    : s.complete ? 'Program complete. Save or discard on the watch.'
+    : s.complete ? (premium() ? 'Program complete. Save or discard on the watch.' : 'Program complete. End it on the watch.')
     : s.mode === 'program'
       ? 'Simulates the skipped time, so heart rate, zones and the ring fill in as if you had waited.'
       : 'Tracker phases have no planned end. Skipping runs the phase to its reference length (heat 15 min, cold 3, rest 15), then marks the next phase. A tracker session has no end to skip to.';
@@ -559,12 +779,12 @@ function finishSession() {
     heat: s.kindT.heat, cold: s.kindT.cold, rest: s.kindT.rest,
     avg: s.hrT ? Math.round(s.hrSum / s.hrT) : 0, max: Math.round(s.hrMax),
     zoneT: s.zoneT.slice(), warnN: s.warnN, warnT: s.warnT,
-    zhist: s.zhist.slice(), marks: s.marks.slice(),
+    zhist: s.zhist.slice(), marks: s.marks.slice(), kept: premium(),
   };
   S.session = null;
   vibrate();
   go('summary');
-  return `ActivityRecording.save, ${S.summary.laps} laps`;
+  return S.summary.kept ? `ActivityRecording.save, ${S.summary.laps} laps` : 'session ended, nothing recorded';
 }
 
 // ---------- feedback ----------
@@ -583,6 +803,7 @@ function press(btn) {
   const list = LISTS[sc];
   if (list && (btn === 'UP' || btn === 'DOWN')) {
     const n = list.items().length, k = list.key;
+    if (!n) return 'an empty list';
     S.sel[k] = (S.sel[k] + (btn === 'DOWN' ? 1 : -1) + n) % n;
     return btn === 'DOWN' ? 'next item' : 'previous item';
   }
@@ -600,14 +821,15 @@ function press(btn) {
     case 'sauna':
       if (btn === 'BACK') { go('acts'); return 'exit app'; }
       if (S.sel.sauna === 0) { go('pre'); return 'Tracker selected'; }
-      S.sel.progs = Math.min(S.sel.progs, programs.length - 1);
+      S.sel.progs = Math.max(0, Math.min(S.sel.progs, listedPrograms().length - 1));
       go('progs'); return 'Program selected';
     case 'progs':
       if (btn === 'BACK') { go('sauna'); return 'back to modes'; }
-      S.prog = programs[S.sel.progs]; S.stepScroll = 0;
+      if (!listedPrograms().length) return 'no programs listed';
+      S.prog = listedPrograms()[S.sel.progs]; S.stepScroll = 0;
       go('prog'); return `open "${S.prog.name}"`;
     case 'prog': {
-      if (btn === 'BACK') { go('progs'); return 'back to programs'; }
+      if (btn === 'BACK') { S.prog = null; go('progs'); return 'back to programs'; }
       const max = Math.max(0, S.prog.steps.length - 4);
       if (btn === 'UP') { S.stepScroll = Math.max(0, S.stepScroll - 1); return 'scroll steps'; }
       if (btn === 'DOWN') { S.stepScroll = Math.min(max, S.stepScroll + 1); return 'scroll steps'; }
@@ -631,12 +853,12 @@ function press(btn) {
     case 'pause': {
       const s = S.session;
       if (btn === 'BACK') {
-        if (s.complete) return 'program complete: choose Save or Discard';
+        if (s.complete) return premium() ? 'program complete: choose Save or Discard' : 'program complete: choose End';
         go('run'); return 'resume';
       }
       const item = LISTS.pause.items()[S.sel.pause].label;
       if (item === 'Resume') { go('run'); return 'resume'; }
-      if (item === 'Save') return finishSession();
+      if (item === 'Save' || item === 'End') return finishSession();
       S.sel.confirm = 0; go('confirm'); return 'confirm discard';
     }
     case 'confirm':
@@ -644,8 +866,31 @@ function press(btn) {
       S.session = null; toast('Session discarded'); go('face');
       return 'session discarded';
     case 'summary':
-      if (btn === 'START' || btn === 'BACK') { go('face'); return 'back to watch face'; }
+      if (btn === 'START' || btn === 'BACK') {
+        const kept = S.summary.kept;
+        S.summary = null; go('face');
+        return kept ? 'back to watch face' : 'back to watch face: nothing of the session is kept';
+      }
       return 'no action';
+    case 'settings': {
+      if (btn === 'BACK') { go(S.menuFrom); return 'close the settings'; }
+      const key = menuRows()[S.sel.settings];
+      if (key === 'about') { go('about'); return 'About: the version and the build'; }
+      if (key === 'programs') { S.sel.progmenu = 0; go('progmenu'); return 'Programs: a switch for each of the ten'; }
+      const said = stepSetting(key);
+      settingsChanged();
+      return said;
+    }
+    case 'about':
+      if (btn === 'BACK') { go('settings'); return 'back to the settings'; }
+      return 'no action';
+    case 'progmenu': {
+      if (btn === 'BACK') { go('settings'); return 'back to the settings'; }
+      const p = LIBRARY[S.sel.progmenu], on = toggleProgram(S.sel.progmenu);
+      settingsChanged();
+      if (on === null) { toast(`At most ${MOST_LISTED} on`); return `${p.name}: a ninth switches itself off again`; }
+      return `${p.name}: ${on ? 'listed' : 'not listed'}`;
+    }
   }
   return 'no action';
 }
@@ -657,7 +902,10 @@ function begin(mode, prog) {
   return 'show what the watch is rated for';
 }
 function menu() {
-  if (['sauna', 'progs', 'prog', 'pre'].includes(S.screen)) { toast('Settings: the watch\'s own menu'); return 'app settings, a system menu (not simulated)'; }
+  if (['sauna', 'progs', 'prog', 'pre'].includes(S.screen)) {
+    S.menuFrom = S.screen; S.sel.settings = 0; go('settings');
+    return `the settings, ${premium() ? 'Premium' : 'Lite'}'s`;
+  }
   return 'ignored on this screen';
 }
 
@@ -746,10 +994,13 @@ function help(btn) {
     pause: { START: 'Select', BACK: s && s.complete ? '–' : 'Resume', ...list },
     confirm: { START: 'Select', BACK: 'Keep session', ...list },
     summary: { START: 'Done', BACK: 'Done', UP: '–', DOWN: '–' },
+    settings: { START: 'Next value · open', BACK: 'Close', ...list },
+    about: { START: '–', BACK: 'Settings', UP: '–', DOWN: '–' },
+    progmenu: { START: 'Switch on or off', BACK: 'Settings', ...list },
   };
   return T[sc][btn];
 }
-const SCREEN_NAME = { face: 'Watch face', acts: 'Activity list', sauna: 'Sauna: mode', progs: 'Sauna: programs', prog: 'Sauna: program detail', pre: 'Sauna: tracker ready', notice: 'Sauna: rated temperature', run: 'Sauna: running', pause: 'Sauna: paused', confirm: 'Sauna: discard?', summary: 'Sauna: saved' };
+const SCREEN_NAME = { face: 'Watch face', acts: 'Activity list', sauna: 'Sauna: mode', progs: 'Sauna: programs', prog: 'Sauna: program detail', pre: 'Sauna: tracker ready', notice: 'Sauna: rated temperature', run: 'Sauna: running', pause: 'Sauna: paused', confirm: 'Sauna: discard?', summary: 'Sauna: summary', settings: 'Sauna: settings', about: 'Sauna: about', progmenu: 'Sauna: settings, programs' };
 
 function placeLabels() {
   const size = watchEl.getBoundingClientRect().width;
@@ -782,10 +1033,25 @@ function renderLegend() {
     l.innerHTML = '<b></b><span></span>';
     l.firstChild.textContent = `${name} · ${BTN_KEYS[btn].join(' ')}`;
     l.lastChild.textContent = act;
+    tr.children[2].title = act;
   }
   placeLabels();
 }
 window.addEventListener('resize', placeLabels);
+
+// The button legend stays under the watch while the sticky column still fits the window; otherwise it moves to the top of
+// the rail, as a card. In one column it is always under the watch, and nothing is sticky.
+const TWO_COLUMNS = window.matchMedia('(min-width: 881px)');
+function placeLegend() {
+  const box = document.getElementById('legend-box'), stage = document.querySelector('.stage'), rail = document.querySelector('.rail');
+  if (box.parentElement !== stage) { stage.append(box); box.classList.remove('card'); }
+  // The column's gap above it (12px), and the page's padding below it (36px), which it cannot enter at the page's end.
+  if (TWO_COLUMNS.matches && stage.getBoundingClientRect().height > window.innerHeight - 48) {
+    rail.prepend(box); box.classList.add('card');
+  }
+  placeLabels();
+}
+window.addEventListener('resize', placeLegend);
 
 // keyboard
 const heldKeys = {};
@@ -959,8 +1225,8 @@ function drawList(title, items, sel, titleColor) {
     const it = items[i], y = cy + d * gap, big = d === 0;
     if (big) { rrect(44, y - 48, 366, 96, 48); ctx.fillStyle = K.sel; ctx.fill(); }
     const r = big ? 30 : 20, ix = big ? 96 : 116;
-    icon(it.icon, ix, y, r, it.color || K.heat, big ? 1 : 0.5);
-    const lx = ix + r + 18, maxW = 400 - lx;
+    if (it.icon) icon(it.icon, ix, y, r, it.color || K.heat, big ? 1 : 0.5);
+    const lx = it.icon ? ix + r + 18 : 78, maxW = 400 - lx;
     if (big && it.sub) {
       txt(fit(it.label, 36, 600, maxW), lx, y - 14, 36, K.fg, 600, 'left');
       txt(fit(it.sub, 23, 500, maxW), lx, y + 20, 23, K.dim, 500, 'left');
@@ -1134,8 +1400,9 @@ function zoneTimeline(src, x, y, w, h) {
 // Strips span the same left and right margins as the metric rows above them. y is the strip block's centre.
 function zoneStrips(src, y, x0, x1) {
   const w = x1 - x0;
-  if (cfg.zoneBar === 'both') { zoneTimeline(src, x0, y - 14, w, 12); zoneBar(src.zoneT, x0, y + 3, w, 12); }
-  else if (cfg.zoneBar === 'timeline') zoneTimeline(src, x0, y - 8, w, 16);
+  const bar = zoneBarOf();
+  if (bar === 'both') { zoneTimeline(src, x0, y - 14, w, 12); zoneBar(src.zoneT, x0, y + 3, w, 12); }
+  else if (bar === 'timeline') zoneTimeline(src, x0, y - 8, w, 16);
   else zoneBar(src.zoneT, x0, y - 8, w, 16);
 }
 
@@ -1200,9 +1467,10 @@ function drawTotals(s) {
 function drawSummary() {
   const m = S.summary;
   icon('save', C, 70, 22, K.ok);
-  // One line: "Saved:" in white, the session name in grey, centred as a unit.
+  // One line: "Saved:" (Premium) or "Ended:" (Lite, which records nothing) in white, the session name in grey,
+  // centred as a unit.
   setFont(30, 600);
-  const head = 'Saved: ', hw = ctx.measureText(head).width;
+  const head = m.kept ? 'Saved: ' : 'Ended: ', hw = ctx.measureText(head).width;
   const name = fit(m.name, 30, 500, 300 - hw);
   setFont(30, 500);
   const nw = ctx.measureText(name).width, hx = C - (hw + nw) / 2;
@@ -1227,6 +1495,14 @@ function drawSummary() {
   });
   zoneStrips(m, 374, L, R);
   bezelArc(START_ANGLE, 16, K.ok);
+}
+
+// The About page: the name of the edition, its version and the build it came from.
+function drawAbout() {
+  txt(premium() ? 'Sauna Premium' : 'Sauna', C, 66, 36, K.heat, 600);
+  txt('Version 0.1.0', C, 108, 30, K.fg, 600);
+  txt('Build 0000000', C, 140, 23, K.dim, 500);
+  paragraph('Fonts: Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors. Inconsolata, Copyright 2006 The Inconsolata Project Authors. As bitmaps, under the SIL Open Font License 1.1: openfontlicense.org', 184, 27, 21, K.dim);
 }
 
 function drawOverlays(now) {
@@ -1258,7 +1534,11 @@ function draw(now) {
     case 'face': drawFace(); break;
     case 'acts': drawList('ACTIVITIES', ACTS, S.sel.acts); bezelArc(START_ANGLE, 16, K.heat); break;
     case 'sauna': drawList('SAUNA', LISTS.sauna.items(), S.sel.sauna, K.heat); bezelArc(START_ANGLE, 16, K.heat); break;
-    case 'progs': drawList('PROGRAMS', LISTS.progs.items(), S.sel.progs, K.heat); bezelArc(START_ANGLE, 16, K.heat); break;
+    case 'progs':
+      if (LISTS.progs.items().length) drawList('PROGRAMS', LISTS.progs.items(), S.sel.progs, K.heat);
+      else { txt('PROGRAMS', C, 66, 26, K.heat, 600, 'center', 2); txt('No programs chosen', C, 220, 30, K.fg, 600); txt('Hold UP for settings', C, 256, 23, K.dim, 500); }
+      bezelArc(START_ANGLE, 16, K.heat); break;
+    case 'progmenu': drawList('PROGRAMS', LISTS.progmenu.items(), S.sel.progmenu, K.dim); break;
     case 'prog': drawProgDetail(); break;
     case 'pre': drawPre(); break;
     case 'notice': drawNotice(); break;
@@ -1271,18 +1551,39 @@ function draw(now) {
     }
     case 'confirm': drawList('DISCARD SESSION?', LISTS.confirm.items(), S.sel.confirm, K.bad); bezelArc(START_ANGLE, 16, K.heat); break;
     case 'summary': drawSummary(); break;
+    case 'settings': drawList('SETTINGS', LISTS.settings.items(), S.sel.settings, K.dim); break;
+    case 'about': drawAbout(); break;
   }
   drawOverlays(now);
 }
 
 // ---------- side panel ----------
+// The edition's programs: Lite's five, or Premium's ten, each with its switch, at most eight on.
 function renderPrograms() {
   const ul = document.getElementById('progs');
   ul.innerHTML = '';
-  for (const p of programs) {
+  document.getElementById('progs-hint').textContent = premium()
+    ? `The ten built-in programs. Those switched on are listed on the watch, at most ${MOST_LISTED}: switch them here, or in the watch's settings under Programs. ${listedPrograms().length} on.`
+    : 'The first five built-in programs, listed on the watch, fixed. Lite has no others.';
+  const all = premium() ? LIBRARY : LIBRARY.slice(0, LITE_PROGRAMS);
+  all.forEach((p, i) => {
     const li = document.createElement('li');
     const head = document.createElement('div'); head.className = 'ph';
-    const n = document.createElement('span'); n.className = 'pn'; n.textContent = p.name;
+    const n = document.createElement(premium() ? 'label' : 'span'); n.className = 'pn';
+    if (premium()) {
+      const box = document.createElement('input'); box.type = 'checkbox';
+      box.checked = cfg.listed.includes(i);
+      box.disabled = !box.checked && cfg.listed.length >= MOST_LISTED;
+      box.addEventListener('change', () => {
+        const on = toggleProgram(i);
+        if (on !== null) log('settings', '', `${p.name}: ${on ? 'listed' : 'not listed'}`);
+        settingsChanged();
+      });
+      const name = document.createElement('span'); name.textContent = p.name;
+      n.append(box, name);
+    } else {
+      n.textContent = p.name;
+    }
     const m = document.createElement('span'); m.className = 'pm'; m.textContent = `${p.rounds} rounds · ${fmtMin(p.total)}`;
     head.append(n, m);
     const bar = document.createElement('div'); bar.className = 'pbar';
@@ -1298,21 +1599,13 @@ function renderPrograms() {
     if (!same) d.textContent += '.';
     li.append(head, bar, d);
     ul.append(li);
-  }
+  });
 }
-document.getElementById('regen').addEventListener('click', () => {
-  cfg.seed = (Math.random() * 1e9) | 0; saveCfg();
-  programs = genPrograms(cfg.seed);
-  renderPrograms();
-  S.sel.progs = 0;
-  if (S.screen === 'prog' || S.screen === 'progs') go('progs');
-  log('sync', '', `${programs.length} programs from the companion app`);
-});
 function renderZones() {
   const c = cutoffs(), t = document.getElementById('zones');
   t.innerHTML = '';
   for (let z = 5; z >= 1; z--) {
-    const lo = c[z - 1], hi = z < 5 ? c[z] - 1 : cfg.maxHr;
+    const lo = c[z - 1], hi = z < 5 ? c[z] - 1 : zoneMax();
     const tr = document.createElement('tr');
     tr.innerHTML = '<td class="sw"><i></i></td><td></td><td></td><td></td>';
     tr.children[0].firstChild.style.background = ZONE_RING[z];
@@ -1341,20 +1634,66 @@ warnIn.addEventListener('change', () => {
 });
 function renderWarn() {
   const thr = warnLevel();
-  warnIn.disabled = cfg.warnAt !== 'custom';
+  document.getElementById('warn-custom').disabled = !premium();
+  for (const v of ['timeline', 'both']) document.getElementById('zbar-' + v).disabled = !premium();
+  for (const inp of document.querySelectorAll('input[name="warnAt"], input[name="zoneBar"]')) {
+    inp.checked = inp.value === (inp.name === 'warnAt' ? warnAt() : zoneBarOf());
+  }
+  warnIn.disabled = warnAt() !== 'custom';
   warnIn.closest('label').style.opacity = warnIn.disabled ? 0.45 : 1;
   document.getElementById('warn-hint').textContent = thr
     ? `Starts at ${thr} bpm, stops below ${thr - HR_HYST}. While on, the watch vibrates every few seconds and the screen flashes red.`
     : 'No heart rate warning.';
 }
-for (const name of ['speed', 'wear', 'response', 'warnAt', 'zoneBar']) {
+for (const name of ['edition', 'speed', 'wear', 'response', 'warnAt', 'zoneBar']) {
   for (const inp of document.querySelectorAll(`input[name="${name}"]`)) {
     inp.checked = cfg[name] === inp.value;
     inp.addEventListener('change', () => {
-      if (inp.checked) { cfg[name] = inp.value; saveCfg(); renderLegend(); renderWarn(); }
+      if (inp.checked && name === 'edition' && S.session) { settingsChanged(); return; }
+      if (inp.checked) {
+        cfg[name] = inp.value; saveCfg(); settingsChanged();
+        if (name === 'edition') log('sim', '', `${premium() ? 'Premium' : 'Lite'}: ${premium() ? 'every setting, the session recorded' : 'Watch and Warn at, nothing recorded'}`);
+      }
       if (lastPointer) inp.blur();
     });
   }
+}
+// Whatever changed a setting, here or in the watch's menu: the side panel and the menu follow.
+function settingsChanged() {
+  for (const inp of document.querySelectorAll('input[name="wear"], input[name="edition"]')) inp.checked = cfg[inp.name] === inp.value;
+  S.sel.settings = Math.min(S.sel.settings, menuRows().length - 1);
+  // A program opened before the change may no longer be listed (another edition, or switched off): it
+  // is closed, as on the watch, from its detail or from the notice before it starts, and the list
+  // starts again at its top. One still listed stays open and selected (design.md §8).
+  const listed = listedPrograms();
+  S.sel.progs = Math.max(0, Math.min(S.sel.progs, listed.length - 1));
+  if (S.prog && listed.includes(S.prog)) S.sel.progs = listed.indexOf(S.prog);
+  if (S.prog && !listed.includes(S.prog)) {
+    S.prog = null; S.sel.progs = 0;
+    if (S.screen === 'prog') go('progs');
+    if (S.menuFrom === 'prog') S.menuFrom = 'progs';
+  }
+  if (S.screen === 'notice' && S.pending && S.pending.prog && !listed.includes(S.pending.prog)) {
+    S.pending = null; S.prog = null; S.sel.progs = 0;
+    go('progs');
+  }
+  // Lite has no Programs menu: switched to Lite inside Premium's, the watch shows Lite's settings.
+  if (S.screen === 'progmenu' && !premium()) { S.sel.settings = 0; go('settings'); }
+  renderPrograms();
+  S.sel.pause = Math.min(S.sel.pause, LISTS.pause.items().length - 1);
+  warnIn.value = cfg.warnBpm;
+  renderEdition(); renderZones(); renderWarn(); renderLegend();
+}
+// The watch switches editions only before a session: the switch is locked while one is under way.
+function lockEdition() {
+  const lock = !!S.session;
+  for (const inp of document.querySelectorAll('input[name="edition"]')) inp.disabled = lock;
+  document.getElementById('ed-lock').hidden = !lock;
+}
+function renderEdition() {
+  document.getElementById('ed-hint').textContent = premium()
+    ? 'Sauna Premium. Every setting, all ten programs with up to eight listed, and the session recorded as a Garmin activity: pause offers Resume, Save and Discard. Hold UP before a session for its settings menu.'
+    : 'Sauna, free. Two settings, Watch and Warn at (off, zone 5, the max heart rate); the rest are fixed at their defaults, the first five programs listed. It records nothing: pause offers Resume and End, and the session ends on the summary, on the watch only. Hold UP before a session for its settings menu.';
 }
 
 const tel = {
@@ -1398,16 +1737,17 @@ function frame(now) {
   }
   if (s && s.warn && S.screen === 'run' && now - s.lastBuzz > 2500) { vibrate(); s.lastBuzz = now; }
   draw(now);
-  if (now - lastTel > 200) { updateTelemetry(); updateFF(); lastTel = now; }
+  if (now - lastTel > 200) { updateTelemetry(); updateFF(); lockEdition(); lastTel = now; }
   requestAnimationFrame(frame);
 }
 
 renderPrograms();
+renderEdition();
 renderZones();
 renderWarn();
 renderLegend();
 log('app', '', 'watch face shown, press START');
-const boot = () => { placeLabels(); requestAnimationFrame(frame); };
+const boot = () => { placeLegend(); requestAnimationFrame(frame); };
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(boot, boot); else boot();
 })();
 </script>
