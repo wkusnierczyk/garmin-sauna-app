@@ -22,10 +22,12 @@ store/*/graphics/*-draft*.png
 # Python's bytecode caches.
 __pycache__/
 
-# Safeguards rather than outputs: editor settings, system files and the key.
+# Safeguards rather than outputs: editor settings, system files, the key, and Claude's local
+# instructions (kept on the owner's machine, #29).
 .settings/
 .project
 .cproject
 .vscode/
 .DS_Store
 developer_key*
+/CLAUDE.md
