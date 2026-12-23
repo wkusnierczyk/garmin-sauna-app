@@ -32,7 +32,7 @@ spec = importlib.util.spec_from_file_location('check_dev_leak', CHECK)
 leak = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(leak)
 
-FOUND = re.search(r'^BETA_ID\s*:=\s*(\S+)\s*$', open(os.path.join(ROOT, 'Makefile'), encoding='utf-8').read(), re.M)
+FOUND = re.search(r'^(?:override\s+)?BETA_ID\s*:=\s*(\S+)\s*$', open(os.path.join(ROOT, 'Makefile'), encoding='utf-8').read(), re.M)
 if not FOUND:
     sys.exit('test-check-dev-leak: no BETA_ID := ... in the Makefile')
 BETA_ID = FOUND.group(1)
@@ -73,6 +73,8 @@ CASES = [
     ('the beta still named "Sauna Dev"', 'SaunaBeta-0.1.0-beta.iq', normal(BETA_ID), STRINGS, True, False),
     ('the beta named "Sauna Beta" but holding "Sauna Dev" too', 'SaunaBeta-0.1.0-beta.iq', normal(BETA_ID),
      BETA_STRINGS + [DEV], True, False),
+    ('the beta named neither "Sauna Beta" nor "Sauna Dev"', 'SaunaBeta-0.1.0-beta.iq', normal(BETA_ID),
+     [s for s in BETA_STRINGS if s != BETA], True, False),
     ('the beta short of a string of the development build', 'SaunaBeta-0.1.0-beta.iq', normal(BETA_ID),
      [s for s in BETA_STRINGS if s != BETA_STRINGS[0]], True, False),
     ('the beta copied to Lite\'s upload name', 'SaunaApp-0.1.0.iq', normal(BETA_ID), BETA_STRINGS, True, False),

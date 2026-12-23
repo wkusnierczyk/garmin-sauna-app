@@ -347,7 +347,8 @@ def main():
     check_allowed()
     check_binaries(arguments, require, beta_id)
     if fail:
-        print(f'\n{len(fail)} check(s) failed: something of the development build is, or could be, in a store build.')
+        print(f'\n{len(fail)} check(s) failed: something of the development build is, or could be, in a store build,'
+              ' or a beta bundle is stale or wrong (rebuild it with make beta, or delete it).')
         return 1
     print('\nNothing of the development build is in a store build.')
     return 0

@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from manifest_id import replace_id  # noqa: E402
 
 # The store beta's id, read from the Makefile, as make check-manifests passes it.
-FOUND = re.search(r'^BETA_ID\s*:=\s*(\S+)\s*$', open(os.path.join(ROOT, 'Makefile'), encoding='utf-8').read(), re.M)
+FOUND = re.search(r'^(?:override\s+)?BETA_ID\s*:=\s*(\S+)\s*$', open(os.path.join(ROOT, 'Makefile'), encoding='utf-8').read(), re.M)
 if not FOUND:
     sys.exit('test-check-manifests: no BETA_ID := ... in the Makefile')
 BETA_ID = FOUND.group(1)

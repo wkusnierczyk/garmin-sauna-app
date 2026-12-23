@@ -79,9 +79,10 @@ EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
 # that app at once (playbook, reference/store.md), so the beta id is in no manifest: it is kept
 # here, the same for every upload, so that each updates the one beta app. tools/export-beta.sh puts
 # it into a copy of the tree's manifest-dev.xml; export and check-manifests refuse a manifest that
-# carries it, and check-dev-leak takes a bundle under it for the development build it is. :=
-# rather than ?=: an exported BETA_ID in the shell does not reach it; the command line does.
-BETA_ID := c13e1b06-8335-42bd-a2d4-82cfc33cdce8
+# carries it, and check-dev-leak takes a bundle under it for the development build it is.
+# override: neither the command line nor the environment can change it, so no other app's id
+# (another face's beta, a public listing) can be exported as this beta and pass its own checks.
+override BETA_ID := c13e1b06-8335-42bd-a2d4-82cfc33cdce8
 # Named for the beta and the development build's version, with -beta, so that it cannot be taken
 # for a store edition's bundle: export/SaunaBeta-0.1.0-beta.iq.
 BETA_EXPORT = $(EXPORT_DIR)/SaunaBeta-$(APP_VERSION)-beta.iq

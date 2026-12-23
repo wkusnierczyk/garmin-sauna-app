@@ -29,7 +29,6 @@ import difflib
 import glob
 import re
 import sys
-import uuid
 
 from manifest_id import application_id, normal
 
@@ -72,11 +71,9 @@ def shared(text):
 
 
 def valid_uuid(value):
-    try:
-        uuid.UUID(value)
-        return True
-    except (TypeError, ValueError):
-        return False
+    """32 hex digits once hyphens and case are dropped: the form the manifests are compared in, and
+    tools/export-beta.sh's rule, so a {...} or urn:uuid: spelling cannot slip past the comparison."""
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{32}', normal(value)) is not None
 
 
 arguments = sys.argv[1:]
