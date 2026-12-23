@@ -131,7 +131,9 @@ Uploading it, the owner's steps:
 
 1. `make beta` on the commit to try.
 2. The first time, in the developer dashboard: create the beta app by uploading
-   `export/SaunaBeta-<version>-beta.iq`, marked as a beta, with its cover. Put "Do Not Approve" in its
+   `export/SaunaBeta-<version>-beta.iq`, marked as a beta, with Lite's cover,
+   `store/lite/graphics/SaunaCover.png` (the store adds its beta mark; the development build's own
+   cover is never uploaded, [`graphics.md`](graphics.md)). Put "Do Not Approve" in its
    title or description: betas have been approved and published by mistake. Later uploads go to the
    same beta app.
 3. Type the version as `manifest-dev.xml`'s with `-beta`: `0.1.0-beta`. The store reads no version from
@@ -202,6 +204,7 @@ placeholders, not safe limits.**
 | `resources-mip/` | the colours of the 64-colour screens |
 | `resources-rated-*/` | the rated temperature of the watches not rated to 45 °C |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |
+| `dev/resources-icon-*/` | the development build's launcher icon, the inverse, at the same sizes (generated) |
 | `store/<edition>/` | the store listing's texts, and in `graphics/` its images |
 | `docs/` | these pages, and the GitHub Pages site, `index.html`, with its images and fonts |
 | `tools/` | the checks and generators `make` runs |

@@ -425,6 +425,12 @@ check-golden:
 # garmin-graphics-generator's icons command, with tools/launcher_icon.py drawing. Both the
 # command and the renderer's own check run in GRAPHICS_PYTHON, so that one Pillow draws
 # everything: the check compares pixels.
+#
+# Both builds, every time: the development build's icons are the inverse (black waves on an orange
+# disc), drawn by the same file's render_dev into dev/resources-icon-<size>/ and mapped from
+# dev.jungle, which only the development build reads (and so Sauna Beta, which is that build). No
+# fallback icon for it: every product is mapped. docs/graphics.md's table serves both builds, as
+# their products are the same (make check-manifests): the public call writes it, and both check it.
 ## garmin-graphics-generator's virtual environment
 GRAPHICS_VENV ?= $(HOME)/.local/share/venvs/garmin-graphics-generator
 ## The Python icons and check-icons run in: GRAPHICS_VENV's, else python3
@@ -433,6 +439,7 @@ GRAPHICS_TOOL_VERSION := 0.8.1
 ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator.cli import main; \
   sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
 ICONS_README := --readme docs/graphics.md --readme-anchor 'Each supported product is mapped to the icon its device asks for'
+DEV_ICONS := --manifest manifest-dev.xml --jungle dev.jungle --icon-root dev --no-fallback-icon
 
 define require_graphics_tool
 @"$(GRAPHICS_PYTHON)" -c 'import sys; from importlib.metadata import version; \
@@ -448,17 +455,24 @@ check-garmin-graphics-generator:
 	$(require_graphics_tool)
 	@echo "garmin-graphics-generator is installed for $(GRAPHICS_PYTHON)."
 
-## Regenerate the launcher icons, their mapping in monkey.jungle, docs/graphics.md's table, Lite's store cover and the site's icons [GRAPHICS_PYTHON]
+## Regenerate both builds' launcher icons, their mappings in monkey.jungle and dev.jungle, docs/graphics.md's table, the covers and the site's icons [GRAPHICS_PYTHON]
 icons:
 	$(require_graphics_tool)
+	@echo "Generating the launcher icons..."
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
+	@echo "Generating the development build's launcher icons..."
+	@$(ICONS_TOOL) icons -R tools/launcher_icon.py:render_dev $(DEV_ICONS)
+	@echo "Drawing the covers and the site's icons..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py cover
 
-## Check the launcher icons, their mapping, and their pixels, the store cover's and the site's icons' against the renderer [GRAPHICS_PYTHON]
+## Check both builds' launcher icons, their mappings, and their pixels, the covers' and the site's icons' against the renderer [GRAPHICS_PYTHON]
 check-icons:
 	$(require_graphics_tool)
 	@echo "Checking the launcher icons..."
 	@$(ICONS_TOOL) icons $(ICONS_README) --check
+	@echo "Checking the development build's launcher icons..."
+	@$(ICONS_TOOL) icons $(DEV_ICONS) $(ICONS_README) --check
+	@echo "Checking the icons' pixels against the renderer..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
 # The app's own screens, posed by capture/ and captured in the tester image, so nothing opens on
