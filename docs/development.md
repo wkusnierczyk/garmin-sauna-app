@@ -13,6 +13,7 @@ make run REPLAY=1                # the same, with a recorded session played ten 
 make test                        # the unit tests, in the simulator
 make sideload                    # build for the watch connected by USB and copy it over
 make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.iq
+make beta                        # the development build's store beta, export/SaunaBeta-<version>-beta.iq
 make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
 make screens                     # every screen, the store gallery and the site's pictures (Docker)
@@ -35,7 +36,7 @@ three can sit on one watch.
 | Manifest | `manifest-dev.xml` | `manifest.xml` | `manifest-premium.xml` |
 | Adds | `premium/`, `dev/` | `lite/` | `premium/` |
 | Records an activity | with its switch on Premium | no | yes |
-| In the store | never | yes | yes |
+| In the store | as its beta, *Sauna Beta*, alone | yes | yes |
 
 Lite has two settings, Watch and Warn at, and the first five programs, and records nothing: a session
 ends on its summary. Premium has every setting and all ten programs, and records the session as a
@@ -102,6 +103,47 @@ container, and writes Lite's store gallery and the site's pictures from the capt
   `tools/make-replay.py` writes the recording. The replay is never sideloaded.
 
 None of this is in a store build: `make check-store` builds all three and searches the store ones for it.
+
+## The store beta
+
+*Sauna Beta* is the development build installed from the store, not sideloaded: one install with the
+*Dev: edition* switch, so it covers both editions. It shows what a sideload cannot: whether Garmin
+Connect shows the app's own fields (each lap's phase and stated temperature, the summary's sums), and
+whether a session saved when the app is closed reaches Connect (#8). It is an app of its own, with its
+own application id, so it sits on a watch beside the sideloaded *Sauna Dev* and the store's editions,
+with settings of its own.
+
+A bundle uploaded under an app's id publishes to that app at once, so the beta's id, `BETA_ID`, is in
+the `Makefile` alone, never in a manifest. `make beta` (`tools/export-beta.sh`) copies what git would
+commit, puts `BETA_ID` into the copy's `manifest-dev.xml` and "Sauna Beta" into its name
+(`dev/resources-base/strings/strings.xml`), and checks that those are the only two lines changed. It
+exports there as `make export` does, reads the id back out of the bundle, and runs
+`tools/check-dev-leak.py --beta-id` on it: every string of the development build, the name "Sauna
+Beta" and not "Sauna Dev", and the file name against the id. Only then is it
+`export/SaunaBeta-<version>-beta.iq`. Uncommitted changes go into it with a warning, and its About page
+shows the commit, with `-dirty`. It needs the developer key, so CI never makes it.
+
+The guards: `make export` and `make check-manifests` (so CI) refuse a manifest that carries
+`BETA_ID`, and `check-dev-leak.py` tells a beta from a store bundle by the id inside it, never by its
+file name. Without `--beta-id` every bundle counts as a store bundle, so a beta fails, the safe way round.
+
+Uploading it, the owner's steps:
+
+1. `make beta` on the commit to try.
+2. The first time, in the developer dashboard: create the beta app by uploading
+   `export/SaunaBeta-<version>-beta.iq`, marked as a beta, with its cover. Put "Do Not Approve" in its
+   title or description: betas have been approved and published by mistake. Later uploads go to the
+   same beta app.
+3. Type the version as `manifest-dev.xml`'s with `-beta`: `0.1.0-beta`. The store reads no version from
+   the bundle and refuses only one already used, so raise `manifest-dev.xml`'s version before each later
+   upload.
+4. A beta is not reviewed: do not wait for an approval. Once the store has scanned it, install it from
+   the store's website, signed in as the developer: the beta's page, Download, Confirm Device, Allow
+   (not from the phone app).
+
+If the beta ever shows up in the public store, it has gone public by mistake: delete it. Delete it in
+any case once both editions have listings of their own, and file an issue to remove `make beta` and
+its guards, or to keep them for a later beta under a new id.
 
 ## The recording
 
