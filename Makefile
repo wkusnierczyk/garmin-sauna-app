@@ -431,6 +431,10 @@ check-golden:
 # dev.jungle, which only the development build reads (and so Sauna Beta, which is that build). No
 # fallback icon for it: every product is mapped. docs/graphics.md's table serves both builds, as
 # their products are the same (make check-manifests): the public call writes it, and both check it.
+#
+# The same waves are the watch app's heat icon (source/Icons.mc, HEAT_SIGN), which the renderer
+# writes from its geometry and its check holds to it, so the in-app icon cannot drift from the
+# launcher icons.
 ## garmin-graphics-generator's virtual environment
 GRAPHICS_VENV ?= $(HOME)/.local/share/venvs/garmin-graphics-generator
 ## The Python icons and check-icons run in: GRAPHICS_VENV's, else python3
@@ -455,7 +459,7 @@ check-garmin-graphics-generator:
 	$(require_graphics_tool)
 	@echo "garmin-graphics-generator is installed for $(GRAPHICS_PYTHON)."
 
-## Regenerate both builds' launcher icons, their mappings in monkey.jungle and dev.jungle, docs/graphics.md's table, the covers and the site's icons [GRAPHICS_PYTHON]
+## Regenerate both builds' launcher icons, their mappings in monkey.jungle and dev.jungle, docs/graphics.md's table, the covers, the site's icons and the in-app heat icon [GRAPHICS_PYTHON]
 icons:
 	$(require_graphics_tool)
 	@echo "Generating the launcher icons..."
@@ -464,8 +468,10 @@ icons:
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py:render_dev $(DEV_ICONS)
 	@echo "Drawing the covers and the site's icons..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py cover
+	@echo "Writing the in-app heat icon..."
+	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py sign
 
-## Check both builds' launcher icons, their mappings, and their pixels, the covers' and the site's icons' against the renderer [GRAPHICS_PYTHON]
+## Check both builds' launcher icons, their mappings, and their pixels, the covers' and the site's icons' against the renderer, and the in-app heat icon against its geometry [GRAPHICS_PYTHON]
 check-icons:
 	$(require_graphics_tool)
 	@echo "Checking the launcher icons..."

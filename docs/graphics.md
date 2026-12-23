@@ -30,6 +30,15 @@ compares every icon, cover and site icon with its drawing, and the watch simulat
 (`LOGO_WAVES` in `design/simulations/watch.html`, which draws the public icon in its activity list) with
 `WAVES`.
 
+The app's own heat icon, on the heat notice, in the lists of programs and phases and on the session
+banner, is the same waves laid out as the `dev` drawing, but white on the heat-orange disc, so that it
+stays one of the set with cold and rest. The watch draws it as 24 straight strokes, each three of a
+wave's 24 merged into one at their mean width (within 0.4 px of the curve at the largest icon, in about
+as many draw calls as the old sign), in whole hundredths of the disc's radius and never thinner than
+1 px. `make icons` writes that constant (`HEAT_SIGN` in `source/Icons.mc`, `tools/launcher_icon.py
+sign`) and `make check-icons` holds it to `WAVES`; the simulator derives the same strokes from
+`LOGO_WAVES`, and `make golden` pins them for the watch's tests.
+
 Each supported product is mapped to the icon its device asks for:
 
 | Product             |    Icon |

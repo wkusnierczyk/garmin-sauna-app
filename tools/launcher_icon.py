@@ -23,20 +23,25 @@ not (the covers and the GitHub Pages site's icons), or checks everything it draw
     python3 tools/launcher_icon.py [dev] <size> <out.png>
     python3 tools/launcher_icon.py svg icon|dev|cover|dev-cover
     python3 tools/launcher_icon.py cover
+    python3 tools/launcher_icon.py sign
     python3 tools/launcher_icon.py check
 
 cover writes the public store cover (store/lite/graphics/SaunaCover.png), the development build's
 (docs/images/SaunaDevCover.png), and the site's icons, the public icon at 32 px with its transparency
 and at 180 px on black (docs/images/icon-32.png and icon-180.png, which .gitattributes keeps out of
 Git LFS: GitHub Pages serves an LFS file's pointer). make icons runs it after the launcher icons.
-check also holds the watch simulator's copy of the waves (design/simulations/watch.html, LOGO_WAVES,
-which draws the launcher icon in its activity list) to WAVES.
+sign writes the watch app's heat icon (source/Icons.mc, HEAT_SIGN): the waves white on the heat-orange
+disc, laid out as the dev drawing is, in whole hundredths of the disc's radius, every three strokes of a
+wave merged into one (heat_sign()); make icons runs it too. check also holds that constant to WAVES,
+and the watch simulator's copy of the waves (design/simulations/watch.html, LOGO_WAVES, which draws the
+launcher icon in its activity list and derives the same sign from it) to WAVES.
 
 Needs rsvg-convert (macOS: brew install librsvg; Linux: librsvg2-bin). Pillow too for the renderers,
 cover and check: garmin-graphics-generator's environment has it (docs/graphics.md).
 """
 import io
 import json
+import math
 import pathlib
 import re
 import shutil
@@ -44,7 +49,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-USAGE = "usage: python3 tools/launcher_icon.py [dev] <size> <out.png> | svg <drawing> | cover | check"
+USAGE = "usage: python3 tools/launcher_icon.py [dev] <size> <out.png> | svg <drawing> | cover | sign | check"
 NO_RSVG = "rsvg-convert not found: brew install librsvg (macOS) or apt install librsvg2-bin (Linux)"
 # Two versions of librsvg antialias an edge a little differently, so a channel may differ by this
 # much; a changed drawing differs by far more.
@@ -119,6 +124,13 @@ SITE_ICONS = {
 # that is not.
 DEV_ICONS = ROOT / "dev"
 SIMULATOR = ROOT / "design" / "simulations" / "watch.html"
+# The watch app's heat icon: its sign is the waves as the dev drawing lays them out on its disc, in whole
+# hundredths of the disc's radius, with every MERGE strokes of a wave drawn as one. Three keeps the
+# shape within 0.4 px of the curve at the largest icon (radius 32 at 454 px) in 24 draw calls, which
+# every frame pays for each icon shown. The simulator's HEAT_SIGN derives the same from LOGO_WAVES.
+ICONS = ROOT / "source" / "Icons.mc"
+MERGE = 3
+SIGN = re.compile(r"    const HEAT_SIGN = \[.*?\] as Array<Number>;\n", re.S)
 
 
 def number(value):
@@ -212,6 +224,39 @@ def differs(path, drawn):
     return max(high for _, high in ImageChops.difference(have, drawn).getextrema())
 
 
+def heat_sign():
+    """The heat icon's sign: [x1, y1, x2, y2, width] per merged stroke, flat, in whole hundredths of
+    the disc's radius, rounded half up as the simulator's Math.round does."""
+    unit = DRAWINGS["dev"]["scale"] * 100 / DISC_RADIUS
+    sign = []
+    for i in range(0, len(WAVES), MERGE):
+        group = WAVES[i:i + MERGE]
+        # Added left to right, as the simulator's reduce does: sum() compensates its rounding (Python
+        # 3.12 on), and a mean width of 4.2 gives 10.5 hundredths, which the two would round apart.
+        width = 0
+        for stroke in group:
+            width += stroke[4]
+        width /= len(group)
+        for value in (group[0][0], group[0][1], group[-1][2], group[-1][3], width):
+            sign.append(math.floor(value * unit + 0.5))
+    return sign
+
+
+def sign_constant():
+    """HEAT_SIGN as source/Icons.mc declares it, four strokes a line."""
+    sign, step = heat_sign(), 4 * 5
+    rows = [", ".join(str(v) for v in sign[i:i + step]) for i in range(0, len(sign), step)]
+    return "    const HEAT_SIGN = [\n" + ",\n".join("        " + row for row in rows) + "\n    ] as Array<Number>;\n"
+
+
+def write_sign():
+    text = ICONS.read_text(encoding="utf-8")
+    if not SIGN.search(text):
+        raise RuntimeError(f"{ICONS.relative_to(ROOT)} has no HEAT_SIGN to write")
+    ICONS.write_text(SIGN.sub(lambda _: sign_constant(), text, count=1), encoding="utf-8")
+    print(f"  {ICONS.relative_to(ROOT)}  HEAT_SIGN, {len(heat_sign()) // 5} strokes")
+
+
 def simulator_waves():
     """The watch simulator's copy of the waves, or None if it has none."""
     found = re.search(r"const LOGO_WAVES = (\[.*?\]);", SIMULATOR.read_text(encoding="utf-8"), re.S)
@@ -292,6 +337,15 @@ def check():
         fail(f"{rel}'s LOGO_WAVES are not tools/launcher_icon.py's WAVES")
     else:
         print(f"  OK    {rel}'s LOGO_WAVES are the waves")
+
+    rel = ICONS.relative_to(ROOT)
+    found = SIGN.search(ICONS.read_text(encoding="utf-8"))
+    if found is None:
+        fail(f"{rel} has no HEAT_SIGN")
+    elif found[0] != sign_constant():
+        fail(f"{rel}'s HEAT_SIGN is not the waves' sign: make icons")
+    else:
+        print(f"  OK    {rel}'s HEAT_SIGN is the waves' sign")
     return 1 if bad else 0
 
 
@@ -300,6 +354,9 @@ def main(argv):
         return check()
     if argv == ["cover"]:
         write_covers()
+        return 0
+    if argv == ["sign"]:
+        write_sign()
         return 0
     if len(argv) == 2 and argv[0] == "svg" and argv[1] in DRAWINGS:
         sys.stdout.write(svg(argv[1]))
