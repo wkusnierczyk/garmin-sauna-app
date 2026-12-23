@@ -63,9 +63,10 @@ module Icons {
             dc.drawLine(x + points[i] * r / 100, y + points[i + 1] * r / 100, x + points[i + 2] * r / 100, y + points[i + 3] * r / 100);
         }
         if (icon == HEAT) {
-            // Each stroke at its own width, as the waves taper, never under 1 px.
+            // Each stroke at its own width, as the waves taper, rounded to the nearest pixel (truncated,
+            // a small radius would draw every stroke 1 px and lose the taper), never under 1 px.
             for (var i = 0; i < HEAT_SIGN.size(); i += 5) {
-                var pen = r * HEAT_SIGN[i + 4] / 100;
+                var pen = (r * HEAT_SIGN[i + 4] + 50) / 100;
                 dc.setPenWidth(pen > 1 ? pen : 1);
                 dc.drawLine(x + HEAT_SIGN[i] * r / 100, y + HEAT_SIGN[i + 1] * r / 100,
                     x + HEAT_SIGN[i + 2] * r / 100, y + HEAT_SIGN[i + 3] * r / 100);

@@ -126,7 +126,7 @@ DEV_ICONS = ROOT / "dev"
 SIMULATOR = ROOT / "design" / "simulations" / "watch.html"
 # The watch app's heat icon: its sign is the waves as the dev drawing lays them out on its disc, in whole
 # hundredths of the disc's radius, with every MERGE strokes of a wave drawn as one. Three keeps the
-# shape within 0.4 px of the curve at the largest icon (radius 32 at 454 px) in 24 draw calls, which
+# shape within about half a pixel of the curve at the largest icon (radius 32 at 454 px) in 24 draw calls, which
 # every frame pays for each icon shown. The simulator's HEAT_SIGN derives the same from LOGO_WAVES.
 ICONS = ROOT / "source" / "Icons.mc"
 MERGE = 3

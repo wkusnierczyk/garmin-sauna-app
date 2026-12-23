@@ -321,7 +321,7 @@ const LAUNCHER_SCALE = 1.55;
 // 'dev': at 1.20 on a disc of radius 48), so 1.20 x 100 / 48 hundredths of the disc's radius a unit.
 // Every three strokes of a wave are merged into one, from the first's start to the third's end at
 // their mean width: 8 a wave, 24 in all, as few draw calls as the watch can spend on every frame
-// while staying within 0.4 px of the curve. Whole hundredths, [x1, y1, x2, y2, width] in turn: the
+// while staying within about half a pixel of the curve. Whole hundredths, [x1, y1, x2, y2, width] in turn: the
 // watch's Icons.HEAT_SIGN, which tools/launcher_icon.py writes from WAVES and make golden pins.
 const HEAT_SIGN = (() => {
   const k = 1.2 * 100 / 48, out = [];
