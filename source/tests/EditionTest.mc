@@ -12,8 +12,8 @@ module EditionTest {
     (:test)
     function theEditionIsTheOneTheBuildIsNamedFor(logger as Test.Logger) as Boolean {
         var name = Application.loadResource(Rez.Strings.AppName) as String;
-        if (name.equals("Sauna Dev")) {
-            return true;    // its own switch decides
+        if (name.equals("Sauna Dev") || name.equals("Sauna Beta")) {
+            return true;    // the development build, sideloaded or as its store beta: its own switch decides
         }
         Test.assertEqual(Edition.isPremium(), name.equals("Sauna Premium"));
         return true;

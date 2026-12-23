@@ -72,6 +72,20 @@ EXPORT = $(EXPORT_DIR)/$(APP)-$(APP_VERSION).iq
 # monkeyc names the .prg files inside a bundle after the bundle, so it is built as <app>.iq
 # here and renamed after.
 EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
+
+# The store beta of the development build, Sauna Beta (#35): a separate Connect IQ app with an id
+# of its own, so that the development build, with its Lite/Premium switch, is installed from the
+# store, as one install for both editions. A bundle uploaded under another app's id publishes to
+# that app at once (playbook, reference/store.md), so the beta id is in no manifest: it is kept
+# here, the same for every upload, so that each updates the one beta app. tools/export-beta.sh puts
+# it into a copy of the tree's manifest-dev.xml; export and check-manifests refuse a manifest that
+# carries it, and check-dev-leak takes a bundle under it for the development build it is.
+# override: neither the command line nor the environment can change it, so no other app's id
+# (another face's beta, a public listing) can be exported as this beta and pass its own checks.
+override BETA_ID := c13e1b06-8335-42bd-a2d4-82cfc33cdce8
+# Named for the beta and the development build's version, with -beta, so that it cannot be taken
+# for a store edition's bundle: export/SaunaBeta-0.1.0-beta.iq.
+BETA_EXPORT = $(EXPORT_DIR)/SaunaBeta-$(APP_VERSION)-beta.iq
 # The About page shows the version installed on the watch and the commit it was built from, and
 # an app can read neither for itself. So every build first writes both into a string resource,
 # which the edition's jungle puts after the fallbacks in resources/strings. The commit, not the
@@ -134,11 +148,13 @@ endef
 # product in the manifest (-e, no -d) and strips debug information (-r).
 BUILD_FLAGS  := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" $(if $(RELEASE),-r,)
 TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
-EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
+# EXPORT_OPTS is shared with tools/export-beta.sh, which runs monkeyc for make beta.
+EXPORT_OPTS  := -e -r -w
+EXPORT_FLAGS := $(EXPORT_OPTS) -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
-.PHONY: all build sim run test sideload export fonts font-sources check-fonts icons check-icons \
+.PHONY: all build sim run test sideload export beta fonts font-sources check-fonts icons check-icons \
         screens mip check-mip check-palettes rated check-rated programs check-programs replay golden check-golden \
-        check check-manifests test-manifests check-lite check-dev-leak check-store check-release test-release test-sideload \
+        check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -235,15 +251,18 @@ endif
 
 # The store bundle: one signed .iq with a .prg for every product the manifest names. The old
 # bundle is deleted before the build, so a failed one cannot leave it at the path an upload is
-# taken from. monkeyc's exit status crosses the pipe as a sentinel awk exits with.
+# taken from. monkeyc's exit status crosses the pipe as a sentinel awk exits with. The development
+# build goes to the store only as its beta, under the beta's id (make beta), and a manifest that
+# carries that id is refused here, by check-manifests, before the old bundle is deleted.
 EXPORT_STATUS := __monkeyc_status__:
 
 ## Build the signed .iq store bundle for EDITION, lite or premium [EDITION DEV_KEY EXPORT_DIR]
 export:
-	@test "$(EDITION)" != dev || { echo "The development build never goes to the store: make export EDITION=lite or EDITION=premium."; exit 1; }
+	@test "$(EDITION)" != dev || { echo "The development build has no store listing: make export EDITION=lite or EDITION=premium."; \
+	  echo "For its store beta, under the beta's own id:  make beta"; exit 1; }
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
-	@python3 tools/check-manifests.py >/dev/null || { \
-	  echo "The manifests fail make check-manifests: run it for the details."; exit 1; }
+	@python3 tools/check-manifests.py --beta-id "$(BETA_ID)" >/dev/null || { \
+	  echo "The manifests fail make check-manifests (a manifest with the beta id among the reasons): run it for the details."; exit 1; }
 	$(require_sdk)
 	$(require_key)
 	$(require_programs)
@@ -258,6 +277,30 @@ export:
 	  END { exit status + 0 }'
 	@mv "$(EXPORT_STAGE)/$(APP).iq" "$(EXPORT)"
 	@echo "Export complete: $(EXPORT)"
+
+# The development build's store bundle under BETA_ID, for its store beta, Sauna Beta (#35): the one
+# way the development build reaches the store, and only under the beta's id, as export still
+# refuses it. tools/export-beta.sh copies what git would commit, puts the beta id into the copy's
+# manifest-dev.xml and "Sauna Beta" into its AppName, exports there with export's options and the
+# development build's jungles, reads the id back out of the bundle, and runs check-dev-leak on it
+# (every string of the development build, the beta's name, the file name against the id) before
+# naming it BETA_EXPORT. It needs the developer key, so CI does not run it: upload only a bundle
+# built here, typing its version as <version>-beta (docs/development.md).
+## Build the development build's store bundle under the beta id, Sauna Beta, export/SaunaBeta-<version>-beta.iq [DEV_KEY EXPORT_DIR]
+beta:
+	@rm -f "$(BETA_EXPORT)"
+	@test "$(EDITION)" = dev || { echo "make beta exports the development build, whose switch shows both editions: drop EDITION=$(EDITION)."; exit 1; }
+	@test "$(REPLAY)" != 1 || { echo "The replay is for the simulator, never the store: drop REPLAY=1."; exit 1; }
+	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+	@python3 tools/check-manifests.py --beta-id "$(BETA_ID)" >/dev/null || { \
+	  echo "The manifests fail make check-manifests: run it for the details."; exit 1; }
+	$(require_sdk)
+	$(require_key)
+	$(require_programs)
+	$(stamp)
+	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" MANIFEST="$(MANIFEST)" BETA_ID="$(BETA_ID)" \
+	  APP_VERSION="$(APP_VERSION)" JUNGLES="$(JUNGLES)" EXPORT_OPTS="$(EXPORT_OPTS)" STAMP="$(STAMP)" \
+	  tools/export-beta.sh "$(BETA_EXPORT)"
 
 # The font tools: ttf2bmp turns a TTF into bitmap fonts, garmin-font-scaler drives it once per
 # resolution. Neither comes with the SDK; docs/fonts.md says where they come from.
@@ -428,10 +471,10 @@ screens:
 	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm docs/images/screens-amoled.png --gallery
 	@"$(GRAPHICS_PYTHON)" tools/make-screens.py fenix7x docs/images/screens-mip.png --screen docs/images/SaunaCaptureMip.webp
 
-## Check that the three manifests carry their pinned ids and agree on everything else
+## Check that the three manifests carry their pinned ids, none the beta's, and agree on everything else
 check-manifests:
 	@echo "Checking the manifests..."
-	@python3 tools/check-manifests.py
+	@python3 tools/check-manifests.py --beta-id "$(BETA_ID)"
 
 ## Test check-manifests against made-up trees: each change it exists for must fail it
 test-manifests:
@@ -445,16 +488,24 @@ check-lite:
 	$(require_key)
 	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" tools/check-lite-invariant.sh $(DEVICE)
 
-# Nothing under dev/ may reach a store build: the jungles, and the strings in the binaries.
-## Check the store builds made so far for anything of the development build
+# Nothing under dev/ may reach a store build: the jungles, and the strings in the binaries. A bundle
+# under BETA_ID is the development build's store beta (make beta), and must hold them all instead.
+## Check the store builds made so far for anything of the development build, and a beta bundle for all of it
 check-dev-leak:
 	@echo "Checking the store builds for the development build..."
-	@python3 tools/check-dev-leak.py
+	@python3 tools/check-dev-leak.py --beta-id "$(BETA_ID)"
 
 ## Build all three and check the store builds for anything of the development build [DEVICE DEV_KEY]
 check-store:
 	@for e in lite premium dev; do $(SUBMAKE) --no-print-directory build EDITION=$$e || exit 1; done
-	@python3 tools/check-dev-leak.py --require
+	@python3 tools/check-dev-leak.py --require --beta-id "$(BETA_ID)"
+
+# Made-up bundles, 7-zip archives as monkeyc writes them, so it needs libarchive's tar: macOS's tar,
+# or bsdtar on Linux (libarchive-tools). No SDK.
+## Test check-dev-leak's bundles against made-up ones: a beta told from a store bundle by its id, and the names
+test-dev-leak:
+	@echo "Testing the development build's leak check on made-up bundles..."
+	@python3 tools/test-check-dev-leak.py
 
 ## Test the device log step of tools/sideload.sh against a made-up watch
 test-sideload:
@@ -473,10 +524,11 @@ test-release:
 	@echo "Testing the release check..."
 	@python3 tools/test-release-notes.py
 
-# The checks that need no SDK and nothing but Python, so they run on a bare clone. check-golden
-# needs Node.js and check-icons garmin-graphics-generator: CI runs those beside it.
-## Run the consistency checks: the manifests and their check's test, the fonts, the programs, the rated temperatures, the palettes, the tests of the tools, and the help
-check: check-manifests test-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-release test-sideload check-help
+# The checks that need no SDK and nothing but Python, so they run on a bare clone; test-dev-leak
+# also needs libarchive's tar, which macOS has. check-golden needs Node.js and check-icons
+# garmin-graphics-generator: CI runs those beside it.
+## Run the consistency checks: the manifests and their check's test, the fonts, the programs, the rated temperatures, the palettes, the leak check and its test, the tests of the tools, and the help
+check: check-manifests test-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-dev-leak test-release test-sideload check-help
 
 ## Remove build output
 clean:

@@ -3,7 +3,7 @@
 
 The development build (dev.jungle) has a switch between Lite and Premium and the
 instruments the store builds leave out (design/design.md §20.2). None of it may reach the
-Lite or the Premium binary. Three checks:
+Lite or the Premium binary. Four checks:
 
   1. The jungles, which need no build: lite.jungle and premium.jungle exclude the (:dev)
      annotation and name nothing under dev/; dev.jungle excludes (:store) and (:lite), and has
@@ -22,14 +22,23 @@ Lite or the Premium binary. Three checks:
      longer name.
 
      SaunaAppDev.prg, when it is there, is the control: it must hold every one of the
-     strings, or this check could not have found them in a store build either.
+     strings, or this check could not have found them in a store build either. When a beta is
+     given (and not --require), the beta is the control instead, and SaunaAppDev.prg, which may
+     be older than the sources, is not read.
 
-     A bundle whose manifest carries the store beta's id (--beta-id) is
-     the development build's store beta, should there ever be one, and is a control too:
-     it must hold every string, being the development build. Every other bundle is a store
-     bundle, searched as a store binary.
+     A bundle whose manifest carries the store beta's id (--beta-id, the Makefile's BETA_ID)
+     is the development build's store beta, Sauna Beta (make beta), and is a control too: it
+     must hold every string, being the development build, but for its name, which is the
+     beta's and not the development build's. The bundle, not its file name, says which it is.
+     Every other bundle is a store bundle, searched as a store binary; so without --beta-id a
+     beta fails, the safe way round.
 
-  3. The bundles' names against their ids, since the name is what the owner picks the file
+  3. The builds' names (AppName), each pinned in NAMES: every build on the owner's watch says
+     what it is (the playbook's reference/testing.md). So a store binary holds neither the
+     development build's name nor the beta's, the development build not the beta's, and the
+     beta its own and not the development build's.
+
+  4. The bundles' names against their ids, since the name is what the owner picks the file
      to upload by, and an upload publishes at once: a name ending -beta.iq must carry the
      beta id (so without --beta-id it fails); SaunaApp-<version>.iq must carry
      manifest.xml's id and SaunaAppPremium-<version>.iq manifest-premium.xml's; any
@@ -62,6 +71,14 @@ MIN_LENGTH = 6
 # The fewest strings the sources must yield, or the parsing is taken to be broken. Raise it as
 # the development build grows.
 MIN_MARKERS = 10
+
+# Each build's name, from the resource that holds it. The store beta's is in no file here:
+# tools/export-beta.sh writes it into a copy of the tree, in the development build's place.
+NAMES = {'resources/strings/strings.xml': 'Sauna',
+         'premium/resources-base/strings/strings.xml': 'Sauna Premium',
+         'dev/resources-base/strings/strings.xml': 'Sauna Dev'}
+DEV_NAME = NAMES['dev/resources-base/strings/strings.xml']
+BETA_NAME = 'Sauna Beta'
 
 # Strings of the development build that a store build may hold too, each with its reason.
 ALLOWED = {}
@@ -123,6 +140,14 @@ def check_jungles():
     check('dev' not in excluded, 'dev.jungle must not exclude the dev annotation')
     check(any('dev/source' in value.split(';') for value in setting(dev, 'base.sourcePath')),
           'dev.jungle must have dev/source on its sourcePath')
+
+
+def check_names():
+    print('The names:')
+    for path, want in NAMES.items():
+        text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
+        got = re.findall(r'<string\s+id="AppName"\s*>([^<]*)</string>', text)
+        check(got == [want], f'{path} must name its build "{want}"' + ('' if got == [want] else f', not {got}'))
 
 
 def markers():
@@ -267,26 +292,36 @@ def check_binaries(arguments, require, beta_id):
     check(len(strings) >= MIN_MARKERS, f'the sources must yield the development build\'s strings (storage keys, menu labels; '
           f'{MIN_MARKERS} at least)')
 
-    if glob.glob(DEV_PRG):
-        held = present(open(DEV_PRG, 'rb').read(), strings)
+    binaries, betas = store_binaries(arguments, beta_id)
+    if betas and not require:
+        # A beta given is its own control, built from these sources; a local development build
+        # may be older than they are.
+        print(f'  --    the beta is the control: {DEV_PRG} is not read.')
+    elif glob.glob(DEV_PRG):
+        binary = open(DEV_PRG, 'rb').read()
+        held = present(binary, strings)
         missing = sorted(set(strings) - set(held))
         check(not missing, f'{DEV_PRG}, the control, must hold every one of them'
               + (f' (not found: {", ".join(missing)})' if missing else ''))
+        check(not present(binary, [BETA_NAME]), f'{DEV_PRG} must not be named "{BETA_NAME}", the store beta\'s name')
     else:
         check(not require, f'{DEV_PRG} must be there as the control (make build EDITION=dev)')
 
-    binaries, betas = store_binaries(arguments, beta_id)
+    # The beta is the development build under another name: every string but that name.
+    wanted = sorted(set(strings) - {DEV_NAME})
     for label, binary in betas:
-        missing = sorted(set(strings) - set(present(binary, strings)))
-        check(not missing, f'{label}, the store beta of the development build, must hold every one of them'
+        missing = sorted(set(wanted) - set(present(binary, wanted)))
+        check(not missing, f'{label}, the store beta of the development build, must hold every one of them but its name'
               + (f' (not found: {", ".join(missing)})' if missing else ''))
+        check(bool(present(binary, [BETA_NAME])) and not present(binary, [DEV_NAME]),
+              f'{label} must be named "{BETA_NAME}", not "{DEV_NAME}"')
     if not arguments:
         for name, prg in STORE.items():
             if not glob.glob(prg):
                 check(not require, f'{prg} must be there to be checked (make build EDITION={name.split(".")[0]})')
     for label, binary in binaries:
-        held = present(binary, strings)
-        check(not held, f'{label} must hold none of them' + (f' (found: {", ".join(held)})' if held else ''))
+        held = present(binary, strings + [BETA_NAME])
+        check(not held, f'{label} must hold none of them, nor the beta\'s name' + (f' (found: {", ".join(held)})' if held else ''))
     if not binaries and not betas:
         print('  --    no store binary here: only the jungles were checked.')
 
@@ -308,10 +343,12 @@ def main():
         else:
             arguments.append(argument)
     check_jungles()
+    check_names()
     check_allowed()
     check_binaries(arguments, require, beta_id)
     if fail:
-        print(f'\n{len(fail)} check(s) failed: something of the development build is, or could be, in a store build.')
+        print(f'\n{len(fail)} check(s) failed: something of the development build is, or could be, in a store build,'
+              ' or a beta bundle is stale or wrong (rebuild it with make beta, or delete it).')
         return 1
     print('\nNothing of the development build is in a store build.')
     return 0

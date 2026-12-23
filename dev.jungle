@@ -4,8 +4,9 @@
 #   monkeyc -f "monkey.jungle;dev.jungle" ...
 #
 # An app of its own, with its own id and name, so it sits on a watch beside a store install of
-# either edition. It never goes to the store: make export refuses it, and make check-store
-# proves that nothing under dev/ reaches a store build.
+# either edition. It has no store listing: make export refuses it, and make check-store proves
+# that nothing under dev/ reaches a store build. Its one way to the store is make beta, as its
+# store beta, Sauna Beta, under the beta's own id (docs/development.md).
 
 project.manifest = manifest-dev.xml
 

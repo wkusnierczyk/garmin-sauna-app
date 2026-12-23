@@ -18,13 +18,19 @@ the API level and the rest exist three times. This is the check that the copies 
   - each asks for exactly its PERMISSIONS below. Every permission is listed in the store and
     answered for in docs/privacy.md, so adding one is a decision, never a side effect.
 
+And no manifest*.xml may carry the application id of the development build's store beta, Sauna
+Beta (#35), which the Makefile keeps as BETA_ID and passes in as --beta-id: a bundle under it is the
+beta's, and an upload of it publishes to the beta. tools/export-beta.sh puts it into a copy of the
+tree, never into a tracked manifest. Without --beta-id that is not checked, and said.
+
 manifest.xml is the one to edit first; copy the change across. Pure Python, no SDK.
 """
 import difflib
+import glob
 import re
 import sys
 
-from manifest_id import application_id
+from manifest_id import application_id, normal
 
 LITE = 'manifest.xml'
 PREMIUM = 'manifest-premium.xml'
@@ -64,6 +70,23 @@ def shared(text):
     return text.replace(tag.group(0), blanked)
 
 
+def valid_uuid(value):
+    """32 hex digits once hyphens and case are dropped: the form the manifests are compared in, and
+    tools/export-beta.sh's rule, so a {...} or urn:uuid: spelling cannot slip past the comparison."""
+    return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{32}', normal(value)) is not None
+
+
+arguments = sys.argv[1:]
+beta_id = None
+while arguments:
+    argument = arguments.pop(0)
+    if argument == '--beta-id' and arguments:
+        beta_id = arguments.pop(0)
+    elif argument.startswith('--beta-id='):
+        beta_id = argument.split('=', 1)[1]
+    else:
+        sys.exit(f"usage: {sys.argv[0]} [--beta-id UUID]")
+
 texts = {path: open(path, encoding='utf-8').read() for path in PINNED}
 
 print("\nMANIFESTS")
@@ -97,6 +120,16 @@ ok(application_id(capture_text) == CAPTURE_ID,
 named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open('capture.jungle', encoding='utf-8').read(), re.M)
 ok(named == ['manifest-capture.xml'], 'capture.jungle must name manifest-capture.xml')
 ok(capture == lite, 'manifest-capture.xml must match manifest.xml in everything but id, version and entry')
+
+# Every manifest here, not only the pinned ones: a new one with the beta id would build the beta.
+if beta_id is None:
+    print("  --    no --beta-id given: the store beta's id is not checked against the manifests")
+else:
+    ok(valid_uuid(beta_id), f"the beta id {beta_id} must be a UUID")
+    for path in sorted(glob.glob('manifest*.xml')):
+        found = application_id(open(path, encoding='utf-8').read())
+        ok(normal(found) != normal(beta_id),
+           f"{path} must not carry the store beta's id {beta_id}, which belongs in the Makefile alone")
 
 print(f"\n{'ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'}\n")
 sys.exit(1 if fail else 0)
