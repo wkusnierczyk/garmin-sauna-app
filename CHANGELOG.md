@@ -24,5 +24,5 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 - Settings in Garmin Connect and on the watch, and an About page.
 - Before the first session on the wrist, the temperature Garmin rates the watch for.
 - The launcher icon and the store cover: the three steam waves of the Sauuna logo, in the heat
-  orange. The development build, and so its store beta, Sauna Beta, has their inverse: black waves on
-  an orange disc.
+  orange on black. The development build's launcher icon, and so Sauna Beta's, is the inverse: black
+  waves on an orange disc. Sauna Beta's store cover is the public one.

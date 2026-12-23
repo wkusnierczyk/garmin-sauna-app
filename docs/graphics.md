@@ -14,7 +14,7 @@ copy (`WAVES`), and draws them four ways, each as an SVG that `rsvg-convert` ren
 | `cover` | orange, at 1.30 | black | the store cover, `store/lite/graphics/SaunaCover.png`: Lite's, and the one Sauna Beta is uploaded with (the store adds its own beta mark) |
 | `dev-cover` | black, at 1.30 | orange | the development build's cover, `docs/images/SaunaDevCover.png`: never uploaded, kept out of `store/` so that it is never taken for a listing's |
 
-Premium's icon and cover are Lite's for now: its gold star is not decided (#9).
+Premium's icon and cover are Lite's with the family's gold star (decided, #37); until Premium's imagery is drawn (#9), they are Lite's.
 
 | `cover` | `dev-cover` |
 |:-:|:-:|
