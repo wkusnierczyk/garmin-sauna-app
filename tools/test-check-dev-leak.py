@@ -65,7 +65,7 @@ if 'libarchive' not in version:
     sys.exit('test-check-dev-leak: needs libarchive\'s tar to write a 7-zip bundle (bsdtar on Linux, libarchive-tools)')
 
 # (what, the bundle's file name, the id in its manifest, the strings in its .prg, --beta-id given,
-# whether the check must pass)
+# whether the check must pass, and optionally the strings of a local SaunaAppDev.prg)
 CASES = [
     ('the beta, under the beta id as monkeyc writes it', 'SaunaBeta-0.1.0-beta.iq', normal(BETA_ID),
      BETA_STRINGS, True, True),
@@ -82,6 +82,12 @@ CASES = [
     ('Lite\'s bundle holding the beta\'s name', 'SaunaApp-0.1.0.iq', normal(LITE_ID), [BETA], True, False),
     ('Premium\'s bundle holding a string of the development build', 'SaunaAppPremium-0.1.0.iq',
      normal(PREMIUM_ID), [STRINGS[0]], True, False),
+    # With a local SaunaAppDev.prg older than the sources (short of a string): a beta is its own
+    # control, so the stale build does not fail it; with no beta, the stale control still fails.
+    ('the beta, beside a stale development build', 'SaunaBeta-0.1.0-beta.iq', normal(BETA_ID),
+     BETA_STRINGS, True, True, STRINGS[1:]),
+    ('Lite\'s bundle, beside a stale development build', 'SaunaApp-0.1.0.iq', normal(LITE_ID), [], True, False,
+     STRINGS[1:]),
 ]
 
 
@@ -96,6 +102,11 @@ def copy_tree(tree):
         shutil.copy(os.path.join(ROOT, path), os.path.join(tree, path))
 
 
+def prg(strings):
+    """A .prg's bytes holding `strings`, as the check searches them."""
+    return b'\xd0\x00\xd0\x0d' + b''.join(leak.records(s)[0] + b'\x00' * 3 for s in COMMON + strings)
+
+
 def bundle(path, app_id, strings):
     """A 7-zip bundle at `path`: a manifest with `app_id`, and a .prg holding `strings`."""
     with tempfile.TemporaryDirectory() as stage:
@@ -104,14 +115,17 @@ def bundle(path, app_id, strings):
                          f'<iq:application entry="App" id="{app_id}" type="watch-app" version="0.1.0"/></iq:manifest>\n')
         os.makedirs(os.path.join(stage, 'epix2pro47mm'))
         with open(os.path.join(stage, 'epix2pro47mm', 'App.prg'), 'wb') as handle:
-            handle.write(b'\xd0\x00\xd0\x0d' + b''.join(leak.records(s)[0] + b'\x00' * 3 for s in COMMON + strings))
+            handle.write(prg(strings))
         subprocess.run([tar, '--format', '7zip', '-cf', path, '-C', stage, 'manifest.xml', 'epix2pro47mm'], check=True)
 
 
 failed = 0
-for what, name, app_id, strings, given, passes in CASES:
+for what, name, app_id, strings, given, passes, *stale in CASES:
     with tempfile.TemporaryDirectory() as tree:
         copy_tree(tree)
+        if stale:
+            with open(os.path.join(tree, leak.DEV_PRG), 'wb') as handle:
+                handle.write(prg(stale[0]))
         os.makedirs(os.path.join(tree, 'export'))
         path = os.path.join('export', name)
         bundle(os.path.join(tree, path), app_id, strings)

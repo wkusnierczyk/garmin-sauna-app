@@ -30,7 +30,7 @@
 #   SDK_BIN=... DEV_KEY=... MANIFEST=manifest-dev.xml BETA_ID=<uuid> APP_VERSION=0.1.0 \
 #   JUNGLES="monkey.jungle;dev.jungle" EXPORT_OPTS="-e -r -w" APP_COMMIT=<commit> \
 #   STAMP=dev/resources-stamp/strings/stamp.xml tools/export-beta.sh export/SaunaBeta-0.1.0-beta.iq
-set -eu
+set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # The development build's name, and the one its copy is given: the line that holds it is rewritten,

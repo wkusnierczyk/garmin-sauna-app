@@ -22,7 +22,9 @@ Lite or the Premium binary. Four checks:
      longer name.
 
      SaunaAppDev.prg, when it is there, is the control: it must hold every one of the
-     strings, or this check could not have found them in a store build either.
+     strings, or this check could not have found them in a store build either. When a beta is
+     given (and not --require), the beta is the control instead, and SaunaAppDev.prg, which may
+     be older than the sources, is not read.
 
      A bundle whose manifest carries the store beta's id (--beta-id, the Makefile's BETA_ID)
      is the development build's store beta, Sauna Beta (make beta), and is a control too: it
@@ -290,7 +292,12 @@ def check_binaries(arguments, require, beta_id):
     check(len(strings) >= MIN_MARKERS, f'the sources must yield the development build\'s strings (storage keys, menu labels; '
           f'{MIN_MARKERS} at least)')
 
-    if glob.glob(DEV_PRG):
+    binaries, betas = store_binaries(arguments, beta_id)
+    if betas and not require:
+        # A beta given is its own control, built from these sources; a local development build
+        # may be older than they are.
+        print(f'  --    the beta is the control: {DEV_PRG} is not read.')
+    elif glob.glob(DEV_PRG):
         binary = open(DEV_PRG, 'rb').read()
         held = present(binary, strings)
         missing = sorted(set(strings) - set(held))
@@ -300,7 +307,6 @@ def check_binaries(arguments, require, beta_id):
     else:
         check(not require, f'{DEV_PRG} must be there as the control (make build EDITION=dev)')
 
-    binaries, betas = store_binaries(arguments, beta_id)
     # The beta is the development build under another name: every string but that name.
     wanted = sorted(set(strings) - {DEV_NAME})
     for label, binary in betas:

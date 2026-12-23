@@ -287,6 +287,7 @@ export:
 # built here, typing its version as <version>-beta (docs/development.md).
 ## Build the development build's store bundle under the beta id, Sauna Beta, export/SaunaBeta-<version>-beta.iq [DEV_KEY EXPORT_DIR]
 beta:
+	@rm -f "$(BETA_EXPORT)"
 	@test "$(EDITION)" = dev || { echo "make beta exports the development build, whose switch shows both editions: drop EDITION=$(EDITION)."; exit 1; }
 	@test "$(REPLAY)" != 1 || { echo "The replay is for the simulator, never the store: drop REPLAY=1."; exit 1; }
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
