@@ -7,6 +7,7 @@ Pure Python, no SDK.
 import os
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -51,7 +52,17 @@ def run():
     ok = result.returncode == 0 and result.stdout.strip().endswith('-beta')
     failed += not ok
     print(f'  {"OK  " if ok else "FAIL"} the tracked log: {result.stdout.strip() or result.stderr.strip()}')
-    total = len(CASES) + 1
+    # A log an editor saved with a byte-order mark reads as without one.
+    with tempfile.TemporaryDirectory() as work:
+        bom = os.path.join(work, 'uploads.txt')
+        with open(bom, 'w', encoding='utf-8-sig') as f:
+            f.write('0.1.0-beta  79c1dfe\n')
+        result = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'beta_version.py'), '0.1.0', bom],
+                                capture_output=True, text=True)
+    ok = result.stdout.strip() == '0.1.0.1-beta'
+    failed += not ok
+    print(f'  {"OK  " if ok else "FAIL"} a log with a byte-order mark: {result.stdout.strip() or result.stderr.strip()}')
+    total = len(CASES) + 2
     print(f'{total - failed} of {total} passed.' if failed else f'All {total} passed.')
     return 1 if failed else 0
 

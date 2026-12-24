@@ -48,9 +48,10 @@ case "$(basename "$output")" in
     SaunaBeta-*-beta.iq) ;;
     *) echo "The beta bundle is named SaunaBeta-<X.Y.Z.N>-beta.iq, not $output" >&2; exit 2 ;;
 esac
-# The previous beta bundle goes first, before anything can fail: a run that stops part way must
-# not leave it at the path that gets uploaded, where it would pass for this run's.
-rm -f "$output"
+# The previous beta bundles go first, before anything can fail, whatever version each was named for:
+# a run that stops part way must not leave one beside the upload path, where it would pass for this
+# run's.
+rm -f "$output" "$(dirname "$output")"/SaunaBeta-*-beta.iq
 : "${SDK_BIN:?SDK_BIN is not set; run this through \"make beta\"}"
 : "${DEV_KEY:?DEV_KEY is not set; run this through \"make beta\"}"
 : "${MANIFEST:?MANIFEST is not set}"
@@ -59,10 +60,10 @@ rm -f "$output"
 : "${BETA_TYPED:?BETA_TYPED is not set}"
 # The bundle is named by the version typed at its upload (tools/beta_version.py), which starts with
 # the development build's version: a name that says otherwise would have the wrong one typed.
-case "$BETA_TYPED" in
-    "$APP_VERSION".*-beta) ;;
-    *) echo "The typed version $BETA_TYPED is not $APP_VERSION.N-beta" >&2; exit 2 ;;
-esac
+count=${BETA_TYPED#"$APP_VERSION".}
+count=${count%-beta}
+[ "$BETA_TYPED" = "$APP_VERSION.$count-beta" ] && printf '%s\n' "$count" | grep -qxE '[1-9][0-9]*' ||
+    { echo "The typed version $BETA_TYPED is not $APP_VERSION.N-beta, N counting from 1" >&2; exit 2; }
 [ "$(basename "$output")" = "SaunaBeta-$BETA_TYPED.iq" ] ||
     { echo "The beta bundle for $BETA_TYPED is SaunaBeta-$BETA_TYPED.iq, not $output" >&2; exit 2; }
 : "${JUNGLES:?JUNGLES is not set}"

@@ -142,8 +142,11 @@ Uploading it, the owner's steps:
    `store/beta/uploads.txt` (`tools/beta_version.py`), counting from 1, a bare `X.Y.Z-beta` (the first
    upload, `0.1.0-beta`) as 0, and prints it: `0.1.0.1-beta` next. The manifest's version is not raised
    for it, and the public editions' versions are their own, since the beta is a separate app.
-4. Add the upload to `store/beta/uploads.txt`, the typed version and the commit `make beta` printed, so
-   that the next one counts on.
+4. Add the upload to `store/beta/uploads.txt`, the typed version and the commit `make beta` printed,
+   and land it through a PR into the current `dev-<version>` (`main` is protected), so that the next
+   one counts on. Run `make beta` only on a tree that has the latest log: one without it works out a
+   version already used, which the store refuses. Left uncommitted, the line also marks every later
+   beta `-dirty` on its About page.
 5. A beta is not reviewed: do not wait for an approval. Once the store has scanned it, install it from
    the store's website, signed in as the developer: the beta's page, Download, Confirm Device, Allow
    (not from the phone app).

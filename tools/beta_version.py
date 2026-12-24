@@ -48,8 +48,11 @@ def main(argv):
     if len(argv) not in (2, 3):
         sys.exit(f'usage: {argv[0]} <X.Y.Z> [<log>]')
     log = argv[2] if len(argv) == 3 else LOG
+    if not re.fullmatch(r'\d+\.\d+\.\d+', argv[1]):
+        sys.exit(f'{argv[0]}: {argv[1]!r} is not a MAJOR.MINOR.PATCH version')
     try:
-        with open(log, encoding='utf-8') as f:
+        # utf-8-sig: an editor's byte-order mark is not part of the first line.
+        with open(log, encoding='utf-8-sig') as f:
             print(next_typed(argv[1], f.read().splitlines()))
     except (OSError, ValueError) as e:
         sys.exit(f'{log}: {e}')

@@ -86,8 +86,11 @@ override BETA_ID := c13e1b06-8335-42bd-a2d4-82cfc33cdce8
 # The version typed at the beta's next upload: X.Y.Z.N-beta, the development build's version and
 # the count of its uploads so far plus one, from store/beta/uploads.txt (#39), since the store refuses
 # a version it has already seen. The bundle is named by it, so that it cannot be taken for a store
-# edition's bundle and says what to type: export/SaunaBeta-0.1.0.1-beta.iq.
-BETA_TYPED = $(shell python3 tools/beta_version.py "$(APP_VERSION)")
+# edition's bundle and says what to type: export/SaunaBeta-0.1.0.1-beta.iq. Worked out on first use
+# and only then, so that no other target runs the tool, and only once (a recursive = alone would run
+# it at every expansion). override: neither the command line nor the environment can set it, so no
+# bundle is named for a version the log has not given.
+override BETA_TYPED = $(eval override BETA_TYPED := $(shell python3 tools/beta_version.py "$(APP_VERSION)"))$(BETA_TYPED)
 BETA_EXPORT = $(EXPORT_DIR)/SaunaBeta-$(BETA_TYPED).iq
 # The About page shows the version installed on the watch and the commit it was built from, and
 # an app can read neither for itself. So every build first writes both into a string resource,
@@ -287,16 +290,17 @@ export:
 # manifest-dev.xml and "Sauna Beta" into its AppName, exports there with export's options and the
 # development build's jungles, reads the id back out of the bundle, and runs check-dev-leak on it
 # (every string of the development build, the beta's name, the file name against the id) before
-# naming it BETA_EXPORT. It needs the developer key, so CI does not run it: upload only a bundle
+# naming it BETA_EXPORT. Every earlier beta bundle goes first, whatever its version, so that only
+# this run's can be picked for the upload. It needs the developer key, so CI does not run it: upload only a bundle
 # built here, typing its version as the bundle's name says, then log the upload in
 # store/beta/uploads.txt (docs/development.md).
 ## Build the development build's store bundle under the beta id, Sauna Beta, export/SaunaBeta-<X.Y.Z.N>-beta.iq [DEV_KEY EXPORT_DIR]
 beta:
-	@test -n "$(BETA_TYPED)" || { echo "No next beta version: fix store/beta/uploads.txt (tools/beta_version.py says what is wrong)."; exit 1; }
-	@rm -f "$(BETA_EXPORT)"
+	@rm -f "$(EXPORT_DIR)"/SaunaBeta-*-beta.iq
 	@test "$(EDITION)" = dev || { echo "make beta exports the development build, whose switch shows both editions: drop EDITION=$(EDITION)."; exit 1; }
 	@test "$(REPLAY)" != 1 || { echo "The replay is for the simulator, never the store: drop REPLAY=1."; exit 1; }
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+	@test -n "$(BETA_TYPED)" || { echo "No next beta version: fix store/beta/uploads.txt, as tools/beta_version.py says above."; exit 1; }
 	@python3 tools/check-manifests.py --beta-id "$(BETA_ID)" >/dev/null || { \
 	  echo "The manifests fail make check-manifests: run it for the details."; exit 1; }
 	$(require_sdk)
