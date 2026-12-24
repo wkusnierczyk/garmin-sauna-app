@@ -83,9 +83,18 @@ EXPORT_STAGE = $(EXPORT_DIR)/.stage/$(APP)
 # override: neither the command line nor the environment can change it, so no other app's id
 # (another face's beta, a public listing) can be exported as this beta and pass its own checks.
 override BETA_ID := c13e1b06-8335-42bd-a2d4-82cfc33cdce8
-# Named for the beta and the development build's version, with -beta, so that it cannot be taken
-# for a store edition's bundle: export/SaunaBeta-0.1.0-beta.iq.
-BETA_EXPORT = $(EXPORT_DIR)/SaunaBeta-$(APP_VERSION)-beta.iq
+# The version typed at the beta's next upload: X.Y.Z.N-beta, the development build's version and
+# the count of its uploads so far plus one, from store/beta/uploads.txt (#39), since the store refuses
+# a version it has already seen. The bundle is named by it, so that it cannot be taken for a store
+# edition's bundle and says what to type: export/SaunaBeta-0.1.0.1-beta.iq. Worked out on first use
+# and only then, so that no other target runs the tool, and only once (a recursive = alone would run
+# it at every expansion). override: neither the command line nor the environment can set it, so no
+# bundle is named for a version the log has not given.
+override BETA_TYPED = $(eval override BETA_TYPED := $(shell python3 tools/beta_version.py "$(APP_VERSION)"))$(BETA_TYPED)
+BETA_EXPORT = $(EXPORT_DIR)/SaunaBeta-$(BETA_TYPED).iq
+# Never in a recipe's environment: a BETA_TYPED inherited from the environment would stay exported,
+# and make would work it out for every target's commands.
+unexport BETA_TYPED BETA_EXPORT
 # The About page shows the version installed on the watch and the commit it was built from, and
 # an app can read neither for itself. So every build first writes both into a string resource,
 # which the edition's jungle puts after the fallbacks in resources/strings. The commit, not the
@@ -154,7 +163,7 @@ EXPORT_FLAGS := $(EXPORT_OPTS) -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export beta fonts font-sources check-fonts icons check-icons \
         screens mip check-mip check-palettes rated check-rated programs check-programs replay golden check-golden \
-        check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak check-release test-release test-sideload \
+        check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak test-beta-version check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
@@ -284,14 +293,17 @@ export:
 # manifest-dev.xml and "Sauna Beta" into its AppName, exports there with export's options and the
 # development build's jungles, reads the id back out of the bundle, and runs check-dev-leak on it
 # (every string of the development build, the beta's name, the file name against the id) before
-# naming it BETA_EXPORT. It needs the developer key, so CI does not run it: upload only a bundle
-# built here, typing its version as <version>-beta (docs/development.md).
-## Build the development build's store bundle under the beta id, Sauna Beta, export/SaunaBeta-<version>-beta.iq [DEV_KEY EXPORT_DIR]
+# naming it BETA_EXPORT. Every earlier beta bundle goes first, whatever its version, so that only
+# this run's can be picked for the upload. It needs the developer key, so CI does not run it: upload only a bundle
+# built here, typing its version as the bundle's name says, then log the upload in
+# store/beta/uploads.txt (docs/development.md).
+## Build the development build's store bundle under the beta id, Sauna Beta, export/SaunaBeta-<X.Y.Z.N>-beta.iq [DEV_KEY EXPORT_DIR]
 beta:
-	@rm -f "$(BETA_EXPORT)"
+	@rm -f "$(EXPORT_DIR)"/SaunaBeta-*-beta.iq
 	@test "$(EDITION)" = dev || { echo "make beta exports the development build, whose switch shows both editions: drop EDITION=$(EDITION)."; exit 1; }
 	@test "$(REPLAY)" != 1 || { echo "The replay is for the simulator, never the store: drop REPLAY=1."; exit 1; }
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
+	@test -n "$(BETA_TYPED)" || { echo "No next beta version: fix store/beta/uploads.txt, as tools/beta_version.py says above."; exit 1; }
 	@python3 tools/check-manifests.py --beta-id "$(BETA_ID)" >/dev/null || { \
 	  echo "The manifests fail make check-manifests: run it for the details."; exit 1; }
 	$(require_sdk)
@@ -299,8 +311,8 @@ beta:
 	$(require_programs)
 	$(stamp)
 	@SDK_BIN="$(SDK_BIN)" DEV_KEY="$(DEV_KEY)" MANIFEST="$(MANIFEST)" BETA_ID="$(BETA_ID)" \
-	  APP_VERSION="$(APP_VERSION)" JUNGLES="$(JUNGLES)" EXPORT_OPTS="$(EXPORT_OPTS)" STAMP="$(STAMP)" \
-	  tools/export-beta.sh "$(BETA_EXPORT)"
+	  APP_VERSION="$(APP_VERSION)" BETA_TYPED="$(BETA_TYPED)" JUNGLES="$(JUNGLES)" EXPORT_OPTS="$(EXPORT_OPTS)" \
+	  STAMP="$(STAMP)" tools/export-beta.sh "$(BETA_EXPORT)"
 
 # The font tools: ttf2bmp turns a TTF into bitmap fonts, garmin-font-scaler drives it once per
 # resolution. Neither comes with the SDK; docs/fonts.md says where they come from.
@@ -527,6 +539,11 @@ test-dev-leak:
 	@echo "Testing the development build's leak check on made-up bundles..."
 	@python3 tools/test-check-dev-leak.py
 
+## Test the beta's next typed version against made-up upload logs, and the tracked log
+test-beta-version:
+	@echo "Testing the beta's typed version..."
+	@python3 tools/test-beta-version.py
+
 ## Test the device log step of tools/sideload.sh against a made-up watch
 test-sideload:
 	@echo "Testing the device log step of sideload..."
@@ -548,7 +565,7 @@ test-release:
 # also needs libarchive's tar, which macOS has. check-golden needs Node.js and check-icons
 # garmin-graphics-generator: CI runs those beside it.
 ## Run the consistency checks: the manifests and their check's test, the fonts, the programs, the rated temperatures, the palettes, the leak check and its test, the tests of the tools, and the help
-check: check-manifests test-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-dev-leak test-release test-sideload check-help
+check: check-manifests test-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
 
 ## Remove build output
 clean:

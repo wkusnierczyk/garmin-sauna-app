@@ -13,7 +13,7 @@ make run REPLAY=1                # the same, with a recorded session played ten 
 make test                        # the unit tests, in the simulator
 make sideload                    # build for the watch connected by USB and copy it over
 make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.iq
-make beta                        # the development build's store beta, export/SaunaBeta-<version>-beta.iq
+make beta                        # the development build's store beta, export/SaunaBeta-<X.Y.Z.N>-beta.iq
 make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
 make screens                     # every screen, the store gallery and the site's pictures (Docker)
@@ -120,7 +120,7 @@ commit, puts `BETA_ID` into the copy's `manifest-dev.xml` and "Sauna Beta" into 
 exports there as `make export` does, reads the id back out of the bundle, and runs
 `tools/check-dev-leak.py --beta-id` on it: every string of the development build, the name "Sauna
 Beta" and not "Sauna Dev", and the file name against the id. Only then is it
-`export/SaunaBeta-<version>-beta.iq`. Uncommitted changes go into it with a warning, and its About page
+`export/SaunaBeta-<X.Y.Z.N>-beta.iq`, named by the version to type at its upload (below). Uncommitted changes go into it with a warning, and its About page
 shows the commit, with `-dirty`. It needs the developer key, so CI never makes it.
 
 The guards: `make export` and `make check-manifests` (so CI) refuse a manifest that carries
@@ -131,15 +131,23 @@ Uploading it, the owner's steps:
 
 1. `make beta` on the commit to try.
 2. The first time, in the developer dashboard: create the beta app by uploading
-   `export/SaunaBeta-<version>-beta.iq`, marked as a beta, with Lite's cover,
+   `export/SaunaBeta-<X.Y.Z.N>-beta.iq`, marked as a beta, with Lite's cover,
    `store/lite/graphics/SaunaCover.png` (the store adds its beta mark; the development build's own
    cover is never uploaded, [`graphics.md`](graphics.md)). Put "Do Not Approve" in its
    title or description: betas have been approved and published by mistake. Later uploads go to the
    same beta app.
-3. Type the version as `manifest-dev.xml`'s with `-beta`: `0.1.0-beta`. The store reads no version from
-   the bundle and refuses only one already used, so raise `manifest-dev.xml`'s version before each later
-   upload.
-4. A beta is not reviewed: do not wait for an approval. Once the store has scanned it, install it from
+3. Type the version as the bundle's name says, `X.Y.Z.N-beta`: `manifest-dev.xml`'s version, then the
+   count of its uploads (#39). The store reads no version from the bundle and refuses only one it has
+   already seen, so each upload needs a new string. `make beta` works it out from
+   `store/beta/uploads.txt` (`tools/beta_version.py`), counting from 1, a bare `X.Y.Z-beta` (the first
+   upload, `0.1.0-beta`) as 0, and prints it: `0.1.0.1-beta` next. The manifest's version is not raised
+   for it, and the public editions' versions are their own, since the beta is a separate app.
+4. Add the upload to `store/beta/uploads.txt`, the typed version and the commit `make beta` printed,
+   and land it through a PR into the current `dev-<version>` (`main` is protected), so that the next
+   one counts on. Run `make beta` only on a tree that has the latest log: one without it works out a
+   version already used, which the store refuses. Left uncommitted, the line also marks every later
+   beta `-dirty` on its About page.
+5. A beta is not reviewed: do not wait for an approval. Once the store has scanned it, install it from
    the store's website, signed in as the developer: the beta's page, Download, Confirm Device, Allow
    (not from the phone app).
 
