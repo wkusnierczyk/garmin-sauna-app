@@ -30,7 +30,7 @@ function simulator() {
   return new Function('document', 'window', 'localStorage', 'performance', 'log', 'renderLegend', 'Math', `
     let trace = () => 64, traceT = 0;
     ${script}
-    return { S, cfg, genPrograms, cutoffs, warnLevel, fmt, fmtShort, fmtMin, startSession, tickSession, advance, finishSession,
+    return { S, cfg, HEAT_SIGN, genPrograms, cutoffs, warnLevel, fmt, fmtShort, fmtMin, startSession, tickSession, advance, finishSession,
       scripted(f) { trace = f; traceT = 0; hrRaw = hrSmooth = hrShown = hrFast = f(0); hrZone = zoneOf(hrShown); },
       heart: () => ({ shown: hrShown, zone: hrZone }) };`)(
     { getElementById: element }, {}, { getItem: () => null, setItem() {} }, { now: () => 0 }, () => {}, () => {}, quiet);
@@ -120,7 +120,8 @@ ${constant('TRACKER_STOP', TRACKER.stop)}${session('TRACKER', TRACKER, k)}
 ${constant('MAXES', numbers(MAXES))}${constant('CUTOFFS', numbers(CUTOFFS))}
     // Seconds, as the timers show them and as the step lists do.
 ${constant('SECONDS', numbers(SECONDS))}${constant('CLOCKS', strings(SECONDS.map(sim.fmt)))}${constant('BRIEFS', strings(SECONDS.map(sim.fmtShort)))}
-}
+    // The heat icon's sign: x0, y0, x1, y1 and width per stroke, in hundredths of the disc's radius.
+${constant('HEAT_SIGN', numbers(sim.HEAT_SIGN))}}
 `;
 
 if (process.argv.includes('--check')) {

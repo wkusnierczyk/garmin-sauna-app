@@ -1,12 +1,49 @@
 # Graphics
 
-## Launcher icon
+## Launcher icons and covers
 
-`tools/launcher_icon.svg` is the one drawing: the simulator's Sauna icon, three rising waves on a disc
-in the app's heat orange. `make icons` renders it at every size the products ask for
-([`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1 or
-newer, and `rsvg-convert`), then the store cover and the site's icons (below), all through
-`tools/launcher_icon.py`, in one Pillow. `make check-icons` compares every one of them with the drawing.
+Every icon and cover is the three steam waves of the Sauuna logo: three tapering strokes, normalised to
+54 units wide in a 100-unit box and centred. `tools/launcher_icon.py` holds their geometry, the one
+copy (`WAVES`), and draws them four ways, each as an SVG that `rsvg-convert` renders
+(`python3 tools/launcher_icon.py svg <drawing>` prints one):
+
+| Drawing | Waves | Ground | Used by |
+|:--|:--|:--|:--|
+| `icon` | heat orange `#FF8A3D`, at 1.55 | transparent | the launcher icon of Lite and Premium; the site's icons |
+| `dev` | black, at 1.20 | an orange disc of radius 48 | the launcher icon of the development build, so of Sauna Beta, which is that build |
+| `cover` | orange, at 1.30 | black | the store cover, `store/lite/graphics/SaunaCover.png`: Lite's, and the one Sauna Beta is uploaded with (the store adds its own beta mark) |
+| `dev-cover` | black, at 1.30 | orange | the development build's cover, `docs/images/SaunaDevCover.png`: never uploaded, kept out of `store/` so that it is never taken for a listing's |
+
+Premium's icon and cover are Lite's with the family's gold star (decided, #37); until Premium's imagery is drawn (#9), they are Lite's.
+
+| `cover` | `dev-cover` |
+|:-:|:-:|
+| ![The store cover](../store/lite/graphics/SaunaCover.png) | ![The development build's cover](images/SaunaDevCover.png) |
+
+`make icons` renders the public icon at every size the products ask for into `resources-icon-<size>/`,
+mapped in `monkey.jungle`, and the development build's into `dev/resources-icon-<size>/`, mapped in
+`dev.jungle` after `monkey.jungle`'s entries, so that its icon wins in that build and no store build
+reads it ([`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1
+or newer, `-R tools/launcher_icon.py` and `-R tools/launcher_icon.py:render_dev`). Then it draws the two
+covers and the site's icons (below), all in one Pillow. `make check-icons` checks both mappings and
+compares every icon, cover and site icon with its drawing, and the watch simulator's copy of the waves
+(`LOGO_WAVES` in `design/simulations/watch.html`, which draws the public icon in its activity list) with
+`WAVES`.
+
+One public icon serves every device. The system's activity list shows each built-in activity as a
+coloured glyph on no ground, on the older interface (fēnix 7, epix Pro, as on the owner's epix) and on
+the newer one (fēnix 8, Forerunner 965) alike. It shows an app's launcher icon as the bitmap is, so
+orange waves on no ground sit among them. Every device in the manifests belongs to those families. The
+simulator's list draws the other activities the same way.
+
+The app's own heat icon, on the heat notice, in the lists of programs and phases and on the session
+banner, is the same waves laid out as the `dev` drawing, but white on the heat-orange disc, so that it
+stays one of the set with cold and rest. The watch draws it as 24 straight strokes, each three of a
+wave's 24 merged into one at their mean width (within about half a pixel of the curve at the largest icon, in about
+as many draw calls as the old sign), in whole hundredths of the disc's radius and never thinner than
+1 px. `make icons` writes that constant (`HEAT_SIGN` in `source/Icons.mc`, `tools/launcher_icon.py
+sign`) and `make check-icons` holds it to `WAVES`; the simulator derives the same strokes from
+`LOGO_WAVES`, and `make golden` pins them for the watch's tests.
 
 Each supported product is mapped to the icon its device asks for:
 
@@ -80,7 +117,7 @@ Lite's, in `store/lite/graphics/`, beside its texts, as the family keeps them. P
 
 | File | What | Made by |
 |:--|:--|:--|
-| `SaunaCover.png` | the store cover: the launcher icon's drawing at 500 x 500 on black, at most 300 KB | `make icons` (`tools/launcher_icon.py cover`), checked by `make check-icons` |
+| `SaunaCover.png` | the store cover, the `cover` drawing (above) at 500 x 500, at most 300 KB; Sauna Beta is uploaded with it too | `make icons` (`tools/launcher_icon.py cover`), checked by `make check-icons` |
 | `Sauna1.png` to `Sauna5.png` | the gallery: watch renders 200 px wide, on white, of the epix Pro (Gen 2) 47 mm | `make screens` (`tools/make-screens.py --gallery`) |
 | `SaunaCapture.png` | the third picture's screen, 416 x 416, nothing composited | `make screens` |
 
@@ -103,7 +140,8 @@ or PNGs `.gitattributes` keeps out of LFS. All are in `docs/images/`:
 
 | File | What | Made by |
 |:--|:--|:--|
-| `icon-32.png`, `icon-180.png` | the favicon and the Apple touch icon: the launcher icon's drawing, the 180 px one on black; out of LFS | `make icons`, checked by `make check-icons` |
+| `icon-32.png`, `icon-180.png` | the favicon and the Apple touch icon: the public launcher icon's drawing, the 180 px one on black; out of LFS | `make icons`, checked by `make check-icons` |
+| `SaunaDevCover.png` | not on the site: the development build's cover, the `dev-cover` drawing at 500 x 500 (above), in LFS | `make icons`, checked by `make check-icons` |
 | `Sauna1.webp` to `Sauna5.webp`, `Sauna1@2x.webp` to `Sauna5@2x.webp` | the gallery's watch renders, 200 and 400 px wide (the page's `srcset`, for screens of two pixels to the CSS pixel and more), lossless, transparent round the watch so that they sit on the page's light or dark ground | `make screens` |
 | `SaunaCapture.webp` | a lossless copy of the gallery's raw screen | `make screens` |
 | `SaunaCaptureMip.webp` | the same screen on the fēnix 7X | `make screens` (`--screen`) |

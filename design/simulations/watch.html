@@ -311,6 +311,27 @@ const MONO = '"Ubuntu Mono", "JetBrains Mono", ui-monospace, Menlo, monospace';
 const K = { fg: '#F3F5F7', dim: '#8E98A2', dim2: '#535c65', sel: '#1c2126', track: '#161b1f', heat: '#FF8A3D', cold: '#56C2FF', rest: '#A9B3BC', ok: '#5ED38A', bad: '#FF6B5E' };
 const KIND_COLOR = { heat: K.heat, cold: K.cold, rest: K.rest };
 const PHASE_LABEL = { heat: 'Sauna', cold: 'Cold', rest: 'Rest' };
+// The app's launcher icon, which the activity list shows (tools/launcher_icon.py, drawing 'icon'): the
+// three waves of the Sauuna logo in the heat orange at 1.55, on no ground. Each stroke is
+// [x1, y1, x2, y2, width] in the icon's 100-unit box, centred on the origin. A copy of the renderer's
+// WAVES, which make check-icons holds it to; the heat icon's sign (HEAT_SIGN) is drawn from it too.
+const LOGO_WAVES = [[-19.34, 12.15, -17.66, 11.07, 5.18], [-17.66, 11.07, -16.1, 9.99, 5.04], [-16.1, 9.99, -14.79, 8.91, 4.9], [-14.79, 8.91, -13.82, 7.83, 4.76], [-13.82, 7.83, -13.26, 6.75, 4.62], [-13.26, 6.75, -13.16, 5.67, 4.48], [-13.16, 5.67, -13.53, 4.59, 4.34], [-13.53, 4.59, -14.33, 3.51, 4.2], [-14.33, 3.51, -15.5, 2.43, 4.06], [-15.5, 2.43, -16.97, 1.35, 3.92], [-16.97, 1.35, -18.61, 0.27, 3.78], [-18.61, 0.27, -20.31, -0.81, 3.64], [-20.31, -0.81, -21.93, -1.89, 3.5], [-21.93, -1.89, -23.36, -2.97, 3.36], [-23.36, -2.97, -24.49, -4.05, 3.22], [-24.49, -4.05, -25.23, -5.13, 3.08], [-25.23, -5.13, -25.53, -6.21, 2.94], [-25.53, -6.21, -25.36, -7.29, 2.8], [-25.36, -7.29, -24.74, -8.37, 2.66], [-24.74, -8.37, -23.72, -9.45, 2.52], [-23.72, -9.45, -22.37, -10.53, 2.37], [-22.37, -10.53, -20.78, -11.61, 2.23], [-20.78, -11.61, -19.09, -12.69, 2.09], [-19.09, -12.69, -17.42, -13.77, 1.95], [-0.38, 12.15, 1.3, 11.07, 5.18], [1.3, 11.07, 2.86, 9.99, 5.04], [2.86, 9.99, 4.17, 8.91, 4.9], [4.17, 8.91, 5.14, 7.83, 4.76], [5.14, 7.83, 5.7, 6.75, 4.62], [5.7, 6.75, 5.8, 5.67, 4.48], [5.8, 5.67, 5.44, 4.59, 4.34], [5.44, 4.59, 4.63, 3.51, 4.2], [4.63, 3.51, 3.46, 2.43, 4.06], [3.46, 2.43, 1.99, 1.35, 3.92], [1.99, 1.35, 0.35, 0.27, 3.78], [0.35, 0.27, -1.35, -0.81, 3.64], [-1.35, -0.81, -2.97, -1.89, 3.5], [-2.97, -1.89, -4.4, -2.97, 3.36], [-4.4, -2.97, -5.53, -4.05, 3.22], [-5.53, -4.05, -6.27, -5.13, 3.08], [-6.27, -5.13, -6.57, -6.21, 2.94], [-6.57, -6.21, -6.4, -7.29, 2.8], [-6.4, -7.29, -5.78, -8.37, 2.66], [-5.78, -8.37, -4.76, -9.45, 2.52], [-4.76, -9.45, -3.4, -10.53, 2.37], [-3.4, -10.53, -1.82, -11.61, 2.23], [-1.82, -11.61, -0.13, -12.69, 2.09], [-0.13, -12.69, 1.54, -13.77, 1.95], [18.58, 12.15, 20.26, 11.07, 5.18], [20.26, 11.07, 21.82, 9.99, 5.04], [21.82, 9.99, 23.13, 8.91, 4.9], [23.13, 8.91, 24.1, 7.83, 4.76], [24.1, 7.83, 24.66, 6.75, 4.62], [24.66, 6.75, 24.76, 5.67, 4.48], [24.76, 5.67, 24.4, 4.59, 4.34], [24.4, 4.59, 23.6, 3.51, 4.2], [23.6, 3.51, 22.42, 2.43, 4.06], [22.42, 2.43, 20.95, 1.35, 3.92], [20.95, 1.35, 19.31, 0.27, 3.78], [19.31, 0.27, 17.61, -0.81, 3.64], [17.61, -0.81, 15.99, -1.89, 3.5], [15.99, -1.89, 14.56, -2.97, 3.36], [14.56, -2.97, 13.43, -4.05, 3.22], [13.43, -4.05, 12.69, -5.13, 3.08], [12.69, -5.13, 12.39, -6.21, 2.94], [12.39, -6.21, 12.56, -7.29, 2.8], [12.56, -7.29, 13.18, -8.37, 2.66], [13.18, -8.37, 14.2, -9.45, 2.52], [14.2, -9.45, 15.56, -10.53, 2.37], [15.56, -10.53, 17.14, -11.61, 2.23], [17.14, -11.61, 18.83, -12.69, 2.09], [18.83, -12.69, 20.5, -13.77, 1.95]];
+const LAUNCHER_SCALE = 1.55;
+// The heat icon's sign: the same waves, laid out as the development build's launcher icon (drawing
+// 'dev': at 1.20 on a disc of radius 48), so 1.20 x 100 / 48 hundredths of the disc's radius a unit.
+// Every three strokes of a wave are merged into one, from the first's start to the third's end at
+// their mean width: 8 a wave, 24 in all, as few draw calls as the watch can spend on every frame
+// while staying within about half a pixel of the curve. Whole hundredths, [x1, y1, x2, y2, width] in turn: the
+// watch's Icons.HEAT_SIGN, which tools/launcher_icon.py writes from WAVES and make golden pins.
+const HEAT_SIGN = (() => {
+  const k = 1.2 * 100 / 48, out = [];
+  for (let i = 0; i < LOGO_WAVES.length; i += 3) {
+    const group = LOGO_WAVES.slice(i, i + 3), last = group[group.length - 1];
+    const width = group.reduce((sum, s) => sum + s[4], 0) / group.length;
+    out.push(...[group[0][0], group[0][1], last[2], last[3], width].map(v => Math.round(v * k)));
+  }
+  return out;
+})();
 const NEXT_PHASE = { heat: 'cold', cold: 'rest', rest: 'heat' };
 const MENU_HOLD_MS = 1000;
 // Garmin's zone colours: 1 grey, 2 blue, 3 green, 4 orange, 5 red. Index 0 is below zone 1.
@@ -613,14 +634,17 @@ function sensorTick(h) {
   }
 }
 
+// The system's activity list draws each activity as a coloured glyph on no ground, on the older
+// interface (fēnix 7, epix Pro) and the newer (fēnix 8, Forerunner 965) alike; a Connect IQ app's
+// launcher icon is its bitmap as it is. Every device in the manifest is of those families.
 const ACTS = [
-  { label: 'Run', icon: 'run', color: '#3FA9F5' },
-  { label: 'Bike', icon: 'bike', color: '#3FA9F5' },
-  { label: 'Hike', icon: 'hike', color: '#5ED38A' },
-  { label: 'Sauna', icon: 'heat', color: K.heat, app: true },
-  { label: 'Strength', icon: 'strength', color: '#B38CFF' },
-  { label: 'Pool Swim', icon: 'swim', color: '#3FA9F5' },
-  { label: 'Breathwork', icon: 'breath', color: '#5ED38A' },
+  { label: 'Run', icon: 'run', color: '#3FA9F5', bare: true },
+  { label: 'Bike', icon: 'bike', color: '#3FA9F5', bare: true },
+  { label: 'Hike', icon: 'hike', color: '#5ED38A', bare: true },
+  { label: 'Sauna', icon: 'launcher', color: K.heat, app: true },
+  { label: 'Strength', icon: 'strength', color: '#B38CFF', bare: true },
+  { label: 'Pool Swim', icon: 'swim', color: '#3FA9F5', bare: true },
+  { label: 'Breathwork', icon: 'breath', color: '#5ED38A', bare: true },
 ];
 
 const LISTS = {
@@ -1128,24 +1152,46 @@ function bezelArc(angleDeg, span, color, width, r) {
   ctx.strokeStyle = color; ctx.lineWidth = width || 6; ctx.lineCap = 'round'; ctx.stroke();
 }
 
-function icon(kind, x, y, r, color, alpha) {
+// The launcher icon, its 100-unit box drawn 2r wide. Dimmed by mixing its colour with the list's black
+// rather than with globalAlpha, under which the strokes' overlapping round caps would show.
+function launcherIcon(x, y, r, alpha) {
+  const k = 2 * r / 100 * LAUNCHER_SCALE, a = alpha == null ? 1 : alpha;
+  const rgb = [1, 3, 5].map(i => Math.round(parseInt(K.heat.slice(i, i + 2), 16) * a));
+  ctx.save();
+  ctx.strokeStyle = `rgb(${rgb.join(',')})`; ctx.lineCap = 'round';
+  for (const [x1, y1, x2, y2, w] of LOGO_WAVES) {
+    ctx.beginPath(); ctx.moveTo(x + x1 * k, y + y1 * k); ctx.lineTo(x + x2 * k, y + y2 * k);
+    ctx.lineWidth = w * k; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// A white glyph on a coloured disc (the app's own menus), or, bare, the glyph alone in the colour and
+// larger, filling about what the launcher icon fills (the system's activity list).
+function icon(kind, x, y, r, color, alpha, bare) {
+  if (kind === 'launcher') { launcherIcon(x, y, r, alpha); return; }
   ctx.save();
   ctx.globalAlpha = alpha == null ? 1 : alpha;
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.fillStyle = '#ffffff';
-  ctx.lineWidth = Math.max(2, r * 0.13); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const u = r;
+  const u = bare ? r * 1.5 : r, ink = bare ? color : '#ffffff';
+  if (!bare) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = ink; ctx.fillStyle = ink;
+  ctx.lineWidth = Math.max(2, u * 0.13); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath();
   switch (kind) {
-    case 'heat':
-      for (let i = -1; i <= 1; i++) {
-        const x0 = x + i * 0.36 * u;
-        ctx.moveTo(x0, y + 0.48 * u);
-        ctx.quadraticCurveTo(x0 + 0.2 * u, y + 0.24 * u, x0, y);
-        ctx.quadraticCurveTo(x0 - 0.2 * u, y - 0.24 * u, x0, y - 0.48 * u);
+    case 'heat': {
+      // The logo's waves, each stroke at its own width (they taper), never under 1 px. Drawn opaque
+      // in the white that globalAlpha would mix over the disc, under which the strokes' overlapping
+      // round caps would show.
+      const a = ctx.globalAlpha;
+      const rgb = [1, 3, 5].map(i => Math.round(255 * a + parseInt(color.slice(i, i + 2), 16) * a * (1 - a)));
+      ctx.globalAlpha = 1; ctx.strokeStyle = `rgb(${rgb.join(',')})`;
+      for (let i = 0; i < HEAT_SIGN.length; i += 5) {
+        const [x1, y1, x2, y2, w] = HEAT_SIGN.slice(i, i + 5);
+        ctx.beginPath(); ctx.moveTo(x + x1 * u / 100, y + y1 * u / 100); ctx.lineTo(x + x2 * u / 100, y + y2 * u / 100);
+        ctx.lineWidth = Math.max(1, w * u / 100); ctx.stroke();
       }
-      ctx.stroke(); break;
+      break;
+    }
     case 'cold':
       for (let i = 0; i < 3; i++) {
         const a = i * Math.PI / 3;
@@ -1231,7 +1277,7 @@ function drawList(title, items, sel, titleColor) {
     const it = items[i], y = cy + d * gap, big = d === 0;
     if (big) { rrect(44, y - 48, 366, 96, 48); ctx.fillStyle = K.sel; ctx.fill(); }
     const r = big ? 30 : 20, ix = big ? 96 : 116;
-    if (it.icon) icon(it.icon, ix, y, r, it.color || K.heat, big ? 1 : 0.5);
+    if (it.icon) icon(it.icon, ix, y, r, it.color || K.heat, big ? 1 : 0.5, it.bare);
     const lx = it.icon ? ix + r + 18 : 78, maxW = 400 - lx;
     if (big && it.sub) {
       txt(fit(it.label, 36, 600, maxW), lx, y - 14, 36, K.fg, 600, 'left');

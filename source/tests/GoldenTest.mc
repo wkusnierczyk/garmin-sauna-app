@@ -132,4 +132,10 @@ module GoldenTest {
         return true;
     }
 
+    (:test)
+    function theHeatIconIsTheSimulators(logger as Test.Logger) as Boolean {
+        same(Golden.HEAT_SIGN, Icons.HEAT_SIGN, "the heat icon's sign");
+        return true;
+    }
+
 }

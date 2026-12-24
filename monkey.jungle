@@ -18,6 +18,9 @@ project.typecheck = 3
 # under .dev/ or premium/. Name the directory explicitly.
 base.sourcePath = source
 
+# The public launcher icons (Lite's and Premium's), drawn by tools/launcher_icon.py's render.
+# Regenerate with make icons, which also redoes the development build's icons (dev.jungle), the
+# covers and the site's icons; the line the block records redoes these icons alone.
 # BEGIN generated launcher icon mapping -- garmin-graphics-generator
 # Launcher icon size is per device, not per device family.
 # Regenerate with: garmin-graphics-generator icons -R tools/launcher_icon.py --readme docs/graphics.md --readme-anchor 'Each supported product is mapped to the icon its device asks for'

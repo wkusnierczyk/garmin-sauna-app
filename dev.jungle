@@ -22,3 +22,68 @@ base.excludeAnnotations = $(base.excludeAnnotations);lite;store
 
 # The later directory wins, so the name is this build's. Then the build stamp, as in lite.jungle.
 base.resourcePath = $(base.resourcePath);premium/resources-base;dev/resources-base;dev/resources-stamp
+
+# The development build's launcher icons (#37): the public icon inverted, black waves on an orange
+# disc, to tell it from a store install in the launcher (Sauna Beta, being this build, has them too).
+# Drawn by tools/launcher_icon.py's render_dev into dev/resources-icon-<size>/. One entry per product,
+# appended after the one monkey.jungle gives it, so this build's resources-icon-<size> is the later
+# directory and its LauncherIcon wins. The entries are relative to this file's directory, which is how
+# monkeyc resolves them. No fallback of its own: a product that monkey.jungle maps and this block does
+# not would get the public icon, and make check-icons reports it as unmapped. Regenerate with
+# make icons, which redoes both builds' icons and the covers; the line the block records redoes this
+# build's icons alone.
+# BEGIN generated launcher icon mapping -- garmin-graphics-generator
+# Launcher icon size is per device, not per device family.
+# Regenerate with: garmin-graphics-generator icons -R tools/launcher_icon.py:render_dev --manifest manifest-dev.xml --jungle dev.jungle --icon-root dev --no-fallback-icon
+d2mach1.resourcePath = $(d2mach1.resourcePath);dev/resources-icon-60
+d2mach2.resourcePath = $(d2mach2.resourcePath);dev/resources-icon-65
+d2mach2pro.resourcePath = $(d2mach2pro.resourcePath);dev/resources-icon-65
+descentg2.resourcePath = $(descentg2.resourcePath);dev/resources-icon-60
+descentmk343mm.resourcePath = $(descentmk343mm.resourcePath);dev/resources-icon-60
+descentmk351mm.resourcePath = $(descentmk351mm.resourcePath);dev/resources-icon-60
+enduro3.resourcePath = $(enduro3.resourcePath);dev/resources-icon-40
+enduro4.resourcePath = $(enduro4.resourcePath);dev/resources-icon-40
+epix2.resourcePath = $(epix2.resourcePath);dev/resources-icon-60
+epix2pro42mm.resourcePath = $(epix2pro42mm.resourcePath);dev/resources-icon-60
+epix2pro47mm.resourcePath = $(epix2pro47mm.resourcePath);dev/resources-icon-60
+epix2pro51mm.resourcePath = $(epix2pro51mm.resourcePath);dev/resources-icon-60
+fenix7.resourcePath = $(fenix7.resourcePath);dev/resources-icon-40
+fenix7pro.resourcePath = $(fenix7pro.resourcePath);dev/resources-icon-40
+fenix7pronowifi.resourcePath = $(fenix7pronowifi.resourcePath);dev/resources-icon-40
+fenix7s.resourcePath = $(fenix7s.resourcePath);dev/resources-icon-40
+fenix7spro.resourcePath = $(fenix7spro.resourcePath);dev/resources-icon-40
+fenix7x.resourcePath = $(fenix7x.resourcePath);dev/resources-icon-40
+fenix7xpro.resourcePath = $(fenix7xpro.resourcePath);dev/resources-icon-40
+fenix7xpronowifi.resourcePath = $(fenix7xpronowifi.resourcePath);dev/resources-icon-40
+fenix843mm.resourcePath = $(fenix843mm.resourcePath);dev/resources-icon-60
+fenix847mm.resourcePath = $(fenix847mm.resourcePath);dev/resources-icon-65
+fenix8pro47mm.resourcePath = $(fenix8pro47mm.resourcePath);dev/resources-icon-65
+fenix8solar47mm.resourcePath = $(fenix8solar47mm.resourcePath);dev/resources-icon-40
+fenix8solar51mm.resourcePath = $(fenix8solar51mm.resourcePath);dev/resources-icon-40
+fenix943mm.resourcePath = $(fenix943mm.resourcePath);dev/resources-icon-60
+fenix947mm.resourcePath = $(fenix947mm.resourcePath);dev/resources-icon-65
+fenix9pro43mm.resourcePath = $(fenix9pro43mm.resourcePath);dev/resources-icon-60
+fenix9pro47mm.resourcePath = $(fenix9pro47mm.resourcePath);dev/resources-icon-65
+fenix9pro51mm.resourcePath = $(fenix9pro51mm.resourcePath);dev/resources-icon-65
+fenix9prosolar47mm.resourcePath = $(fenix9prosolar47mm.resourcePath);dev/resources-icon-40
+fenix9prosolar51mm.resourcePath = $(fenix9prosolar51mm.resourcePath);dev/resources-icon-40
+fenixe.resourcePath = $(fenixe.resourcePath);dev/resources-icon-60
+fr165.resourcePath = $(fr165.resourcePath);dev/resources-icon-54
+fr165m.resourcePath = $(fr165m.resourcePath);dev/resources-icon-54
+fr170.resourcePath = $(fr170.resourcePath);dev/resources-icon-54
+fr170m.resourcePath = $(fr170m.resourcePath);dev/resources-icon-54
+fr255m.resourcePath = $(fr255m.resourcePath);dev/resources-icon-40
+fr265.resourcePath = $(fr265.resourcePath);dev/resources-icon-60
+fr265s.resourcePath = $(fr265s.resourcePath);dev/resources-icon-60
+fr57042mm.resourcePath = $(fr57042mm.resourcePath);dev/resources-icon-54
+fr57047mm.resourcePath = $(fr57047mm.resourcePath);dev/resources-icon-65
+fr70.resourcePath = $(fr70.resourcePath);dev/resources-icon-54
+fr955.resourcePath = $(fr955.resourcePath);dev/resources-icon-40
+fr965.resourcePath = $(fr965.resourcePath);dev/resources-icon-65
+fr970.resourcePath = $(fr970.resourcePath);dev/resources-icon-65
+instinct3amoled45mm.resourcePath = $(instinct3amoled45mm.resourcePath);dev/resources-icon-60
+instinct3amoled50mm.resourcePath = $(instinct3amoled50mm.resourcePath);dev/resources-icon-60
+marq2.resourcePath = $(marq2.resourcePath);dev/resources-icon-60
+marq2aviator.resourcePath = $(marq2aviator.resourcePath);dev/resources-icon-60
+marq3.resourcePath = $(marq3.resourcePath);dev/resources-icon-65
+# END generated launcher icon mapping
