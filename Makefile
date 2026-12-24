@@ -92,6 +92,9 @@ override BETA_ID := c13e1b06-8335-42bd-a2d4-82cfc33cdce8
 # bundle is named for a version the log has not given.
 override BETA_TYPED = $(eval override BETA_TYPED := $(shell python3 tools/beta_version.py "$(APP_VERSION)"))$(BETA_TYPED)
 BETA_EXPORT = $(EXPORT_DIR)/SaunaBeta-$(BETA_TYPED).iq
+# Never in a recipe's environment: a BETA_TYPED inherited from the environment would stay exported,
+# and make would work it out for every target's commands.
+unexport BETA_TYPED BETA_EXPORT
 # The About page shows the version installed on the watch and the commit it was built from, and
 # an app can read neither for itself. So every build first writes both into a string resource,
 # which the edition's jungle puts after the fallbacks in resources/strings. The commit, not the
