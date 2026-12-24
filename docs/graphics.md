@@ -30,6 +30,12 @@ compares every icon, cover and site icon with its drawing, and the watch simulat
 (`LOGO_WAVES` in `design/simulations/watch.html`, which draws the public icon in its activity list) with
 `WAVES`.
 
+One public icon serves every device. The system's activity list shows each built-in activity as a
+coloured glyph on no ground, on the older interface (fēnix 7, epix Pro, as on the owner's epix) and on
+the newer one (fēnix 8, Forerunner 965) alike. It shows an app's launcher icon as the bitmap is, so
+orange waves on no ground sit among them. Every device in the manifests belongs to those families. The
+simulator's list draws the other activities the same way.
+
 The app's own heat icon, on the heat notice, in the lists of programs and phases and on the session
 banner, is the same waves laid out as the `dev` drawing, but white on the heat-orange disc, so that it
 stays one of the set with cold and rest. The watch draws it as 24 straight strokes, each three of a
