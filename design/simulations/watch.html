@@ -634,14 +634,17 @@ function sensorTick(h) {
   }
 }
 
+// The system's activity list draws each activity as a coloured glyph on no ground, on the older
+// interface (fēnix 7, epix Pro) and the newer (fēnix 8, Forerunner 965) alike; a Connect IQ app's
+// launcher icon is its bitmap as it is. Every device in the manifest is of those families.
 const ACTS = [
-  { label: 'Run', icon: 'run', color: '#3FA9F5' },
-  { label: 'Bike', icon: 'bike', color: '#3FA9F5' },
-  { label: 'Hike', icon: 'hike', color: '#5ED38A' },
+  { label: 'Run', icon: 'run', color: '#3FA9F5', bare: true },
+  { label: 'Bike', icon: 'bike', color: '#3FA9F5', bare: true },
+  { label: 'Hike', icon: 'hike', color: '#5ED38A', bare: true },
   { label: 'Sauna', icon: 'launcher', color: K.heat, app: true },
-  { label: 'Strength', icon: 'strength', color: '#B38CFF' },
-  { label: 'Pool Swim', icon: 'swim', color: '#3FA9F5' },
-  { label: 'Breathwork', icon: 'breath', color: '#5ED38A' },
+  { label: 'Strength', icon: 'strength', color: '#B38CFF', bare: true },
+  { label: 'Pool Swim', icon: 'swim', color: '#3FA9F5', bare: true },
+  { label: 'Breathwork', icon: 'breath', color: '#5ED38A', bare: true },
 ];
 
 const LISTS = {
@@ -1163,15 +1166,16 @@ function launcherIcon(x, y, r, alpha) {
   ctx.restore();
 }
 
-function icon(kind, x, y, r, color, alpha) {
+// A white glyph on a coloured disc (the app's own menus), or, bare, the glyph alone in the colour and
+// larger, filling about what the launcher icon fills (the system's activity list).
+function icon(kind, x, y, r, color, alpha, bare) {
   if (kind === 'launcher') { launcherIcon(x, y, r, alpha); return; }
   ctx.save();
   ctx.globalAlpha = alpha == null ? 1 : alpha;
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#ffffff'; ctx.fillStyle = '#ffffff';
-  ctx.lineWidth = Math.max(2, r * 0.13); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const u = r;
+  const u = bare ? r * 1.5 : r, ink = bare ? color : '#ffffff';
+  if (!bare) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = ink; ctx.fillStyle = ink;
+  ctx.lineWidth = Math.max(2, u * 0.13); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath();
   switch (kind) {
     case 'heat': {
@@ -1273,7 +1277,7 @@ function drawList(title, items, sel, titleColor) {
     const it = items[i], y = cy + d * gap, big = d === 0;
     if (big) { rrect(44, y - 48, 366, 96, 48); ctx.fillStyle = K.sel; ctx.fill(); }
     const r = big ? 30 : 20, ix = big ? 96 : 116;
-    if (it.icon) icon(it.icon, ix, y, r, it.color || K.heat, big ? 1 : 0.5);
+    if (it.icon) icon(it.icon, ix, y, r, it.color || K.heat, big ? 1 : 0.5, it.bare);
     const lx = it.icon ? ix + r + 18 : 78, maxW = 400 - lx;
     if (big && it.sub) {
       txt(fit(it.label, 36, 600, maxW), lx, y - 14, 36, K.fg, 600, 'left');
