@@ -1,0 +1,8 @@
+# The store beta's uploads, Sauna Beta (docs/development.md, "The store beta"): one a line, the
+# version as typed, then the commit the bundle was built from (on its About page).
+#
+# The store refuses a version it has already seen, so each upload needs a new one. make beta
+# (tools/beta_version.py) names the bundle by the next: X.Y.Z.N-beta, X.Y.Z the development
+# manifest's version and N counting its uploads from 1, a bare X.Y.Z-beta counting as 0.
+# Add the line once the upload is done.
+0.1.0-beta  41c1864

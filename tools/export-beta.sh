@@ -28,8 +28,8 @@
 #
 # Usage, through the Makefile:
 #   SDK_BIN=... DEV_KEY=... MANIFEST=manifest-dev.xml BETA_ID=<uuid> APP_VERSION=0.1.0 \
-#   JUNGLES="monkey.jungle;dev.jungle" EXPORT_OPTS="-e -r -w" APP_COMMIT=<commit> \
-#   STAMP=dev/resources-stamp/strings/stamp.xml tools/export-beta.sh export/SaunaBeta-0.1.0-beta.iq
+#   BETA_TYPED=0.1.0.1-beta JUNGLES="monkey.jungle;dev.jungle" EXPORT_OPTS="-e -r -w" APP_COMMIT=<commit> \
+#   STAMP=dev/resources-stamp/strings/stamp.xml tools/export-beta.sh export/SaunaBeta-0.1.0.1-beta.iq
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -46,7 +46,7 @@ fi
 output="$1"
 case "$(basename "$output")" in
     SaunaBeta-*-beta.iq) ;;
-    *) echo "The beta bundle is named SaunaBeta-<version>-beta.iq, not $output" >&2; exit 2 ;;
+    *) echo "The beta bundle is named SaunaBeta-<X.Y.Z.N>-beta.iq, not $output" >&2; exit 2 ;;
 esac
 # The previous beta bundle goes first, before anything can fail: a run that stops part way must
 # not leave it at the path that gets uploaded, where it would pass for this run's.
@@ -56,6 +56,15 @@ rm -f "$output"
 : "${MANIFEST:?MANIFEST is not set}"
 : "${BETA_ID:?BETA_ID is not set}"
 : "${APP_VERSION:?APP_VERSION is not set}"
+: "${BETA_TYPED:?BETA_TYPED is not set}"
+# The bundle is named by the version typed at its upload (tools/beta_version.py), which starts with
+# the development build's version: a name that says otherwise would have the wrong one typed.
+case "$BETA_TYPED" in
+    "$APP_VERSION".*-beta) ;;
+    *) echo "The typed version $BETA_TYPED is not $APP_VERSION.N-beta" >&2; exit 2 ;;
+esac
+[ "$(basename "$output")" = "SaunaBeta-$BETA_TYPED.iq" ] ||
+    { echo "The beta bundle for $BETA_TYPED is SaunaBeta-$BETA_TYPED.iq, not $output" >&2; exit 2; }
 : "${JUNGLES:?JUNGLES is not set}"
 : "${EXPORT_OPTS:?EXPORT_OPTS is not set}"
 : "${APP_COMMIT:?APP_COMMIT is not set}"
@@ -174,5 +183,6 @@ echo "tools/check-dev-leak.py: $(grep -c '^  OK' "$work/leak.log") checks passed
 mv "$staged" "$output"
 echo "Beta export complete: $output"
 echo "  application id  $BETA_ID (the store beta, $BETA_NAME)"
-echo "  version         $APP_VERSION, typed at upload as $APP_VERSION-beta"
+echo "  version         $APP_VERSION, typed at upload as $BETA_TYPED"
+echo "                  then add \"$BETA_TYPED  $APP_COMMIT\" to store/beta/uploads.txt"
 echo "  commit          $APP_COMMIT, on its About page"
