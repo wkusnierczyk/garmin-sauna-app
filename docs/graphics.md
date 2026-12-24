@@ -148,9 +148,10 @@ output, not a resized copy.
 
 `tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, since another version of
 any of them can change the picture; so the same screens give the same file, byte for byte. It runs
-through [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads it on the first run: only uv has to be
-installed. `make check-ghg` checks that it runs, as `make screens` does before it captures anything. After
-a change of a pin or of the layout, look at the hero before committing it.
+through [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads it on the first run, and a Python of
+3.12 or newer if the machine has none: only uv has to be installed. `make check-ghg` checks that it runs,
+as `make screens` does before it captures anything. After a change of a pin or of the layout, look at the
+hero before committing it.
 
 ## The site
 

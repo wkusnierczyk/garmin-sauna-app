@@ -71,10 +71,12 @@ PREVIEW_SIZE, PREVIEW_GROUND, PREVIEW_HEIGHT = (1200, 630), (24, 24, 24), 560
 
 # The hero generator, pinned, with what its warp runs on: it asks only for Pillow>=10.1 and
 # numpy>=1.24, and another version of any of the three can change the picture. Bump them on purpose,
-# and look at the heroes before committing them.
+# and look at the heroes before committing them. The Python is named because these pins need 3.12 or
+# newer, and uv would otherwise start from the machine's default, however old, and fail; it fetches one
+# if there is none.
 GHG_VERSION = '0.2.1'
 GHG_WITH = ('pillow==13.0.0', 'numpy==2.5.5')
-GHG = ['uvx', '--from', f'garmin-hero-generator=={GHG_VERSION}',
+GHG = ['uvx', '--python', '>=3.12', '--from', f'garmin-hero-generator=={GHG_VERSION}',
        *(arg for pin in GHG_WITH for arg in ('--with', pin)), 'ghg']
 # Five watches in a shallow arc on white, the middle one the nearest (the owner's choice, #41).
 HERO_LAYOUT = '5a-white'
