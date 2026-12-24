@@ -164,7 +164,7 @@ EXPORT_FLAGS := $(EXPORT_OPTS) -y "$(DEV_KEY)" -f "$(JUNGLES)"
 .PHONY: all build sim run test sideload export beta fonts font-sources check-fonts icons check-icons \
         screens mip check-mip check-palettes rated check-rated programs check-programs replay golden check-golden \
         check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak test-beta-version check-release test-release test-sideload \
-        check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator clean help check-help
+        check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator check-ghg clean help check-help
 
 ## The default: build [DEVICE EDITION DEV_KEY]
 all: build
@@ -493,11 +493,18 @@ check-icons:
 	@echo "Checking the icons' pixels against the renderer..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
+# The hero generator, ghg (wkusnierczyk/garmin-hero-generator), which draws the store heroes. Its
+# version is pinned in tools/make-screens.py, with its Pillow's and numpy's, as all three decide the
+# pixels; uv's uvx runs it, so nothing is installed beforehand. make screens checks it before capturing.
+## Check that the pinned hero generator runs, for screens (needs uv; the first run downloads it) [GRAPHICS_PYTHON]
+check-ghg:
+	@"$(GRAPHICS_PYTHON)" tools/make-screens.py --check-ghg
+
 # The app's own screens, posed by capture/ and captured in the tester image, so nothing opens on
-# the desktop. The AMOLED capture also gives Lite's store gallery and the site's pictures, the MIP
-# one the site's MIP screen (docs/graphics.md). Rerun it whenever what a screen draws changes: no
-# check can tell.
-## Capture every screen on one AMOLED and one MIP watch into docs/images, with Lite's store gallery and the site's pictures (needs Docker) [GRAPHICS_PYTHON]
+# the desktop. The AMOLED capture also gives Lite's store gallery and hero, the hero's smaller copy
+# for the README and the site's pictures, the MIP one the site's MIP screen (docs/graphics.md). Rerun
+# it whenever what a screen draws changes: no check can tell.
+## Capture every screen on one AMOLED and one MIP watch into docs/images, with Lite's store gallery and hero and the site's pictures (needs Docker and uv) [GRAPHICS_PYTHON]
 screens:
 	$(require_graphics_tool)
 	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm docs/images/screens-amoled.png --gallery

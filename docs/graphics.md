@@ -106,8 +106,8 @@ Each supported product is mapped to the icon its device asks for:
 `docs/images/screens-amoled.png` and `screens-mip.png` show every screen on the epix Pro (Gen 2) 47 mm and
 on the fēnix 7X, drawn by the app itself from made-up sessions. `make screens` captures them in the
 tester image, so it needs Docker and nothing opens on the desktop. No check can tell that they are out
-of date: rerun it after any change to what a screen draws. It also writes the store gallery and the
-site's pictures (below) from the same two captures.
+of date: rerun it after any change to what a screen draws. It also writes the store gallery, the hero
+and the site's pictures (below) from the same two captures.
 
 ![The screens on the fēnix 7X](images/screens-mip.png)
 
@@ -120,17 +120,38 @@ Lite's, in `store/lite/graphics/`, beside its texts, as the family keeps them. P
 | `SaunaCover.png` | the store cover, the `cover` drawing (above) at 500 x 500, at most 300 KB; Sauna Beta is uploaded with it too | `make icons` (`tools/launcher_icon.py cover`), checked by `make check-icons` |
 | `Sauna1.png` to `Sauna5.png` | the gallery: watch renders 200 px wide, on white, of the epix Pro (Gen 2) 47 mm | `make screens` (`tools/make-screens.py --gallery`) |
 | `SaunaCapture.png` | the third picture's screen, 416 x 416, nothing composited | `make screens` |
+| `SaunaHero.png` | the hero, 1440 x 720, the one size the store takes: the gallery's five screens on five epix Pro (Gen 2) 47 mm watches, on white | `make screens`, through `ghg` (below) |
+| `SaunaHero-small.png` | the same, 900 x 450: the README's banner, not uploaded | `make screens`, through `ghg` |
 
 The gallery shows what a buyer should see, in this order: the first screen, Tracker or Program; the
 Classic Finnish program; a sauna step under way, with the heart rate, its zone and the ring; the pause
 menu, Resume and End; and a session's summary. They are Lite's screens: the capture build leaves
 out `(:premium)`, as Lite does. They are poses 0, 2, 5, 10 and 12 of `capture/Capture.mc`
-(`GALLERY` in `tools/make-screens.py`), taken from the AMOLED capture alone, as the family's galleries
+(`EDITIONS` in `tools/make-screens.py`), taken from the AMOLED capture alone, as the family's galleries
 are. They are the app's own drawing, never an image model's.
 
 | ![Tracker or Program](images/Sauna1.webp) | ![A program](images/Sauna2.webp) | ![A step under way](images/Sauna3.webp) |
 |:-:|:-:|:-:|
 | ![Paused](images/Sauna4.webp) | ![The summary](images/Sauna5.webp) | |
+
+### The hero
+
+![The hero](../store/lite/graphics/SaunaHero.png)
+
+The family's hero generator, `ghg`
+([`garmin-hero-generator`](https://github.com/wkusnierczyk/garmin-hero-generator)), makes it. The watches
+are a picture with blank screens, drawn once by an image model; `ghg` fills each with one of the app's
+raw screens, by perspective warp. The layout is `5a-white`, five watches in a shallow arc, and the
+screens are the gallery's in its order from left to right, so the step under way is in the centre, the
+nearest. It carries no name and no icon: the cover has the logo. Each of the two sizes is `ghg`'s own
+output, not a resized copy.
+
+`tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, since another version of
+any of them can change the picture; so the same screens give the same file, byte for byte. It runs
+through [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads it on the first run, and a Python of
+3.12 or newer if the machine has none: only uv has to be installed. `make check-ghg` checks that it runs,
+as `make screens` does before it captures anything. After a change of a pin or of the layout, look at the
+hero before committing it.
 
 ## The site
 

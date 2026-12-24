@@ -16,7 +16,7 @@ make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.i
 make beta                        # the development build's store beta, export/SaunaBeta-<X.Y.Z.N>-beta.iq
 make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
-make screens                     # every screen, the store gallery and the site's pictures (Docker)
+make screens                     # every screen, the store gallery and hero, the site's pictures (Docker, uv)
 make check                       # the consistency checks that need only Python
 make check-store                 # nothing of the development build is in a store build
 ```
@@ -87,7 +87,7 @@ tests run the same sessions through the app and compare. A change of behaviour g
 first. Never put the app's own output into `Golden.mc`.
 
 `make screens` poses every screen (`capture/`) and captures it on one AMOLED and one MIP watch, in a
-container, and writes Lite's store gallery and the site's pictures from the captures
+container, and writes Lite's store gallery and hero and the site's pictures from the captures
 ([`graphics.md`](graphics.md)). Rerun it when a screen changes.
 
 ## The development build's instruments

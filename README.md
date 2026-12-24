@@ -3,6 +3,8 @@
 A Garmin Connect IQ app for sauna, cold plunge and contrast sessions, and a companion web app that
 turns the recorded sessions into history, statistics, programs and insights.
 
+![Sauna on five epix Pro watches: Tracker or Program, a program, a step under way, paused, and the summary](store/lite/graphics/SaunaHero-small.png)
+
 **Status: the watch app is being built.** There is no app to install from the store yet, and no
 companion.
 
