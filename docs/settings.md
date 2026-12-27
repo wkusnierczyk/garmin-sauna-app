@@ -1,7 +1,7 @@
 # Settings
 
 In Garmin Connect, under the app's settings, and on the watch: hold UP in any of the app's lists, before
-a session. There, START steps to the next value. Each edition has its own: Lite, the free one, has two
+a session. There, START steps to the next value. Each edition has its own: Lite, the free one, has three
 settings and fixes the others at the values in the last column; Premium has them all.
 
 | Setting | Values | At first | Lite |
@@ -15,6 +15,7 @@ settings and fixes the others at the values in the last column; Premium has them
 | Your usual sauna | Finnish; Finnish, löyly; steam; infrared. Written into the activity in Tracker mode | Finnish | none: Lite records nothing |
 | Its temperature | 30 to 120 °C. Written into the activity in Tracker mode, as stated | 85 °C | none: Lite records nothing |
 | Record as | other; cardio. Cardio may count towards training load | other | none: Lite records nothing |
+| Font | Sauuna; Barlow, narrower, so more fits on a line ([`docs/fonts.md`](fonts.md)). The app's own screens; the settings menus keep the watch's font | Sauuna | a setting |
 | Programs | which of the ten built-in programs are listed, at most eight | the first five | the first five, the only ones Lite has |
 
 The phone takes any number in a range. The watch steps by five through the usual part of it: 140 to
@@ -29,9 +30,9 @@ on from either, and it is not said again.
 
 ## Lite
 
-Lite's menu on the watch is Watch, Warn at and About, and its settings in Garmin Connect are Watch and
-Warn at. It records no activity: a session's pause menu offers Resume and End, and End shows the
-summary, on the watch only. Nothing of the session is kept once the summary is left
+Lite's menu on the watch is Watch, Warn at, Font and About, and its settings in Garmin Connect are
+Watch, Warn at and Font. It records no activity: a session's pause menu offers Resume and End, and End
+shows the summary, on the watch only. Nothing of the session is kept once the summary is left
 ([`docs/privacy.md`](privacy.md)).
 
 ## Premium
