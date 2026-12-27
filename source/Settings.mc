@@ -3,8 +3,8 @@ import Toybox.Lang;
 
 // The settings (design/design.md §8), read from the app's properties, each held to its range.
 //
-// Lite has two of them, wear and warnAt, without a level of the wearer's own; the others keep
-// their defaults, fixed. Premium reads them all (readPremium), and declares their properties in
+// Lite has three of them, wear, warnAt, without a level of the wearer's own, and font; the others
+// keep their defaults, fixed. Premium reads them all (readPremium), and declares their properties in
 // premium/resources-base.
 class Settings {
 
@@ -31,6 +31,13 @@ class Settings {
         CARDIO
     }
 
+    // The typefaces of the app's own screens (§5.7): Sauuna, or Narrow (Barlow Semi Condensed and
+    // Inconsolata).
+    enum {
+        SAUUNA,
+        NARROW
+    }
+
     // The programs Lite lists: the first five built-in ones, the only ones it has.
     static const LITE_PROGRAMS = [0, 1, 2, 3, 4] as Array<Number>;
 
@@ -44,17 +51,19 @@ class Settings {
     var saunaTemp as Number = 85;       // °C, stated
     var recordAs as Number = GENERIC;
     var programs as Array<Number> = LITE_PROGRAMS;  // the built-in programs listed, by index
+    var font as Number = SAUUNA;
 
     function initialize() {
         read(Edition.isPremium());
     }
 
-    // Lite's two settings, and Lite's fixed values for the others; with premium, Premium's read in
+    // Lite's three settings, and Lite's fixed values for the others; with premium, Premium's read in
     // their place. Lite's Warn at offers off, zone 5 and the max heart rate: a level of the wearer's
     // own reads as the default, as any value out of range does.
     function read(premium as Boolean) as Void {
         wear = PropertyUtils.getChoice("wear", WRIST, 2);
         warnAt = PropertyUtils.getChoice("warnAt", Zones.WARN_ZONE_5, 3);
+        font = PropertyUtils.getChoice("font", SAUUNA, 2);
         zoneSource = WATCH_ZONES;
         maxHr = 0;
         warnBpm = 165;

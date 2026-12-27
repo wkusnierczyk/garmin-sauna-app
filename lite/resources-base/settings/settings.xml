@@ -2,7 +2,7 @@
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
     <!-- Lite's settings in Garmin Connect (design/design.md §8), in the order of the watch's own menu
-         (source/SettingsMenu.mc): Watch, and Warn at without a level of your own. Lite's alone, on
+         (source/SettingsMenu.mc): Watch, Warn at without a level of your own, and Font. Lite's alone, on
          no other build's resource path: Premium's are in premium/resources-base. -->
     <setting propertyKey="@Properties.wear" title="@Strings.SettingWear">
         <settingConfig type="list">
@@ -15,6 +15,12 @@
             <listEntry value="0">@Strings.WarnOff</listEntry>
             <listEntry value="1">@Strings.WarnZone5</listEntry>
             <listEntry value="2">@Strings.WarnMax</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.font" title="@Strings.SettingFont">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.FontSauuna</listEntry>
+            <listEntry value="1">@Strings.FontNarrow</listEntry>
         </settingConfig>
     </setting>
 

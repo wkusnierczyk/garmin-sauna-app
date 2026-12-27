@@ -10,7 +10,7 @@ import Toybox.Lang;
 // Premium's programs have a menu of their own (premium/source/ProgramsMenu.mc); About comes last.
 // A setting added to one goes to the other in the same change (design/design.md §8).
 //
-// Lite's rows are Watch and Warn at. Premium's (:premium) declarations add the others; in the
+// Lite's rows are Watch, Warn at and Font. Premium's (:premium) declarations add the others; in the
 // development build they do so when its switch is on Premium.
 module SettingsMenu {
 
@@ -19,7 +19,8 @@ module SettingsMenu {
     function liteRows() as Array<[String, ResourceId]> {
         return [
             ["wear", Rez.Strings.SettingWear],
-            ["warnAt", Rez.Strings.SettingWarnAt]
+            ["warnAt", Rez.Strings.SettingWarnAt],
+            ["font", Rez.Strings.SettingFont]
         ] as Array<[String, ResourceId]>;
     }
 
@@ -35,6 +36,8 @@ module SettingsMenu {
                 return [Rez.Strings.WearWrist, Rez.Strings.WearStrap] as Array<ResourceId>;
             case "warnAt":
                 return [Rez.Strings.WarnOff, Rez.Strings.WarnZone5, Rez.Strings.WarnMax] as Array<ResourceId>;
+            case "font":
+                return [Rez.Strings.FontSauuna, Rez.Strings.FontNarrow] as Array<ResourceId>;
         }
         return null;
     }
@@ -47,7 +50,7 @@ module SettingsMenu {
 
     (:lite)
     function value(key as String, s as Settings) as Number {
-        return key.equals("wear") ? s.wear : s.warnAt;
+        return key.equals("wear") ? s.wear : (key.equals("font") ? s.font : s.warnAt);
     }
 
     // What select sets the row to.
@@ -109,6 +112,7 @@ module SettingsMenu {
             ["defaultSaunaType", Rez.Strings.SettingSaunaType],
             ["defaultSaunaTemp", Rez.Strings.SettingSaunaTemp],
             ["recordAs", Rez.Strings.SettingRecordAs],
+            ["font", Rez.Strings.SettingFont],
             [PROGRAMS, Rez.Strings.SettingPrograms]
         ] as Array<[String, ResourceId]>;
     }
@@ -151,6 +155,8 @@ module SettingsMenu {
                 return s.saunaType;
             case "defaultSaunaTemp":
                 return s.saunaTemp;
+            case "font":
+                return s.font;
             case PROGRAMS:
                 return s.programs.size();
         }
