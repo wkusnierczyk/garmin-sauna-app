@@ -235,6 +235,14 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
           <p class="hint">Off wrist, the strap's ANT+ signal drops while you are under water, so the cold phase shows no heart rate. Before the first session on the wrist, the watch says what Garmin rates it for.</p>
           <button type="button" class="tool" id="notice-again">Show the notice again</button>
         </div>
+        <div class="field">
+          <span id="lbl-marker">Program screen's marker (mock option)</span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbl-marker">
+            <input type="radio" name="marker" id="marker-bar" value="bar"><label for="marker-bar">Bar</label>
+            <input type="radio" name="marker" id="marker-triangle" value="triangle"><label for="marker-triangle">Triangle</label>
+          </div>
+          <p class="hint">Under the timeline, the step in the first row: a red bar under its segment, or a red triangle pointing at the segment's centre. Not a setting: pick one.</p>
+        </div>
       </section>
 
       <section class="card" aria-labelledby="h-zones">
@@ -356,7 +364,7 @@ const KEYMAP = { q: 'LIGHT', w: 'UP', s: 'DOWN', o: 'START', l: 'BACK', arrowup:
 // ---------- settings ----------
 const STORE = 'sauna-watch-sim-v1';
 const cfg = { speed: '10', wear: 'wrist', maxHr: 175, response: 'typical', warnAt: 'z5', warnBpm: 165, zoneBar: 'cumulative', noticed: false,
-  edition: 'lite', zoneSource: 'watch', ownMax: 0, saunaType: 'finnish', saunaTemp: 85, recordAs: 'generic', listed: [0, 1, 2, 3, 4] };
+  edition: 'lite', zoneSource: 'watch', ownMax: 0, saunaType: 'finnish', saunaTemp: 85, recordAs: 'generic', listed: [0, 1, 2, 3, 4], marker: 'bar' };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (_) {}
 function saveCfg() { try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch (_) {} }
 // ---------- editions ----------
@@ -1338,11 +1346,16 @@ function drawProgDetail() {
   txt(fit(p.name, 34, 600, 300), C, 80, 34, K.fg, 600);
   txt(`${p.rounds} rounds · ${fmtMin(p.total)}`, C, 116, 24, K.dim, 500);
   timeline(p.steps, 77, 144, 300, 12);
-  // At least 16 wide, centred on its segment and kept under the timeline, so a minute's step shows too.
-  const seg = timelineSpan(p.steps, 77, 300, S.stepScroll), mw = Math.max(16, seg.w);
-  const mx = Math.min(77 + 300 - mw, Math.max(77, seg.x + seg.w / 2 - mw / 2));
+  // The marker, a mock option (#44): a bar under the segment, at least 16 wide, centred on it and kept under
+  // the timeline, so a minute's step shows too; or a triangle pointing up at the segment's centre.
+  const seg = timelineSpan(p.steps, 77, 300, S.stepScroll), mid = seg.x + seg.w / 2;
   ctx.fillStyle = K.bad;
-  ctx.fillRect(mx, 162, mw, 5);
+  if (cfg.marker === 'triangle') {
+    ctx.beginPath(); ctx.moveTo(mid, 160); ctx.lineTo(mid + 8, 173); ctx.lineTo(mid - 8, 173); ctx.closePath(); ctx.fill();
+  } else {
+    const mw = Math.max(16, seg.w), mx = Math.min(77 + 300 - mw, Math.max(77, mid - mw / 2));
+    ctx.fillRect(mx, 162, mw, 5);
+  }
   const rows = 3, y0 = 224, dy = 66, left = 80, right = 374;
   for (let k = 0; k < rows; k++) {
     const i = S.stepScroll + k, st = p.steps[i];
@@ -1726,7 +1739,7 @@ function renderWarn() {
     ? `Starts at ${thr} bpm, stops below ${thr - HR_HYST}. While on, the watch vibrates every few seconds and the screen flashes red.`
     : 'No heart rate warning.';
 }
-for (const name of ['edition', 'speed', 'wear', 'response', 'warnAt', 'zoneBar']) {
+for (const name of ['edition', 'speed', 'wear', 'response', 'warnAt', 'zoneBar', 'marker']) {
   for (const inp of document.querySelectorAll(`input[name="${name}"]`)) {
     inp.checked = cfg[name] === inp.value;
     inp.addEventListener('change', () => {
