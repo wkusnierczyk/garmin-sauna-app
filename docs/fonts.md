@@ -1,20 +1,41 @@
 # Fonts
 
-Two typefaces, both under the SIL Open Font License, taken from Google Fonts at the commit the
-`Makefile` pins (`make font-sources`), with their licences beside them in `resources/fonts`.
+Two sets of fonts, by the Font setting ([`settings.md`](settings.md)), in both editions: **Sauuna**,
+the default, and **Barlow**. They draw the app's own screens; the settings menus are the watch's and
+keep its font. Only the chosen set is loaded. Every typeface is under the SIL Open Font License, its
+licence beside it in `resources/fonts`.
 
-| Typeface | Draws | Why |
-|:--|:--|:--|
-| [Barlow Semi Condensed](https://github.com/jpt/barlow) SemiBold | labels | the simulator's label typeface; narrow, so a label fits beside its value |
-| [Inconsolata](https://github.com/googlefonts/Inconsolata) Bold | the timers, the heart rate and the totals | monospaced, so digits never shift as they tick. Every glyph is half an em wide, as the simulator's Ubuntu Mono is, so the simulator's layout holds |
+| Set | Typeface | Draws | Why |
+|:--|:--|:--|:--|
+| Sauuna | [Sauuna](https://github.com/wkusnierczyk/sauuna) 0.1.0 Regular | labels and numbers | made for reading a watch through fog: a tall x-height, open counters, strokes of one width. Its figures are tabular, so digits never shift as they tick |
+| Barlow | [Barlow Semi Condensed](https://github.com/jpt/barlow) SemiBold | labels | narrow, so a label fits beside its value |
+| Barlow | [Inconsolata](https://github.com/googlefonts/Inconsolata) Bold | the timers, the heart rate and the totals | monospaced, so digits never shift as they tick. Every glyph is half an em wide, as the simulator's Ubuntu Mono is, so the simulator's layout holds |
 
-The simulator's Ubuntu Mono is a stand-in (`design/design.md` §5.7): its licence is not the OFL.
+The simulator draws Sauuna from its WOFF2, and stands in for the Barlow set with Barlow Semi Condensed and
+Ubuntu Mono, whose licence is not the OFL (`design/design.md` §5.7).
+
+`make font-sources` downloads them again: Barlow Semi Condensed and Inconsolata from Google Fonts at
+the commit the `Makefile` pins (`GOOGLE_FONTS_COMMIT`), each file held to its SHA-256; Sauuna from its
+release on GitHub, `Sauuna-0.1.0.zip`, held to its SHA-256 (`SAUUNA_VERSION`, `SAUUNA_SHA256`).
+
+**Sauuna's bitmaps keep its name.** The bitmaps are converted from Sauuna 0.1.0, a modified version
+under its OFL, and keep the reserved name Sauuna by permission of its copyright holder, the app's
+owner (2026-12-27, #33).
+
+**Sauuna has 89 characters**: `A` to `Z`, `a` to `z`, `Ä Ö Ü ä ö ü`, the figures and 20 marks. Each
+Sauuna font has its Barlow twin's glyphs less those it lacks (`@ © å é ø`), and every string and
+built-in program keeps to the glyphs of both sets. About's credit names Sauuna's author, whose `ł` and
+`ś` Sauuna 0.1.0 does not have, so it draws in Barlow's small label font whichever set is chosen; that
+font alone has them.
 
 ## Sizes
 
 Each font's size is a share of the screen's width. `resources/fonts/fonts.xml` states it in pixels
 at the reference resolution, 416 x 416, the epix Pro (Gen 2) 47 mm's, and `garmin-font-scaler`
-derives every other.
+derives every other. Sauuna's fonts have their Barlow twins' sizes, as the simulator draws them: its
+capitals stand as tall as Barlow's (0.7 em), and its figures, 13 % wider than Inconsolata's, still fit
+every layout (the ticking timer and the heart rate are measured, not fixed), checked by their ink on the
+round screen at 416 and 280 px.
 
 <!-- fonts.md: start -->
 
@@ -27,13 +48,13 @@ derives every other.
 | Number medium        | Inconsolata bold             |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
 | Number long          | Inconsolata bold             |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
 | Number large         | Inconsolata bold             |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
-| Sauuna label small   | Loyly regular                |                21 |                12 |                13 |                14 |                18 |                20 |                23 |                24 |
-| Sauuna label medium  | Loyly regular                |                26 |                15 |                16 |                18 |                22 |                24 |                28 |                29 |
-| Sauuna label large   | Loyly regular                |                33 |                19 |                21 |                22 |                29 |                31 |                36 |                37 |
-| Sauuna number small  | Loyly regular                |                28 |                16 |                18 |                19 |                24 |                26 |                31 |                31 |
-| Sauuna number medium | Loyly regular                |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
-| Sauuna number long   | Loyly regular                |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
-| Sauuna number large  | Loyly regular                |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
+| Sauuna label small   | Sauuna regular               |                21 |                12 |                13 |                14 |                18 |                20 |                23 |                24 |
+| Sauuna label medium  | Sauuna regular               |                26 |                15 |                16 |                18 |                22 |                24 |                28 |                29 |
+| Sauuna label large   | Sauuna regular               |                33 |                19 |                21 |                22 |                29 |                31 |                36 |                37 |
+| Sauuna number small  | Sauuna regular               |                28 |                16 |                18 |                19 |                24 |                26 |                31 |                31 |
+| Sauuna number medium | Sauuna regular               |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
+| Sauuna number long   | Sauuna regular               |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
+| Sauuna number large  | Sauuna regular               |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
 
 <!-- fonts.md: end -->
 
@@ -46,12 +67,13 @@ glyphs) or `resolutions.json` (the screens). It needs
 The table above and `fonts.md` are generated; never edit them by hand.
 
 A bitmap font holds exactly the characters `charsets.json` lists, and a missing one draws nothing.
-`make check-fonts` holds every string and every built-in program to the label fonts' glyphs, and
-the bitmaps to their configuration. It runs on a bare clone, with no SDK.
+`make check-fonts` holds every string and every built-in program to every label font's glyphs, in
+both sets, and the bitmaps to their configuration and their typeface. It runs on a bare clone, with
+no SDK.
 
 ## The site's web fonts
 
-The GitHub Pages page (`docs/index.html`) draws its headings in Barlow Semi Condensed SemiBold and
+The GitHub Pages page (`docs/index.html`) credits all three typefaces, and draws its headings in Barlow Semi Condensed SemiBold and
 the watch's button names in Inconsolata Bold, from `docs/fonts/`, with their licences beside them; nothing is
 fetched from a third party. Each WOFF2 is the TTF in `resources/fonts` compressed whole, neither subset
 nor given metadata, with fontTools 4.55.0 and Brotli 1.1.0:

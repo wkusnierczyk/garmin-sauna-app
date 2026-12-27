@@ -16,9 +16,6 @@ test_build-settings.json
 /premium/resources-stamp/
 /dev/resources-stamp/
 
-# make fonts' staging directory, removed when it ends.
-/.fonts-stage/
-
 # Python's bytecode caches.
 __pycache__/
 

@@ -4,11 +4,11 @@
          (resolutions.json), in two sets, by the Font setting (design/design.md §5.7, §8). Numbers
          that tick have figures of one width, so that digits never shift.
 
-         Narrow: labels in Barlow Semi Condensed SemiBold, numbers in Inconsolata Bold, monospaced.
+         Barlow: labels in Barlow Semi Condensed SemiBold, numbers in Inconsolata Bold, monospaced.
          Sauuna: labels and numbers alike in Sauuna Regular, whose figures are tabular. Its bitmaps
-         are named Loyly, since Sauuna reserves its name and a bitmap is a modified version; make
-         fonts gives the tools the TTF under that name. About's credit draws in Narrow's LabelSmall
-         whichever set is chosen, so that font alone has ł and ś.
+         keep the reserved name Sauuna by permission of its copyright holder, the app's owner
+         (docs/fonts.md). About's credit draws in Barlow's LabelSmall whichever set is chosen, so
+         that font alone has ł and ś.
 
          make fonts generates the bitmaps for every other resolution. See docs/fonts.md. -->
     <fonts>
@@ -19,13 +19,13 @@
         <font id="NumberMedium" filename="Inconsolata-Bold-53.fnt" antialias="true" />
         <font id="NumberLong" filename="Inconsolata-Bold-86.fnt" antialias="true" />
         <font id="NumberLarge" filename="Inconsolata-Bold-114.fnt" antialias="true" />
-        <font id="SauunaLabelSmall" filename="Loyly-Regular-21.fnt" antialias="true" />
-        <font id="SauunaLabelMedium" filename="Loyly-Regular-26.fnt" antialias="true" />
-        <font id="SauunaLabelLarge" filename="Loyly-Regular-33.fnt" antialias="true" />
-        <font id="SauunaNumberSmall" filename="Loyly-Regular-28.fnt" antialias="true" />
-        <font id="SauunaNumberMedium" filename="Loyly-Regular-53.fnt" antialias="true" />
-        <font id="SauunaNumberLong" filename="Loyly-Regular-86.fnt" antialias="true" />
-        <font id="SauunaNumberLarge" filename="Loyly-Regular-114.fnt" antialias="true" />
+        <font id="SauunaLabelSmall" filename="Sauuna-Regular-21.fnt" antialias="true" />
+        <font id="SauunaLabelMedium" filename="Sauuna-Regular-26.fnt" antialias="true" />
+        <font id="SauunaLabelLarge" filename="Sauuna-Regular-33.fnt" antialias="true" />
+        <font id="SauunaNumberSmall" filename="Sauuna-Regular-28.fnt" antialias="true" />
+        <font id="SauunaNumberMedium" filename="Sauuna-Regular-53.fnt" antialias="true" />
+        <font id="SauunaNumberLong" filename="Sauuna-Regular-86.fnt" antialias="true" />
+        <font id="SauunaNumberLarge" filename="Sauuna-Regular-114.fnt" antialias="true" />
     </fonts>
 
     <!-- garmin-font-scaler's configuration. -->

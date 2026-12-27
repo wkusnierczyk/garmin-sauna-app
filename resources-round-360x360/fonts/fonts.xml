@@ -8,12 +8,12 @@
         <font id="NumberMedium" filename="Inconsolata-Bold-46.fnt" antialias="true" />
         <font id="NumberLong" filename="Inconsolata-Bold-74.fnt" antialias="true" />
         <font id="NumberLarge" filename="Inconsolata-Bold-99.fnt" antialias="true" />
-        <font id="SauunaLabelSmall" filename="Loyly-Regular-18.fnt" antialias="true" />
-        <font id="SauunaLabelMedium" filename="Loyly-Regular-22.fnt" antialias="true" />
-        <font id="SauunaLabelLarge" filename="Loyly-Regular-29.fnt" antialias="true" />
-        <font id="SauunaNumberSmall" filename="Loyly-Regular-24.fnt" antialias="true" />
-        <font id="SauunaNumberMedium" filename="Loyly-Regular-46.fnt" antialias="true" />
-        <font id="SauunaNumberLong" filename="Loyly-Regular-74.fnt" antialias="true" />
-        <font id="SauunaNumberLarge" filename="Loyly-Regular-99.fnt" antialias="true" />
+        <font id="SauunaLabelSmall" filename="Sauuna-Regular-18.fnt" antialias="true" />
+        <font id="SauunaLabelMedium" filename="Sauuna-Regular-22.fnt" antialias="true" />
+        <font id="SauunaLabelLarge" filename="Sauuna-Regular-29.fnt" antialias="true" />
+        <font id="SauunaNumberSmall" filename="Sauuna-Regular-24.fnt" antialias="true" />
+        <font id="SauunaNumberMedium" filename="Sauuna-Regular-46.fnt" antialias="true" />
+        <font id="SauunaNumberLong" filename="Sauuna-Regular-74.fnt" antialias="true" />
+        <font id="SauunaNumberLarge" filename="Sauuna-Regular-99.fnt" antialias="true" />
     </fonts>
 </resources>
