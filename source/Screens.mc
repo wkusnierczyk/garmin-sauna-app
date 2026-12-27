@@ -267,7 +267,8 @@ class Screens {
 
     private function drawNoticeMore() as Void {
         var heat = _p.kinds[Kinds.HEAT];
-        _c.paragraph(format(Rez.Strings.NoticeText, [say(Rez.Strings.RatedMax)]), 100, 33, Canvas.MEDIUM, _p.text);
+        // A line step of 31 from 98: room for eight lines above START's, which Sauuna needs (design/simulations/watch.html).
+        _c.paragraph(format(Rez.Strings.NoticeText, [say(Rez.Strings.RatedMax)]), 98, 31, Canvas.MEDIUM, _p.text);
         _c.centred(say(Rez.Strings.NoticeStart), 350, Canvas.MEDIUM, heat);
         _c.centred(say(Rez.Strings.NoticeBack), 388, Canvas.MEDIUM, _p.dim);
         _c.startHint(heat);
