@@ -8,6 +8,10 @@ import Toybox.Lang;
 // What the screens draw with: the fonts, the colours, and the shapes design/simulations/watch.html
 // draws. Every length and position is in 454ths of the screen's width, the simulator's own unit, so
 // that the two can be held side by side; px() turns it into pixels.
+//
+// The fonts are one of two sets, by the Font setting (design/design.md §5.7): Sauuna's, or Narrow's
+// (Barlow Semi Condensed and Inconsolata). Only the chosen set is loaded; use() swaps it. CREDIT is
+// Narrow's small label font whichever set is chosen, for About's credit: Sauuna has no ł or ś.
 class Canvas {
 
     static const UNITS = 454;
@@ -20,23 +24,91 @@ class Canvas {
         NUMBER,         // numbers, monospaced
         NUMBER_MEDIUM,
         NUMBER_LONG,
-        NUMBER_LARGE
+        NUMBER_LARGE,
+        CREDIT          // About's credit, in Narrow's SMALL
     }
+
+    // Where a text sits on the y it is drawn at, as a browser centres it (textBaseline middle) by its
+    // em box, against the watch, which centres its line box. Barlow's line box (an em and a fifth,
+    // all above or at its ascent) puts a label low: up by 0.056 of its height. Sauuna's (its line
+    // gap is in it) puts a text high: its baseline goes a third of an em less 0.0047, 0.3281 em, below
+    // the middle in Chrome, and the line box's height is its em times 1.2, rounded up, so the text
+    // moves up by its ascent less 0.7734 of its height (0.5 + 0.3281 / 1.2), a negative number.
+    static const NARROW_UP = 0.056;
+    static const SAUUNA_MIDDLE = 0.7734;
 
     var palette as Palette;
     var width as Number;
     private var _dc as Graphics.Dc?;
-    private var _fonts as Array<Graphics.FontType>;
+    private var _set as Number = -1;
+    private var _fonts as Array<Graphics.FontType> = [] as Array<Graphics.FontType>;
+    private var _ups as Array<Number> = [] as Array<Number>;
+    private var _credit as Graphics.FontType? = null;
 
-    function initialize(width as Number) {
+    // set: Settings.SAUUNA or Settings.NARROW.
+    function initialize(width as Number, set as Number) {
         self.width = width;
         palette = new Palette();
-        var ids = [Rez.Fonts.LabelSmall, Rez.Fonts.LabelMedium, Rez.Fonts.LabelLarge, Rez.Fonts.NumberSmall,
-            Rez.Fonts.NumberMedium, Rez.Fonts.NumberLong, Rez.Fonts.NumberLarge] as Array<ResourceId>;
-        _fonts = [] as Array<Graphics.FontType>;
-        for (var i = 0; i < ids.size(); i++) {
-            _fonts.add(Application.loadResource(ids[i]) as Graphics.FontType);
+        use(set);
+    }
+
+    // A set's fonts, SMALL to NUMBER_LARGE.
+    static function ids(set as Number) as Array<ResourceId> {
+        if (set == Settings.NARROW) {
+            return [Rez.Fonts.LabelSmall, Rez.Fonts.LabelMedium, Rez.Fonts.LabelLarge, Rez.Fonts.NumberSmall,
+                Rez.Fonts.NumberMedium, Rez.Fonts.NumberLong, Rez.Fonts.NumberLarge] as Array<ResourceId>;
         }
+        return [Rez.Fonts.SauunaLabelSmall, Rez.Fonts.SauunaLabelMedium, Rez.Fonts.SauunaLabelLarge, Rez.Fonts.SauunaNumberSmall,
+            Rez.Fonts.SauunaNumberMedium, Rez.Fonts.SauunaNumberLong, Rez.Fonts.SauunaNumberLarge] as Array<ResourceId>;
+    }
+
+    // Loads the set's fonts, if they are not the ones loaded: the setting changed. The old ones go
+    // first, so that the two sets are never held at once.
+    function use(set as Number) as Void {
+        set = set == Settings.NARROW ? Settings.NARROW : Settings.SAUUNA;
+        if (set == _set) {
+            return;
+        }
+        _fonts = [] as Array<Graphics.FontType>;
+        _ups = [] as Array<Number>;
+        _credit = null;
+        _set = set;
+        var ids = ids(set);
+        for (var i = 0; i < ids.size(); i++) {
+            var font = Application.loadResource(ids[i]) as Graphics.FontType;
+            _fonts.add(font);
+            _ups.add(up(set, i, font));
+        }
+    }
+
+    // How far up a text in the font is moved from the line box's centre, in pixels (NARROW_UP,
+    // SAUUNA_MIDDLE). Narrow's numbers are not moved: the simulator draws them in a stand-in.
+    static function up(set as Number, font as Number, f as Graphics.FontType) as Number {
+        var height = Graphics.getFontHeight(f);
+        if (set == Settings.SAUUNA) {
+            return Math.round(Graphics.getFontAscent(f) - height * SAUUNA_MIDDLE).toNumber();
+        }
+        return font <= LARGE || font == CREDIT ? Math.round(height * NARROW_UP).toNumber() : 0;
+    }
+
+    // The font a text is drawn in, and how far up it is moved.
+    private function face(font as Number) as Graphics.FontType {
+        if (font != CREDIT) {
+            return _fonts[font];
+        }
+        if (_set == Settings.NARROW) {
+            return _fonts[SMALL];
+        }
+        var credit = _credit;
+        if (credit == null) {
+            credit = Application.loadResource(Rez.Fonts.LabelSmall) as Graphics.FontType;
+            _credit = credit;
+        }
+        return credit;
+    }
+
+    private function lift(font as Number) as Number {
+        return font == CREDIT ? up(Settings.NARROW, CREDIT, face(CREDIT)) : _ups[font];
     }
 
     // Everything below draws on dc, from the top of an update to its end.
@@ -67,15 +139,13 @@ class Canvas {
 
     // A text's width, in units.
     function wide(text as String, font as Number) as Float {
-        return dc().getTextWidthInPixels(text, _fonts[font]) * UNITS.toFloat() / width;
+        return dc().getTextWidthInPixels(text, face(font)) * UNITS.toFloat() / width;
     }
 
-    // The text centred on y as a browser centres it, by the em box: a label's line box reaches a
-    // fifth of an em below its baseline and none above its ascent, which sets it too low.
+    // The text centred on y as a browser centres it, by the em box (NARROW_UP, SAUUNA_MIDDLE).
     function text(text as String, x as Numeric, y as Numeric, font as Number, colour as Number, justify as Graphics.TextJustification) as Void {
-        var up = font <= LARGE ? Math.round(Graphics.getFontHeight(_fonts[font]) * 0.056).toNumber() : 0;
         ink(colour);
-        dc().drawText(px(x), px(y) - up, _fonts[font], text, justify | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc().drawText(px(x), px(y) - lift(font), face(font), text, justify | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function centred(text as String, y as Numeric, font as Number, colour as Number) as Void {

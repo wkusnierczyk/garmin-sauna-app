@@ -16,7 +16,7 @@ class ProbeView extends WatchUi.View {
     }
 
     function onLayout(dc as Graphics.Dc) as Void {
-        _canvas = new Canvas(dc.getWidth());
+        _canvas = new Canvas(dc.getWidth(), new Settings().font);
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {

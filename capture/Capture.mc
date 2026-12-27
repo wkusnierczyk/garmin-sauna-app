@@ -44,7 +44,7 @@ class CaptureView extends WatchUi.View {
     }
 
     function onLayout(dc as Graphics.Dc) as Void {
-        _screens = new Screens(dc.getWidth());
+        _screens = new Screens(dc.getWidth(), new Settings().font);
         take(0);
         _timer.start(method(:onTimer), WORK, true);
     }
