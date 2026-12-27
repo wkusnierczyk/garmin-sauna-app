@@ -146,6 +146,8 @@ Watch face ─START─► Activity list ─START on Sauna─► Mode list
 
 Before the first session with the watch on the wrist, START shows what the watch is rated for (§18) instead of starting; START again begins.
 
+**The program screen** (Program detail; owner, 2026-12-27, #44) shows the program's name, its rounds and length, its timeline, and its steps three at a time, large: each step's name, its detail where there is room, and its length. The name says the step's kind, so the rows carry no coloured dot and no round number. A red bar under the timeline marks the segment of the step in the first row, at least as wide as a short step needs to be seen. UP and DOWN scroll a step at a time, down until the last step is the first row, just under the timeline. No heart rate on this screen.
+
 When a program's last step ends, the pause menu opens as "Complete" with Save and Discard only, or End only in Lite.
 
 **The session's end, per edition.** Premium records the session (§13.1): Save keeps it as a Garmin activity and shows the summary, and Discard asks first, then drops it. Lite records nothing: its pause menu offers Resume and End, End shows the summary, and once the summary is left nothing of the session is kept, on the watch or anywhere else. There is no Discard in Lite, since there is nothing to discard. If the app is closed during a session, Premium saves the session so far (§5.5); Lite just ends it.
