@@ -339,7 +339,8 @@ check-garmin-font-scaler:
 	$(call require_tool,garmin-font-scaler,$(FONT_SCALER_VERSION))
 	@echo "$$(garmin-font-scaler --version) at $$(command -v garmin-font-scaler)."
 
-# The typefaces, from Google Fonts at a pinned commit, each file held to its SHA-256.
+# The typefaces: Narrow's from Google Fonts at a pinned commit, each file held to its SHA-256;
+# Sauuna's from its GitHub release, the zip held to its SHA-256 (design/design.md §5.7).
 GOOGLE_FONTS_COMMIT := 0b58fb370093f9a9f4ff785d94405710b79de67c
 GOOGLE_FONTS_RAW := https://raw.githubusercontent.com/google/fonts/$(GOOGLE_FONTS_COMMIT)/ofl
 FONT_FILES := \
@@ -347,18 +348,27 @@ FONT_FILES := \
   29bd0cfd0fb2a45f9b057c834a057724bae1f63b525a8ac83d3e7525706d9f80:inconsolata/OFL.txt:OFL-Inconsolata.txt \
   bd299f4bc5b44d30be8d42e9bad3a5df7d66af1cd55d0ed72a8b8916360a1424:barlowsemicondensed/BarlowSemiCondensed-SemiBold.ttf:BarlowSemiCondensed-SemiBold.ttf \
   186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f:barlowsemicondensed/OFL.txt:OFL-BarlowSemiCondensed.txt
+SAUUNA_VERSION := 0.1.0
+SAUUNA_SHA256 := dfbff7602f5672b6e5f85fafa27bd6de4deeea12c4bc92f78203159f4afd9a6c
+SAUUNA_ZIP := https://github.com/wkusnierczyk/sauuna/releases/download/v$(SAUUNA_VERSION)/Sauuna-$(SAUUNA_VERSION).zip
 
-## Download the typefaces and their licences again, at the pinned commit
+## Download the typefaces and their licences again, at the pinned commit and release
 font-sources:
-	@tmp=$$(mktemp -d) || exit 1; trap 'rm -rf "$$tmp"' EXIT; \
+	@tmp=$$(mktemp -d) || exit 1; trap 'rm -rf "$$tmp"' EXIT; mkdir "$$tmp/out" "$$tmp/zip" || exit 1; \
 	for entry in $(FONT_FILES); do \
 	  sum=$${entry%%:*}; rest=$${entry#*:}; from=$${rest%%:*}; to=$${rest#*:}; \
-	  curl -fsSL -o "$$tmp/$$to" "$(GOOGLE_FONTS_RAW)/$$from" || { echo "Download of $$from failed."; exit 1; }; \
-	  got=$$(openssl dgst -sha256 "$$tmp/$$to" | sed 's/.* //'); \
+	  curl -fsSL -o "$$tmp/out/$$to" "$(GOOGLE_FONTS_RAW)/$$from" || { echo "Download of $$from failed."; exit 1; }; \
+	  got=$$(openssl dgst -sha256 "$$tmp/out/$$to" | sed 's/.* //'); \
 	  test "$$got" = "$$sum" || { echo "$$from has SHA-256 $$got, not the pinned $$sum."; exit 1; }; \
 	done; \
-	mv "$$tmp"/* resources/fonts/
-	@echo "The typefaces are Google Fonts' at $(GOOGLE_FONTS_COMMIT)."
+	curl -fsSL -o "$$tmp/sauuna.zip" "$(SAUUNA_ZIP)" || { echo "Download of $(SAUUNA_ZIP) failed."; exit 1; }; \
+	got=$$(openssl dgst -sha256 "$$tmp/sauuna.zip" | sed 's/.* //'); \
+	test "$$got" = "$(SAUUNA_SHA256)" || { echo "Sauuna $(SAUUNA_VERSION)'s zip has SHA-256 $$got, not the pinned $(SAUUNA_SHA256)."; exit 1; }; \
+	unzip -q -d "$$tmp/zip" "$$tmp/sauuna.zip" Sauuna-$(SAUUNA_VERSION)/fonts/ttf/Sauuna-Regular.ttf Sauuna-$(SAUUNA_VERSION)/OFL.txt && \
+	  mv "$$tmp/zip/Sauuna-$(SAUUNA_VERSION)/fonts/ttf/Sauuna-Regular.ttf" "$$tmp/out/Sauuna-Regular.ttf" && \
+	  mv "$$tmp/zip/Sauuna-$(SAUUNA_VERSION)/OFL.txt" "$$tmp/out/OFL-Sauuna.txt" || exit 1; \
+	mv "$$tmp"/out/* resources/fonts/
+	@echo "The typefaces are Google Fonts' at $(GOOGLE_FONTS_COMMIT) and Sauuna $(SAUUNA_VERSION)."
 
 # garmin-font-scaler writes every resources-<family>/fonts/ from resources/fonts/, and fonts.md.
 # It does not refresh resources/fonts/'s own bitmaps, so those are copied from the reference
@@ -366,12 +376,22 @@ font-sources:
 # atlas: a glyph whose ink starts left of its origin (Barlow's j) spills into the gap, and with
 # ttf2bmp's two the watch draws that column after the glyph before it (playbook, fonts.md).
 FONT_PADDING := 6
+# Sauuna reserves its name, and bitmaps converted from it are a modified version, so they carry
+# another (OFL condition 3, FAQ 1.21 and 5.3; docs/fonts.md). The scaler and ttf2bmp name the
+# bitmaps, and the face inside each .fnt, after the TTF they are given, so it is given a link by
+# that name in a staging resources directory beside the others' links.
+FONT_STAGE := .fonts-stage
+SAUUNA_BITMAPS := Loyly
 ## Regenerate the bitmap fonts, fonts.md, fonts.sha256 and docs/fonts.md's size table (needs ttf2bmp and garmin-font-scaler)
 fonts:
 	$(call require_tool,ttf2bmp,$(TTF2BMP_VERSION))
 	$(call require_tool,garmin-font-scaler,$(FONT_SCALER_VERSION))
 	@rm -f resources-round-*/fonts/*.fnt resources-round-*/fonts/*.png resources/fonts/*.fnt resources/fonts/*.png
-	@garmin-font-scaler --padding $(FONT_PADDING) --table fonts.md
+	@rm -rf "$(FONT_STAGE)" && mkdir -p "$(FONT_STAGE)/fonts" && trap 'rm -rf "$(FONT_STAGE)"' EXIT && \
+	  for f in fonts.xml charsets.json resolutions.json BarlowSemiCondensed-SemiBold.ttf Inconsolata-Bold.ttf; do \
+	    ln -s "../../resources/fonts/$$f" "$(FONT_STAGE)/fonts/$$f" || exit 1; done && \
+	  ln -s ../../resources/fonts/Sauuna-Regular.ttf "$(FONT_STAGE)/fonts/$(SAUUNA_BITMAPS)-Regular.ttf" && \
+	  garmin-font-scaler --resources-dir "$(FONT_STAGE)" --padding $(FONT_PADDING) --table fonts.md
 	@ref=$$(python3 -c 'import json; r = json.load(open("resources/fonts/resolutions.json"))["reference"]; print("resources-%s-%dx%d" % (r["shape"], *r["resolution"]))') && \
 	  for f in $$(sed -nE 's/.*filename="([^"]+)\.fnt".*/\1/p' resources/fonts/fonts.xml); do \
 	    cp "$$ref/fonts/$$f.fnt" "$$ref/fonts/$$f.png" resources/fonts/ || exit 1; done

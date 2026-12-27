@@ -1,0 +1,20 @@
+info face="Loyly-Regular.ttf" size=19 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=6,1
+common lineHeight=23 base=17 scaleW=260 scaleH=23 pages=1 packed=0
+page id=0 file="Loyly-Regular-19.png"
+chars count=16
+char id=48 x=0 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=49 x=17 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=50 x=34 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=51 x=51 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=52 x=68 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=53 x=85 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=54 x=102 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=55 x=119 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=56 x=136 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=57 x=153 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=32 x=170 y=0 width=7 height=23 xoffset=0 yoffset=0 xadvance=7 page=0 chnl=15
+char id=58 x=183 y=0 width=6 height=23 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15
+char id=45 x=195 y=0 width=9 height=23 xoffset=0 yoffset=0 xadvance=9 page=0 chnl=15
+char id=47 x=210 y=0 width=10 height=23 xoffset=0 yoffset=0 xadvance=10 page=0 chnl=15
+char id=215 x=226 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=90 x=243 y=0 width=11 height=23 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15

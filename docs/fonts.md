@@ -18,15 +18,22 @@ derives every other.
 
 <!-- fonts.md: start -->
 
-|    Element    |             Font             | round<br/>416x416 | round<br/>240x240 | round<br/>260x260 | round<br/>280x280 | round<br/>360x360 | round<br/>390x390 | round<br/>454x454 | round<br/>466x466 |
-| :------------ | :--------------------------- | ----------------: | ----------------: | ----------------: | ----------------: | ----------------: | ----------------: | ----------------: | ----------------: |
-| Label small   | BarlowSemiCondensed semibold |                21 |                12 |                13 |                14 |                18 |                20 |                23 |                24 |
-| Label medium  | BarlowSemiCondensed semibold |                26 |                15 |                16 |                18 |                22 |                24 |                28 |                29 |
-| Label large   | BarlowSemiCondensed semibold |                33 |                19 |                21 |                22 |                29 |                31 |                36 |                37 |
-| Number small  | Inconsolata bold             |                28 |                16 |                18 |                19 |                24 |                26 |                31 |                31 |
-| Number medium | Inconsolata bold             |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
-| Number long   | Inconsolata bold             |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
-| Number large  | Inconsolata bold             |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
+|       Element        |             Font             | round<br/>416x416 | round<br/>240x240 | round<br/>260x260 | round<br/>280x280 | round<br/>360x360 | round<br/>390x390 | round<br/>454x454 | round<br/>466x466 |
+| :------------------- | :--------------------------- | ----------------: | ----------------: | ----------------: | ----------------: | ----------------: | ----------------: | ----------------: | ----------------: |
+| Label small          | BarlowSemiCondensed semibold |                21 |                12 |                13 |                14 |                18 |                20 |                23 |                24 |
+| Label medium         | BarlowSemiCondensed semibold |                26 |                15 |                16 |                18 |                22 |                24 |                28 |                29 |
+| Label large          | BarlowSemiCondensed semibold |                33 |                19 |                21 |                22 |                29 |                31 |                36 |                37 |
+| Number small         | Inconsolata bold             |                28 |                16 |                18 |                19 |                24 |                26 |                31 |                31 |
+| Number medium        | Inconsolata bold             |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
+| Number long          | Inconsolata bold             |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
+| Number large         | Inconsolata bold             |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
+| Sauuna label small   | Loyly regular                |                21 |                12 |                13 |                14 |                18 |                20 |                23 |                24 |
+| Sauuna label medium  | Loyly regular                |                26 |                15 |                16 |                18 |                22 |                24 |                28 |                29 |
+| Sauuna label large   | Loyly regular                |                33 |                19 |                21 |                22 |                29 |                31 |                36 |                37 |
+| Sauuna number small  | Loyly regular                |                28 |                16 |                18 |                19 |                24 |                26 |                31 |                31 |
+| Sauuna number medium | Loyly regular                |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
+| Sauuna number long   | Loyly regular                |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
+| Sauuna number large  | Loyly regular                |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
 
 <!-- fonts.md: end -->
 
