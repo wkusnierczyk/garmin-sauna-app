@@ -5,7 +5,7 @@ import Toybox.Lang;
 
 
 // The version installed, the commit it was built from, and the typefaces' notices, which their
-// licence asks every copy to carry: all three, whichever is set, in Narrow's small label font, since
+// licence asks every copy to carry: all three, whichever is set, in Barlow's small label font, since
 // Sauuna has no ł or ś (design/design.md §5.7). The rest follows the Font setting. An app cannot read its own version, so make writes both into
 // string resources before every build (STAMP in the Makefile).
 class AboutView extends WatchUi.View {

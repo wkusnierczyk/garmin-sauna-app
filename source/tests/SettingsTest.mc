@@ -80,17 +80,17 @@ module SettingsTest {
     function theFontIsASettingInBothEditions(logger as Test.Logger) as Boolean {
         Test.assertEqual(new Settings().font, Properties.getValue("font") as Number);
         var was = Properties.getValue("font") as Number;
-        Properties.setValue("font", Settings.NARROW);
+        Properties.setValue("font", Settings.BARLOW);
         var lite = new Settings(), premium = new Settings();
         lite.read(false);
         premium.read(true);
         Properties.setValue("font", 7);
         var wrong = new Settings();
         Properties.setValue("font", was);
-        Test.assertEqual(lite.font, Settings.NARROW);
-        Test.assertEqual(premium.font, Settings.NARROW);
+        Test.assertEqual(lite.font, Settings.BARLOW);
+        Test.assertEqual(premium.font, Settings.BARLOW);
         Test.assertEqualMessage(wrong.font, Settings.SAUUNA, "a value out of range is the default, Sauuna");
-        Test.assertEqual(SettingsMenu.shown("font", lite), "Narrow");
+        Test.assertEqual(SettingsMenu.shown("font", lite), "Barlow");
         Test.assertEqual(SettingsMenu.next("font", lite), Settings.SAUUNA);
         return true;
     }

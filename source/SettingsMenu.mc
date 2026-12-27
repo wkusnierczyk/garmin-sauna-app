@@ -37,7 +37,7 @@ module SettingsMenu {
             case "warnAt":
                 return [Rez.Strings.WarnOff, Rez.Strings.WarnZone5, Rez.Strings.WarnMax] as Array<ResourceId>;
             case "font":
-                return [Rez.Strings.FontSauuna, Rez.Strings.FontNarrow] as Array<ResourceId>;
+                return [Rez.Strings.FontSauuna, Rez.Strings.FontBarlow] as Array<ResourceId>;
         }
         return null;
     }

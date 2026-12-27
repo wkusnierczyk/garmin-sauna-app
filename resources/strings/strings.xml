@@ -67,7 +67,7 @@
     <string id="WarnMax">Max heart rate</string>
     <string id="SettingFont">Font</string>
     <string id="FontSauuna">Sauuna</string>
-    <string id="FontNarrow">Narrow</string>
+    <string id="FontBarlow">Barlow</string>
     <string id="SettingsTitle">Settings</string>
 
     <!-- The About page (source/About.mc), and the notice before the watch is first worn in a sauna

@@ -20,7 +20,7 @@
     <setting propertyKey="@Properties.font" title="@Strings.SettingFont">
         <settingConfig type="list">
             <listEntry value="0">@Strings.FontSauuna</listEntry>
-            <listEntry value="1">@Strings.FontNarrow</listEntry>
+            <listEntry value="1">@Strings.FontBarlow</listEntry>
         </settingConfig>
     </setting>
 

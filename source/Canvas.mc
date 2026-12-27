@@ -9,9 +9,9 @@ import Toybox.Lang;
 // draws. Every length and position is in 454ths of the screen's width, the simulator's own unit, so
 // that the two can be held side by side; px() turns it into pixels.
 //
-// The fonts are one of two sets, by the Font setting (design/design.md §5.7): Sauuna's, or Narrow's
+// The fonts are one of two sets, by the Font setting (design/design.md §5.7): Sauuna's, or Barlow's
 // (Barlow Semi Condensed and Inconsolata). Only the chosen set is loaded; use() swaps it. CREDIT is
-// Narrow's small label font whichever set is chosen, for About's credit: Sauuna has no ł or ś.
+// Barlow's small label font whichever set is chosen, for About's credit: Sauuna has no ł or ś.
 class Canvas {
 
     static const UNITS = 454;
@@ -25,7 +25,7 @@ class Canvas {
         NUMBER_MEDIUM,
         NUMBER_LONG,
         NUMBER_LARGE,
-        CREDIT          // About's credit, in Narrow's SMALL
+        CREDIT          // About's credit, in Barlow's SMALL
     }
 
     // Where a text sits on the y it is drawn at, as a browser centres it (textBaseline middle) by its
@@ -34,7 +34,7 @@ class Canvas {
     // gap is in it) puts a text high: its baseline goes a third of an em less 0.0047, 0.3281 em, below
     // the middle in Chrome, and the line box's height is its em times 1.2, rounded up, so the text
     // moves up by its ascent less 0.7734 of its height (0.5 + 0.3281 / 1.2), a negative number.
-    static const NARROW_UP = 0.056;
+    static const BARLOW_UP = 0.056;
     static const SAUUNA_MIDDLE = 0.7734;
 
     var palette as Palette;
@@ -45,7 +45,7 @@ class Canvas {
     private var _ups as Array<Number> = [] as Array<Number>;
     private var _credit as Graphics.FontType? = null;
 
-    // set: Settings.SAUUNA or Settings.NARROW.
+    // set: Settings.SAUUNA or Settings.BARLOW.
     function initialize(width as Number, set as Number) {
         self.width = width;
         palette = new Palette();
@@ -54,7 +54,7 @@ class Canvas {
 
     // A set's fonts, SMALL to NUMBER_LARGE.
     static function ids(set as Number) as Array<ResourceId> {
-        if (set == Settings.NARROW) {
+        if (set == Settings.BARLOW) {
             return [Rez.Fonts.LabelSmall, Rez.Fonts.LabelMedium, Rez.Fonts.LabelLarge, Rez.Fonts.NumberSmall,
                 Rez.Fonts.NumberMedium, Rez.Fonts.NumberLong, Rez.Fonts.NumberLarge] as Array<ResourceId>;
         }
@@ -65,7 +65,7 @@ class Canvas {
     // Loads the set's fonts, if they are not the ones loaded: the setting changed. The old ones go
     // first, so that the two sets are never held at once.
     function use(set as Number) as Void {
-        set = set == Settings.NARROW ? Settings.NARROW : Settings.SAUUNA;
+        set = set == Settings.BARLOW ? Settings.BARLOW : Settings.SAUUNA;
         if (set == _set) {
             return;
         }
@@ -81,14 +81,14 @@ class Canvas {
         }
     }
 
-    // How far up a text in the font is moved from the line box's centre, in pixels (NARROW_UP,
-    // SAUUNA_MIDDLE). Narrow's numbers are not moved: the simulator draws them in a stand-in.
+    // How far up a text in the font is moved from the line box's centre, in pixels (BARLOW_UP,
+    // SAUUNA_MIDDLE). Barlow's numbers are not moved: the simulator draws them in a stand-in.
     static function up(set as Number, font as Number, f as Graphics.FontType) as Number {
         var height = Graphics.getFontHeight(f);
         if (set == Settings.SAUUNA) {
             return Math.round(Graphics.getFontAscent(f) - height * SAUUNA_MIDDLE).toNumber();
         }
-        return font <= LARGE || font == CREDIT ? Math.round(height * NARROW_UP).toNumber() : 0;
+        return font <= LARGE || font == CREDIT ? Math.round(height * BARLOW_UP).toNumber() : 0;
     }
 
     // The font a text is drawn in, and how far up it is moved.
@@ -96,7 +96,7 @@ class Canvas {
         if (font != CREDIT) {
             return _fonts[font];
         }
-        if (_set == Settings.NARROW) {
+        if (_set == Settings.BARLOW) {
             return _fonts[SMALL];
         }
         var credit = _credit;
@@ -108,7 +108,7 @@ class Canvas {
     }
 
     private function lift(font as Number) as Number {
-        return font == CREDIT ? up(Settings.NARROW, CREDIT, face(CREDIT)) : _ups[font];
+        return font == CREDIT ? up(Settings.BARLOW, CREDIT, face(CREDIT)) : _ups[font];
     }
 
     // Everything below draws on dc, from the top of an update to its end.
@@ -142,7 +142,7 @@ class Canvas {
         return dc().getTextWidthInPixels(text, face(font)) * UNITS.toFloat() / width;
     }
 
-    // The text centred on y as a browser centres it, by the em box (NARROW_UP, SAUUNA_MIDDLE).
+    // The text centred on y as a browser centres it, by the em box (BARLOW_UP, SAUUNA_MIDDLE).
     function text(text as String, x as Numeric, y as Numeric, font as Number, colour as Number, justify as Graphics.TextJustification) as Void {
         ink(colour);
         dc().drawText(px(x), px(y) - lift(font), face(font), text, justify | Graphics.TEXT_JUSTIFY_VCENTER);

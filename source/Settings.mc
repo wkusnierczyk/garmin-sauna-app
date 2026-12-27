@@ -31,11 +31,11 @@ class Settings {
         CARDIO
     }
 
-    // The typefaces of the app's own screens (§5.7): Sauuna, or Narrow (Barlow Semi Condensed and
+    // The typefaces of the app's own screens (§5.7): Sauuna, or Barlow (Barlow Semi Condensed and
     // Inconsolata).
     enum {
         SAUUNA,
-        NARROW
+        BARLOW
     }
 
     // The programs Lite lists: the first five built-in ones, the only ones it has.
