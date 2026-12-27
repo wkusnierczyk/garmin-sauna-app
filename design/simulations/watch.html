@@ -244,9 +244,9 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
           <span id="lbl-font">Font</span>
           <div class="seg" role="radiogroup" aria-labelledby="lbl-font">
             <input type="radio" name="font" id="font-sauuna" value="sauuna"><label for="font-sauuna">Sauuna</label>
-            <input type="radio" name="font" id="font-narrow" value="narrow"><label for="font-narrow">Narrow</label>
+            <input type="radio" name="font" id="font-barlow" value="barlow"><label for="font-barlow">Barlow</label>
           </div>
-          <p class="hint">A setting in both editions, on the phone and on the watch. Sauuna, made for reading a watch through fog, by default; Narrow fits more on a line. The watch face, the activity list and the settings menus are the watch's own and keep its font.</p>
+          <p class="hint">A setting in both editions, on the phone and on the watch. Sauuna, made for reading a watch through fog, by default; Barlow, narrower, fits more on a line. The watch face, the activity list and the settings menus are the watch's own and keep its font.</p>
         </div>
       </section>
 
@@ -319,11 +319,11 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 
 // ---------- constants ----------
 const W = 454, C = 227;
-// The watch's faces, by the Font setting (design.md §5.7, §8): Sauuna draws labels and numbers alike; Narrow
+// The watch's faces, by the Font setting (design.md §5.7, §8): Sauuna draws labels and numbers alike; Barlow
 // is Barlow Semi Condensed for labels and Ubuntu Mono, the stand-in for the watch's Inconsolata, for numbers.
 const FACES = {
   sauuna: { label: '"Sauuna", sans-serif', mono: '"Sauuna", ui-monospace, monospace' },
-  narrow: { label: '"Barlow Semi Condensed", "Arial Narrow", sans-serif', mono: '"Ubuntu Mono", "JetBrains Mono", ui-monospace, Menlo, monospace' },
+  barlow: { label: '"Barlow Semi Condensed", "Arial Narrow", sans-serif', mono: '"Ubuntu Mono", "JetBrains Mono", ui-monospace, Menlo, monospace' },
 };
 let FONT = FACES.sauuna.label, MONO = FACES.sauuna.mono;
 function applyFont() { const f = FACES[cfg.font] || FACES.sauuna; FONT = f.label; MONO = f.mono; }
@@ -414,7 +414,7 @@ const SETTINGS = {
   saunaType: { label: 'Your usual sauna', values: { finnish: 'Finnish', loyly: 'Finnish, löyly', steam: 'Steam', infrared: 'Infrared' } },
   saunaTemp: { label: 'Its temperature', step: v => stepAfter(v, 40, 110, 5, false), show: v => `${v}°C` },
   recordAs: { label: 'Record as', values: { generic: 'Other', cardio: 'Cardio' } },
-  font: { label: 'Font', values: { sauuna: 'Sauuna', narrow: 'Narrow' } },
+  font: { label: 'Font', values: { sauuna: 'Sauuna', barlow: 'Barlow' } },
   programs: { label: 'Programs', show: () => `${listedPrograms().length} of ${LIBRARY.length}` },
   about: { label: 'About' },
 };
@@ -1586,9 +1586,9 @@ function drawAbout() {
   txt(premium() ? 'Sauna Premium' : 'Sauna', C, 66, 36, K.heat, 600);
   txt('Version 0.1.0', C, 108, 30, K.fg, 600);
   txt('Build 0000000', C, 140, 23, K.dim, 500);
-  // The credit names the three typefaces the app carries, whichever is set, and keeps Narrow's face: Sauuna
+  // The credit names the three typefaces the app carries, whichever is set, and keeps Barlow's face: Sauuna
   // 0.1.0 has no ł or ś for its own author's name (design.md §5.7).
-  FONT = FACES.narrow.label;
+  FONT = FACES.barlow.label;
   paragraph('Fonts: Sauuna, Copyright 2026 Wacław Kuśnierczyk. Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors. Inconsolata, Copyright 2006 The Inconsolata Project Authors. As bitmaps, under the SIL Open Font License 1.1: openfontlicense.org', 184, 27, 21, K.dim);
   applyFont();
 }
@@ -1621,7 +1621,7 @@ const SYSTEM_SCREENS = ['face', 'acts', 'settings', 'progmenu'];
 function draw(now) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, W);
-  if (SYSTEM_SCREENS.includes(S.screen)) { FONT = FACES.narrow.label; MONO = FACES.narrow.mono; } else applyFont();
+  if (SYSTEM_SCREENS.includes(S.screen)) { FONT = FACES.barlow.label; MONO = FACES.barlow.mono; } else applyFont();
   switch (S.screen) {
     case 'face': drawFace(); break;
     case 'acts': drawList('ACTIVITIES', ACTS, S.sel.acts); bezelArc(START_ANGLE, 16, K.heat); break;

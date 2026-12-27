@@ -221,13 +221,13 @@ Ticking numbers (clock, timers, heart rate, totals) use figures of one width, so
 **Two sets, by the Font setting** (owner, 2026-12-27, #33; §8), in both editions:
 
 - **Sauuna**, the default: [Sauuna](https://github.com/wkusnierczyk/sauuna) 0.1.0, made for reading a watch through fog, draws labels and numbers alike. One style, Regular; tabular figures.
-- **Narrow**: Barlow Semi Condensed SemiBold for labels and Inconsolata Bold for numbers, the faces before Sauuna. Narrower, so more fits on a line.
+- **Barlow**: Barlow Semi Condensed SemiBold for labels and Inconsolata Bold for numbers, the faces before Sauuna. Narrower and heavier, so more fits on a line.
 
-The setting changes the app's own screens: the mode and program lists, the program, the notice, the running screens, pause, the summary and About. The watch face, the activity list and the settings menus (`Menu2`) are the watch's and keep its font. Only the chosen set is loaded. About's credit draws in Narrow's small label face whichever is set, because Sauuna 0.1.0 has no `ł` or `ś` for its author's name.
+The setting changes the app's own screens: the mode and program lists, the program, the notice, the running screens, pause, the summary and About. The watch face, the activity list and the settings menus (`Menu2`) are the watch's and keep its font. Only the chosen set is loaded. About's credit draws in Barlow's small label face whichever is set, because Sauuna 0.1.0 has no `ł` or `ś` for its author's name.
 
 The fonts follow the playbook's pipeline (`reference/fonts.md`): a typeface from `google/fonts` at a pinned commit (Sauuna: its GitHub release, pinned by version and the zip's SHA-256), its licence committed beside the `.ttf`, bitmaps by `ttf2bmp` and `garmin-font-scaler` with the default `DEVICE` (the epix Pro, Gen 2, 47 mm) as the reference resolution, and `make check-fonts`. Fits are checked by ink, not by the glyph box.
 
-- **Licence.** Only typefaces under the OFL or similar. The simulator draws Sauuna from its WOFF2, embedded, and stands in for Narrow with Barlow Semi Condensed (OFL) and Ubuntu Mono (Ubuntu Font Licence), whose glyphs are as wide as Inconsolata's (`docs/fonts.md`). A Reserved Font Name means renaming the bitmaps: Sauuna reserves its name, and its bitmaps are a converted, so modified, version (OFL FAQ 1.21, 5.3).
+- **Licence.** Only typefaces under the OFL or similar. The simulator draws Sauuna from its WOFF2, embedded, and stands in for Barlow with Barlow Semi Condensed (OFL) and Ubuntu Mono (Ubuntu Font Licence), whose glyphs are as wide as Inconsolata's (`docs/fonts.md`). A Reserved Font Name means renaming the bitmaps, which are a converted, so modified, version (OFL FAQ 1.21, 5.3). Sauuna's bitmaps keep the name Sauuna: Sauuna's copyright holder, the app's owner, allows it for this app (owner, 2026-12-27, #33), and `docs/fonts.md` says so beside them.
 - **Credit.** An OFL font is credited last in the store description, and on the About page: all three typefaces, whichever is set.
 - **Glyphs.** Every glyph the app draws must be in both sets' charsets: the degree sign, `ö` of löyly and the `·` separator are easy to forget. Sauuna 0.1.0 has 89 characters (`A`–`Z`, `a`–`z`, `Ä Ö Ü ä ö ü`, the figures and 20 marks): no `ß`, `&`, `@` or other accents, so the app's strings keep to them.
 
@@ -327,7 +327,7 @@ Lite fixes most of them and Premium opens them (owner, 2026-12-18, §20.2). Lite
 | defaultSaunaType | finnish, finnishLoyly, steam, infrared | finnish | none: nothing is recorded | setting |
 | defaultSaunaTemp | number, °C | 85 | none: nothing is recorded | setting |
 | recordAs | generic, cardio | generic | none: nothing is recorded | setting |
-| font | sauuna, narrow | sauuna | setting | setting |
+| font | sauuna, barlow | sauuna | setting | setting |
 | builtins | one toggle per built-in program (Watch-only mode) | first 5 on | fixed: the first 5, and only they are in Lite | setting, up to 8 of the 10 |
 | pairingCode | read-only text, shown when pairing (Connected mode) | | | |
 
@@ -705,7 +705,7 @@ Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the tit
 | Editions | Decided (owner, 2026-12-18) | Lite, free, fixes most settings and records no activity; Premium, "Sauna Premium" at USD 2.99, opens the settings and records the session (§8, §13.1, §20.2). |
 | Display-type policy | Proposed | AMOLED and 64-colour MIP, round, five buttons, 240 px and up (`docs/devices.md`); the owner confirms by looking at one watch of each kind. |
 | Screen timeout on AMOLED | M0 | What the watch shows when the screen times out mid-session, and whether the app keeps it on (§20.6). |
-| Typefaces | Decided (owner, 2026-12-27, #33) | Sauuna by default; Narrow, Barlow Semi Condensed for labels and Inconsolata for numbers, by the Font setting; all OFL (§5.7, `docs/fonts.md`). |
+| Typefaces | Decided (owner, 2026-12-27, #33) | Sauuna by default; Barlow, Barlow Semi Condensed for labels and Inconsolata for numbers, by the Font setting; all OFL (§5.7, `docs/fonts.md`). |
 | Repository layout | Settled for the watch app | §20.1. The companion's part is still a proposal. |
 | Live temperature guard | Open | With a rated maximum of 45 °C the internal sensor passes it early in any sauna. Alert once, record only, or drop it (§18). |
 | Beacons | Later | Heat rating, signal through wood and steam, the watch's battery while scanning, a venue to pilot with (§5.6). |
