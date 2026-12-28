@@ -19,3 +19,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Not under this licence: the Sauuna logo, copyright 2026 Wacław Kuśnierczyk, all rights reserved. It is
+in `design/logo/`, in the app's bitmaps `resources-round-*/drawables/logo*.png`, and as paths in
+`design/simulations/watch.html` (`LOGO`). The typefaces in `resources/fonts/` and `docs/fonts/` are
+under the SIL Open Font License, whose texts are beside them.
