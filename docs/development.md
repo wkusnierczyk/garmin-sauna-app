@@ -65,8 +65,8 @@ Premium-only file.
 
 | File | What it does |
 |:--|:--|
-| `source/App.mc` | the app: the one timer, the sensors, and the buttons handed to the flow |
-| `source/Splash.mc` | the logo when the app starts, its 3 s and its buttons, before the flow's first screen |
+| `source/App.mc` | the app: its timer, the sensors, and the buttons handed to the flow |
+| `source/Splash.mc` | the logo when the app starts, before the flow's first screen: its buttons, and a timer of its own, a one-shot of 3 s, stopped when the logo hides |
 | `source/Flow.mc` | which screen is shown, and what each button does there |
 | `source/utils/Session.mc` | a session as it runs: steps or phases, laps, time per kind and zone, the warning |
 | `source/utils/HeartRate.mc` | the heart rate between the sensor and the screen |
