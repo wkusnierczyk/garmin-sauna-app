@@ -22,6 +22,12 @@ if (from < 0 || to < from) throw new Error(`${PAGE}: the script no longer runs f
 let script = html.slice(from, to);
 if (!script.includes(BODY)) throw new Error(`${PAGE}: no "${BODY}" to put the scripted heart rate in`);
 script = script.replace(BODY, `${BODY}\n  hr = trace(++traceT); return;`);
+// The drawing's pure functions the watch's tests hold it to, taken whole from the canvas drawing.
+for (const name of ['timelineSpan']) {
+  const at = html.indexOf(`\nfunction ${name}(`), end = html.indexOf('\n}\n', at);
+  if (at < 0 || end < 0) throw new Error(`${PAGE}: no function ${name}`);
+  script += html.slice(at, end + 3);
+}
 
 const element = () => ({ addEventListener() {}, classList: { add() {}, remove() {} }, style: {} });
 const quiet = Object.create(Math);
@@ -30,7 +36,7 @@ function simulator() {
   return new Function('document', 'window', 'localStorage', 'performance', 'log', 'renderLegend', 'Math', `
     let trace = () => 64, traceT = 0;
     ${script}
-    return { S, cfg, HEAT_SIGN, genPrograms, cutoffs, warnLevel, fmt, fmtShort, fmtMin, startSession, tickSession, advance, finishSession,
+    return { S, cfg, HEAT_SIGN, genPrograms, timelineSpan, cutoffs, warnLevel, fmt, fmtShort, fmtMin, startSession, tickSession, advance, finishSession,
       scripted(f) { trace = f; traceT = 0; hrRaw = hrSmooth = hrShown = hrFast = f(0); hrZone = zoneOf(hrShown); },
       heart: () => ({ shown: hrShown, zone: hrZone }) };`)(
     { getElementById: element }, {}, { getItem: () => null, setItem() {} }, { now: () => 0 }, () => {}, () => {}, quiet);
@@ -81,6 +87,11 @@ if (!p.complete || !p.sums[5] || !k.sums[5]) throw new Error('the scripted sessi
 const MAXES = [], CUTOFFS = [];
 for (let max = 120; max <= 220; max += 5) { sim.cfg.maxHr = max; MAXES.push(max); CUTOFFS.push(...sim.cutoffs()); }
 const SECONDS = [0, 7, 59, 60, 90, 600, 754, 3599, 3600, 3661, 36000];
+// Where each step's segment lies on the program screen's timeline, 77 to 377 (drawProgDetail): the golden
+// program's, and a program with a step too short to show at its length, which is drawn at the least width.
+const PLAN = [77, 300];
+const TINY = [['heat', 3600, 1], ['rest', 10, 1], ['cold', 60, 1]].map(([kind, dur, round]) => ({ kind, dur, round }));
+const spans = steps => steps.flatMap((_, i) => { const g = sim.timelineSpan(steps, PLAN[0], PLAN[1], i); return [g.x, g.w].map(v => Math.round(v * 100)); });
 
 const numbers = values => {
   const lines = [];
@@ -120,6 +131,9 @@ ${constant('TRACKER_STOP', TRACKER.stop)}${session('TRACKER', TRACKER, k)}
 ${constant('MAXES', numbers(MAXES))}${constant('CUTOFFS', numbers(CUTOFFS))}
     // Seconds, as the timers show them and as the step lists do.
 ${constant('SECONDS', numbers(SECONDS))}${constant('CLOCKS', strings(SECONDS.map(sim.fmt)))}${constant('BRIEFS', strings(SECONDS.map(sim.fmtShort)))}
+    // The program screen's timeline from x ${PLAN[0]}, ${PLAN[1]} wide: each step's left edge and width in turn, in hundredths of a
+    // unit, for the golden program and for TINY's steps (kind, seconds and round in turn).
+${constant('PLAN_SPANS', numbers(spans(program.steps)))}${constant('TINY_STEPS', numbers(TINY.flatMap(s => [KINDS.indexOf(s.kind), s.dur, s.round])))}${constant('TINY_SPANS', numbers(spans(TINY)))}
     // The heat icon's sign: x0, y0, x1, y1 and width per stroke, in hundredths of the disc's radius.
 ${constant('HEAT_SIGN', numbers(sim.HEAT_SIGN))}}
 `;

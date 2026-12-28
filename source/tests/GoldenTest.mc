@@ -1,3 +1,4 @@
+using Toybox.Math;
 using Toybox.Test;
 
 import Toybox.Lang;
@@ -32,9 +33,14 @@ module GoldenTest {
     }
 
     function goldenProgram() as Program {
+        return made(Golden.PROGRAM_STEPS);
+    }
+
+    // A program of steps given as kind, seconds and round in turn.
+    function made(rows as Array<Number>) as Program {
         var steps = [] as Array<Step>;
-        for (var i = 0; i < Golden.PROGRAM_STEPS.size(); i += 3) {
-            steps.add(new Step(Golden.PROGRAM_STEPS[i], Golden.PROGRAM_STEPS[i + 1], Golden.PROGRAM_STEPS[i + 2], "", "", null));
+        for (var i = 0; i < rows.size(); i += 3) {
+            steps.add(new Step(rows[i], rows[i + 1], rows[i + 2], "", "", null));
         }
         return new Program("golden", 1, "Golden", steps);
     }
@@ -129,6 +135,27 @@ module GoldenTest {
             Test.assertEqual(Golden.CLOCKS[i], Clock.full(Golden.SECONDS[i]));
             Test.assertEqual(Golden.BRIEFS[i], Clock.brief(Golden.SECONDS[i]));
         }
+        return true;
+    }
+
+    // Each step's segment on the program screen's timeline, where the triangle points at its centre,
+    // as the simulator's timelineSpan puts it, to a hundredth of a unit.
+    function spans(p as Program) as Array<Number> {
+        var out = [] as Array<Number>;
+        for (var i = 0; i < p.steps.size(); i++) {
+            var seg = Screens.span(p, Screens.PLAN_X, Screens.PLAN_W, i);
+            out.add(Math.round(seg[0] * 100).toNumber());
+            out.add(Math.round(seg[1] * 100).toNumber());
+        }
+        return out;
+    }
+
+    (:test)
+    function theTimelinesSegmentsAreTheSimulators(logger as Test.Logger) as Boolean {
+        Test.assertEqual(Screens.PLAN_X, 77.0);
+        Test.assertEqual(Screens.PLAN_W, 300.0);
+        same(Golden.PLAN_SPANS, spans(goldenProgram()), "the golden program's segments");
+        same(Golden.TINY_SPANS, spans(made(Golden.TINY_STEPS)), "a step too short for its length");
         return true;
     }
 
