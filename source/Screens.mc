@@ -463,7 +463,7 @@ class Screens {
     private function drawLargeStep(s as Session, recording as Boolean, byItself as Boolean) as Void {
         var st = s.step(), p = s.program, colour = _p.kinds[s.kind];
         if (byItself) {
-            _c.arc(188, 3, 0, 360, colour);
+            _c.arc(203, 3, 0, 360, colour); // just inside the zone ring, clear of the page's lines (watch.html)
         }
         if (s.warning) {
             _c.pill(109, 34, 236, 38, 19, _p.bad);

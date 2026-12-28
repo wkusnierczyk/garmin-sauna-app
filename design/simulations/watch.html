@@ -1652,7 +1652,8 @@ function drawLargeStep(s, st, now) {
   const col = KIND_COLOR[st.kind], auto = !!S.autoPage;
   if (auto) {
     // The page's frame lights in the step colour while it is showing by itself.
-    ctx.beginPath(); ctx.arc(C, C, 188, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+    // At 203, just inside the zone ring (its inner edge at 209), so it crosses none of the page's lines.
+    ctx.beginPath(); ctx.arc(C, C, 203, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
   }
   // A warning stays in view on this page too: the badge above the step, as on page 1.
   if (s.warn) { rrect(C - 118, 34, 236, 38, 19); ctx.fillStyle = K.bad; ctx.fill(); txt('HIGH HEART RATE', C, 54, 22, '#000', 700, 'center', 1); }

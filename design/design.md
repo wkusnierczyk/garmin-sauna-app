@@ -192,7 +192,7 @@ UP and DOWN step through the pages in either layout, and the page dots on the le
 2. **The step**: the phase label in the phase colour (about 0.13); the step detail (Program) or lap number (Tracker); the round, "Round 2 of 3" (Program), or the session total (Tracker); and the next step. These lines are about 0.08 and shrink to about 0.066 before they are cut short. The timer sits small at the bottom (about 0.075). While a warning is on, its badge sits above the step (§7.1), so the automatic page never hides it.
 3. **Session totals**, as in the packed layout.
 
-**The step page shows itself.** At the start of a session and at every step or phase change the watch vibrates and page 2 shows for 6 s, framed by a thin ring in the step colour, then the page that was showing comes back. It takes the place of the banner, which says the same in smaller type. A press of UP or DOWN during those seconds takes over: the page stays where the press puts it. The 6 s are counted in real time, also while paused. Nobody has to press a button with wet fingers to learn what comes next.
+**The step page shows itself.** At the start of a session and at every step or phase change the watch vibrates and page 2 shows for 6 s, framed by a thin ring in the step colour, just inside the zone ring so that it crosses none of the page's lines, then the page that was showing comes back. It takes the place of the banner, which says the same in smaller type. A press of UP or DOWN during those seconds takes over: the page stays where the press puts it. The 6 s are counted in real time, also while paused. Nobody has to press a button with wet fingers to learn what comes next.
 
 #### 5.4.2 Packed layout
 
