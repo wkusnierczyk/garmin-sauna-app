@@ -604,7 +604,7 @@ test-release:
 
 # The checks that need no SDK and nothing but Python, so they run on a bare clone; test-dev-leak
 # also needs libarchive's tar, which macOS has. check-golden needs Node.js, check-icons
-# garmin-graphics-generator and check-logo Pillow: CI runs those beside it.
+# garmin-graphics-generator and check-logo Pillow and rsvg-convert: CI runs those beside it.
 ## Run the consistency checks: the manifests and their check's test, the fonts, the programs, the rated temperatures, the palettes, the leak check and its test, the tests of the tools, and the help
 check: check-manifests test-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
 
