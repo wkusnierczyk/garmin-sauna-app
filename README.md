@@ -1,12 +1,20 @@
 # garmin-sauna-app
 
+![SOURCE](.github/badges/source.svg)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Garmin build](https://img.shields.io/github/actions/workflow/status/wkusnierczyk/garmin-sauna-app/build.yml?branch=main&label=Garmin%20build&logo=github)](https://github.com/wkusnierczyk/garmin-sauna-app/actions/workflows/build.yml)<br/>
+![DEMO](.github/badges/demo.svg)
+[![Connect IQ Demo](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2F4470f0ab-9ab1-4d97-b2ce-70fb0e655f50&search=%22latestExternalVersion%22%3A%22v%3F%28%5B0-9.%5D%2B%29&replace=v%241&label=Connect%20IQ%20Demo&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50)
+[![Demo downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2F4470f0ab-9ab1-4d97-b2ce-70fb0e655f50&query=%24.downloadCount&label=Demo%20downloads&suffix=%2B&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50)
+
 A Garmin Connect IQ app for sauna, cold plunge and contrast sessions, and a companion web app that
 turns the recorded sessions into history, statistics, programs and insights.
 
 ![Sauna on five epix Pro watches: Tracker or Program, a program, a step under way, paused, and the summary](store/lite/graphics/SaunaHero-small.png)
 
-**Status: the watch app is being built.** There is no app to install from the store yet, and no
-companion.
+**Status: the watch app is being built.** *Sauna Demo* is uploaded to the Connect IQ store and
+awaits Garmin's approval ([its listing](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50));
+*Sauna* and *Sauna Premium* are not listed yet, and there is no companion.
 
 ![The watch app's screens on an epix Pro](docs/images/screens-amoled.png)
 
