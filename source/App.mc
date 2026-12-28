@@ -23,6 +23,7 @@ class App extends Application.AppBase {
     private var _ticker as Ticker = new Ticker();
     private var _timer as Timer.Timer = new Timer.Timer();
     private var _pace as Number = 0;
+    private var _opened as Boolean = false;
 
     function initialize() {
         AppBase.initialize();
@@ -37,7 +38,21 @@ class App extends Application.AppBase {
         Probe.start();
         _ticker.restart(System.getTimer());
         pace(CALM);
-        return [new SaunaView(flow), new SaunaDelegate(flow, self)];
+        return [new SplashView(method(:open)), new SplashDelegate(method(:open), method(:leave))];
+    }
+
+    // Past the logo, by its timer or by START, to the mode list: once, whichever comes first.
+    function open() as Void {
+        var flow = _flow;
+        if (flow != null && !_opened) {
+            _opened = true;
+            WatchUi.switchToView(new SaunaView(flow), new SaunaDelegate(flow, self), WatchUi.SLIDE_IMMEDIATE);
+        }
+    }
+
+    // BACK on the logo: the app closes, as from the mode list.
+    function leave() as Void {
+        System.exit();
     }
 
     // What a session leaves in Garmin Connect: nothing in Lite, which asks for no permission to
