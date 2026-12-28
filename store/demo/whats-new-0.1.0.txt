@@ -1,0 +1,4 @@
+The first version.
+- Sauna Premium's screens, settings and all ten programs, on a made-up person
+- 20 times faster than real time: a program passes in a few minutes
+- Reads no sensors, asks for no permissions, records nothing
