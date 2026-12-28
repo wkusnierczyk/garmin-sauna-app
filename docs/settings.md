@@ -1,12 +1,13 @@
 # Settings
 
 In Garmin Connect, under the app's settings, and on the watch: hold UP in any of the app's lists, before
-a session. There, START steps to the next value. Each edition has its own: Lite, the free one, has three
+a session. There, START steps to the next value. Each edition has its own: Lite, the free one, has four
 settings and fixes the others at the values in the last column; Premium has them all.
 
 | Setting | Values | At first | Lite |
 |:--|:--|:--|:--|
 | Watch | on the wrist; off the wrist, with a chest strap | on the wrist | a setting |
+| Running screen | large, over three pages; packed, everything on one (below) | large | a setting |
 | Heart rate zones | from Garmin Connect; from the max heart rate | from Garmin Connect | from Garmin Connect |
 | Max heart rate | 120 to 220 bpm, or from Garmin Connect. Counts when the zones come from it | from Garmin Connect | from Garmin Connect |
 | Warn at | off; zone 5; the max heart rate; a level of your own | zone 5 | a setting, without a level of your own |
@@ -23,6 +24,15 @@ The phone takes any number in a range. The watch steps by five through the usual
 
 Zones from the max heart rate start at 50, 60, 70, 80 and 90 % of it.
 
+**Running screen** is how a session shows, for a fogged glass and eyes without glasses
+(`design/design.md` §5.4). *Large* has few things on a page, each of them large: the timer and the heart
+rate, one above the other at the same size, with the zone beside the heart rate; then the step, where in
+the session it is and what comes next; then the session's totals. At the start and at every step or
+phase change the step's page shows by itself for 6 seconds, framed in the step's colour, and the page
+that was showing comes back; UP or DOWN take over. *Packed* is everything on one page, in smaller type,
+with a banner at each step, and the totals on a second page. UP and DOWN step through the pages in
+either, round and round. Changed during a session, from the phone, it starts again on the first page.
+
 Before the first session with the watch on the wrist, the app says what temperature Garmin rates the
 watch for ([`docs/devices.md`](devices.md)), in short. DOWN shows the details: what the manual says,
 the damage heat can do, and the chest strap as the other way; BACK returns to the notice. START goes
@@ -30,8 +40,8 @@ on from either, and it is not said again.
 
 ## Lite
 
-Lite's menu on the watch is Watch, Warn at, Font and About, and its settings in Garmin Connect are
-Watch, Warn at and Font. It records no activity: a session's pause menu offers Resume and End, and End
+Lite's menu on the watch is Watch, Running screen, Warn at, Font and About, and its settings in
+Garmin Connect are Watch, Running screen, Warn at and Font. It records no activity: a session's pause menu offers Resume and End, and End
 shows the summary, on the watch only. Nothing of the session is kept once the summary is left
 ([`docs/privacy.md`](privacy.md)).
 

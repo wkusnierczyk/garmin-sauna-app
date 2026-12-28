@@ -23,11 +23,13 @@ The app's page, [`docs/index.html`](docs/index.html), will be served at
 
 - **Two ways to run a session.** *Tracker* times sauna, cold and rest phases as they happen. *Program*
   guides you through a planned sequence of steps, with a vibration at each change.
-- **Readable in the sauna.** Large time and heart rate in [Sauuna](https://github.com/wkusnierczyk/sauuna),
-  a typeface made for reading a watch through fog (or Barlow, narrower, by the Font setting), the heart
-  rate zone in colour and as a number, and an outer ring that shows the zone over the step.
+- **Readable in the sauna.** The time and the heart rate, large, one above the other, in
+  [Sauuna](https://github.com/wkusnierczyk/sauuna), a typeface made for reading a watch through fog (or
+  Barlow, narrower, by the Font setting), the heart rate zone in colour and as a number, and an outer
+  ring that shows the zone over the step. At every step its own page shows by itself, large; or, by the
+  Running screen setting, everything on one page.
 - **A heart rate warning** at a level you choose: the watch vibrates and the screen flashes.
-- **Two editions.** *Sauna* is free: three settings, five programs, and nothing recorded, the session
+- **Two editions.** *Sauna* is free: four settings, five programs, and nothing recorded, the session
   ending on its summary. *Sauna Premium* opens every setting and all ten programs, and records the
   session as a Garmin activity, with a lap for every phase and the time in heat, cold and rest.
 - **On the wrist or off it.** Worn in the sauna, with a warning about the watch's rated temperature,
