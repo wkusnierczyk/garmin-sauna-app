@@ -22,7 +22,8 @@ hold it to.
     python3 tools/logo.py check     (make check-logo: the committed bitmaps against the SVG)
     python3 tools/logo.py kinds     (make check-mip: each size's kind against its products'; Python alone)
 
-check redraws every bitmap and compares decoded pixels, not file bytes: within TOLERANCE a channel for
+check redraws every bitmap and compares decoded pixels, not file bytes: every pixel opaque, as drawn on
+black (a transparent one, whatever its colour, would draw the ground or nothing); within TOLERANCE a channel for
 a full-colour one (two librsvg versions antialias an edge a little differently), and for a MIP one each
 channel one of the four levels and no further from the drawing than half a step and TOLERANCE. It also
 holds each drawables.xml to what write puts there, every target to a folder and no folder to a size that
@@ -247,7 +248,13 @@ def check():
             continue
         path = folder / "drawables" / FILES[mip]
         with Image.open(path) as image:
+            alpha = image.convert("RGBA").getchannel("A").getextrema()
             have = image.convert("RGB")
+        if alpha != (255, 255):
+            # The logo is drawn on opaque black: a transparent pixel would let the ground through,
+            # and one fully transparent draws nothing, whatever its colour.
+            bad.append(f"{rel}/{FILES[mip]} is not opaque (its alpha runs {alpha[0]} to {alpha[1]}): make logo")
+            continue
         if have.size != size(width):
             bad.append(f"{rel}/{FILES[mip]} is {have.size[0]}x{have.size[1]}, not {WIDTH} of {width} px: make logo")
             continue
