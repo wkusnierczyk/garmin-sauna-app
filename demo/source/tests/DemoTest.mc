@@ -177,6 +177,7 @@ module DemoTest {
         }
         Test.assert(sensors.done() && !flow.warning());
         Test.assertEqualMessage(signals.warnings, 2, "felt again, a second at a time");
+        Test.assertMessage(flow.warnedAt >= 3550 && flow.warnedAt <= 4500, "its flash lit from when it came on: " + flow.warnedAt);
         return true;
     }
 
@@ -199,6 +200,33 @@ module DemoTest {
         Test.assertMessage(session.warnings >= 1, "no warning in a real minute, " + session.total + " s of the session");
         Test.assertEqual(session.kind, Kinds.HEAT);
         Test.assertEqual(signals.warnings, 1);
+        Inputs.restart(null);
+        return true;
+    }
+
+    // The large layout's step page shows by itself for 6 s of real time, as in the simulator, while the
+    // session runs 20 times as fast: some two minutes of it pass meanwhile.
+    (:test)
+    function theStepPageKeepsToRealTime(logger as Test.Logger) as Boolean {
+        var settings = new Settings();
+        settings.layout = Settings.LARGE;
+        var flow = new Flow(settings, settings.zones(Sensors.profileZones()), new Recorder(), new Signals());
+        FlowTest.press(flow, [Flow.DOWN, Flow.START, Flow.START, Flow.START] as Array<Number>);
+        var session = flow.session as Session;
+        Inputs.restart(session);
+        var sensors = Inputs.sensors(), ticker = new Ticker();
+        ticker.pace = Inputs.pace();
+        ticker.restart(0);
+        for (var t = 50; t <= 5950; t += 50) {
+            Ticker.play(flow, sensors, ticker.due(t), t);
+        }
+        Test.assertMessage(flow.shownByItself(5950) && flow.showing(5950) == Flow.STEP_PAGE, "still up after 5.95 s");
+        Test.assertEqualMessage(session.total, 119, "and 119 of the session's seconds have passed");
+        Test.assertEqual(session.index, 0);
+        for (var t = 6000; t <= 6050; t += 50) {
+            Ticker.play(flow, sensors, ticker.due(t), t);
+        }
+        Test.assertMessage(!flow.shownByItself(6050) && flow.showing(6050) == 0, "gone after its 6 real seconds");
         Inputs.restart(null);
         return true;
     }
