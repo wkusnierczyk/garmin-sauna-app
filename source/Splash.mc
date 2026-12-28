@@ -5,6 +5,59 @@ using Toybox.WatchUi;
 import Toybox.Lang;
 
 
+// Where the logo leads: the mode list, once, whichever of its timer and START comes first; or out
+// of the app, by BACK. show and leave do it (App.show, App.leave; a test's own in the tests).
+class Launch {
+
+    private var _show as Method() as Void;
+    private var _leave as Method() as Void;
+    private var _shown as Boolean = false;
+
+    function initialize(show as Method() as Void, leave as Method() as Void) {
+        _show = show;
+        _leave = leave;
+    }
+
+    function open() as Void {
+        if (!_shown) {
+            _shown = true;
+            _show.invoke();
+        }
+    }
+
+    function leave() as Void {
+        _leave.invoke();
+    }
+
+}
+
+
+// The logo's timer: a Timer.Timer, or a test's stand-in that records what it is asked.
+class SplashTimer {
+
+    private var _timer as Timer.Timer? = null;
+
+    function initialize() {
+    }
+
+    function start(callback as Method() as Void, ms as Number, repeat as Boolean) as Void {
+        stop();
+        var timer = new Timer.Timer();
+        timer.start(callback, ms, repeat);
+        _timer = timer;
+    }
+
+    function stop() as Void {
+        var timer = _timer;
+        if (timer != null) {
+            timer.stop();
+            _timer = null;
+        }
+    }
+
+}
+
+
 // The logo when the app starts (design/design.md §5.1): the Sauuna logo for dark grounds alone,
 // centred, on black, for SHOWN ms, then the mode list. Its bitmap is drawn at 0.62 of the screen's
 // width, one per screen size (resources-round-<size>/drawables, make logo), and is loaded only while
@@ -14,22 +67,21 @@ class SplashView extends WatchUi.View {
 
     static const SHOWN = 3000;
 
-    private var _done as Method() as Void;
-    private var _timer as Timer.Timer? = null;
+    private var _launch as Launch;
+    private var _timer as SplashTimer;
+    private var _timing as Boolean = false;
     private var _logo as WatchUi.BitmapResource or Graphics.BitmapReference or Null = null;
 
-    // done opens the mode list.
-    function initialize(done as Method() as Void) {
+    function initialize(launch as Launch, timer as SplashTimer) {
         View.initialize();
-        _done = done;
+        _launch = launch;
+        _timer = timer;
     }
 
     function onShow() as Void {
-        stop();
         _logo = WatchUi.loadResource(Rez.Drawables.Logo) as WatchUi.BitmapResource or Graphics.BitmapReference;
-        var timer = new Timer.Timer();
-        timer.start(method(:onTimer), SHOWN, false);
-        _timer = timer;
+        _timer.start(method(:onTimer), SHOWN, false);
+        _timing = true;
     }
 
     function onHide() as Void {
@@ -49,7 +101,7 @@ class SplashView extends WatchUi.View {
     // SHOWN ms have gone by.
     function onTimer() as Void {
         stop();
-        _done.invoke();
+        _launch.open();
     }
 
     // Whether the logo is loaded, and whether its timer runs: for the tests.
@@ -58,14 +110,13 @@ class SplashView extends WatchUi.View {
     }
 
     function timing() as Boolean {
-        return _timer != null;
+        return _timing;
     }
 
     private function stop() as Void {
-        var timer = _timer;
-        if (timer != null) {
-            timer.stop();
-            _timer = null;
+        if (_timing) {
+            _timer.stop();
+            _timing = false;
         }
     }
 
@@ -76,26 +127,24 @@ class SplashView extends WatchUi.View {
 // or a swipe, as on the mode list; UP and DOWN do nothing, and neither does holding UP.
 class SplashDelegate extends KeyDelegate {
 
-    private var _open as Method() as Void;
-    private var _leave as Method() as Void;
+    private var _launch as Launch;
 
-    function initialize(open as Method() as Void, leave as Method() as Void) {
+    function initialize(launch as Launch) {
         KeyDelegate.initialize();
-        _open = open;
-        _leave = leave;
+        _launch = launch;
     }
 
     function onSelect() as Boolean {
         Probe.event("onSelect", -1);
         if (pressed(WatchUi.KEY_ENTER)) {
-            _open.invoke();
+            _launch.open();
         }
         return true;
     }
 
     function onBack() as Boolean {
         Probe.event("onBack", -1);
-        _leave.invoke();
+        _launch.leave();
         return true;
     }
 
@@ -118,11 +167,11 @@ class SplashDelegate extends KeyDelegate {
 
     function key(key as WatchUi.Key) as Boolean {
         if (key == WatchUi.KEY_ENTER) {
-            _open.invoke();
+            _launch.open();
             return true;
         }
         if (key == WatchUi.KEY_ESC) {
-            _leave.invoke();
+            _launch.leave();
             return true;
         }
         return false;

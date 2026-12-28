@@ -6,18 +6,20 @@ using Toybox.WatchUi;
 import Toybox.Lang;
 
 
-// What the logo's view and delegate asked for: the mode list, or to leave the app.
+// What the logo led to: the mode list shown, or the app left.
 (:test)
 class SplashLog {
 
-    var opened as Number = 0;
+    var shown as Number = 0;
     var left as Number = 0;
+    var launch as Launch;
 
     function initialize() {
+        launch = new Launch(method(:show), method(:leave));
     }
 
-    function open() as Void {
-        opened++;
+    function show() as Void {
+        shown++;
     }
 
     function leave() as Void {
@@ -25,7 +27,43 @@ class SplashLog {
     }
 
     function delegate() as SplashDelegate {
-        return new SplashDelegate(method(:open), method(:leave));
+        return new SplashDelegate(launch);
+    }
+
+}
+
+
+// A timer that records what it is asked, and runs out when the test says so.
+(:test)
+class RecordingTimer extends SplashTimer {
+
+    var starts as Array<Array<Number or Boolean> > = [] as Array<Array<Number or Boolean> >;
+    var stops as Number = 0;
+    var running as Boolean = false;
+    private var _callback as (Method() as Void)? = null;
+
+    function initialize() {
+        SplashTimer.initialize();
+    }
+
+    function start(callback as Method() as Void, ms as Number, repeat as Boolean) as Void {
+        starts.add([ms, repeat] as Array<Number or Boolean>);
+        _callback = callback;
+        running = true;
+    }
+
+    function stop() as Void {
+        stops++;
+        running = false;
+    }
+
+    // The time runs out: as a one-shot Timer.Timer, once, and only while it runs.
+    function runOut() as Void {
+        var callback = _callback;
+        if (running && callback != null) {
+            running = false;
+            callback.invoke();
+        }
     }
 
 }
@@ -56,7 +94,7 @@ module SplashTest {
         var log = new SplashLog(), delegate = log.delegate();
         press(delegate, WatchUi.KEY_ENTER);
         Test.assert(delegate.onSelect());
-        Test.assertEqual(log.opened, 1);
+        Test.assertEqual(log.shown, 1);
         Test.assertEqual(log.left, 0);
         return true;
     }
@@ -66,7 +104,7 @@ module SplashTest {
     function aTapDoesNotGoPastTheLogo(logger as Test.Logger) as Boolean {
         var log = new SplashLog(), delegate = log.delegate();
         Test.assert(delegate.onSelect());
-        Test.assertEqual(log.opened, 0);
+        Test.assertEqual(log.shown, 0);
         return true;
     }
 
@@ -79,7 +117,7 @@ module SplashTest {
         Test.assertEqual(log.left, 1);
         Test.assert(delegate.onBack());
         Test.assertEqual(log.left, 2);
-        Test.assertEqual(log.opened, 0);
+        Test.assertEqual(log.shown, 0);
         return true;
     }
 
@@ -92,7 +130,7 @@ module SplashTest {
         Test.assert(delegate.onNextPage());
         press(delegate, WatchUi.KEY_UP);
         Test.assert(delegate.onMenu());
-        Test.assertEqual(log.opened, 0);
+        Test.assertEqual(log.shown, 0);
         Test.assertEqual(log.left, 0);
         return true;
     }
@@ -104,35 +142,73 @@ module SplashTest {
         Test.assert(delegate.key(WatchUi.KEY_ENTER));
         Test.assert(delegate.key(WatchUi.KEY_ESC));
         Test.assert(!delegate.key(WatchUi.KEY_UP));
-        Test.assertEqual(log.opened, 1);
+        Test.assertEqual(log.shown, 1);
         Test.assertEqual(log.left, 1);
         return true;
     }
 
-    // The logo is loaded and the timer started as the view shows; at the timer's turn, the mode list.
+    // Shown, the logo is loaded and its timer asked once for SHOWN ms, not repeating; at its
+    // turn, the mode list.
     (:test)
-    function theTimerOpensTheModeList(logger as Test.Logger) as Boolean {
-        var log = new SplashLog(), view = new SplashView(log.method(:open));
+    function theTimerOpensTheModeListOnceAfterThreeSeconds(logger as Test.Logger) as Boolean {
+        var log = new SplashLog(), timer = new RecordingTimer(), view = new SplashView(log.launch, timer);
         Test.assert(!view.loaded() && !view.timing());
         view.onShow();
         Test.assert(view.loaded() && view.timing());
-        Test.assertEqual(log.opened, 0);
-        view.onTimer();
-        Test.assertEqual(log.opened, 1);
+        Test.assertEqual(SplashView.SHOWN, 3000);
+        Test.assertEqual(timer.starts.size(), 1);
+        Test.assertEqual(timer.starts[0][0], 3000);
+        Test.assertEqual(timer.starts[0][1], false);
+        Test.assertEqual(log.shown, 0);
+        timer.runOut();
+        Test.assertEqual(log.shown, 1);
         Test.assert(!view.timing());
         view.onHide();
         Test.assert(!view.loaded());
+        timer.runOut();
+        Test.assertEqual(log.shown, 1);
         return true;
     }
 
-    // Gone before its time, by START or BACK, the view stops its timer and lets the bitmap go.
+    // Gone before its time, the view stops its timer and lets the bitmap go: the time running out
+    // afterwards opens nothing.
     (:test)
-    function goingStopsTheTimer(logger as Test.Logger) as Boolean {
-        var log = new SplashLog(), view = new SplashView(log.method(:open));
+    function hidingStopsTheTimer(logger as Test.Logger) as Boolean {
+        var log = new SplashLog(), timer = new RecordingTimer(), view = new SplashView(log.launch, timer);
         view.onShow();
         view.onHide();
+        Test.assertEqual(timer.stops, 1);
+        Test.assert(!timer.running);
         Test.assert(!view.loaded() && !view.timing());
-        Test.assertEqual(log.opened, 0);
+        timer.runOut();
+        Test.assertEqual(log.shown, 0);
+        return true;
+    }
+
+    // START, then the timer's turn before the view has gone: the mode list once.
+    (:test)
+    function startThenTheTimerShowsTheModeListOnce(logger as Test.Logger) as Boolean {
+        var log = new SplashLog(), timer = new RecordingTimer(), view = new SplashView(log.launch, timer);
+        var delegate = log.delegate();
+        view.onShow();
+        press(delegate, WatchUi.KEY_ENTER);
+        delegate.onSelect();
+        view.onTimer();
+        Test.assertEqual(log.shown, 1);
+        return true;
+    }
+
+    // The timer's turn, then START before the view has gone: the mode list once.
+    (:test)
+    function theTimerThenStartShowsTheModeListOnce(logger as Test.Logger) as Boolean {
+        var log = new SplashLog(), timer = new RecordingTimer(), view = new SplashView(log.launch, timer);
+        var delegate = log.delegate();
+        view.onShow();
+        timer.runOut();
+        press(delegate, WatchUi.KEY_ENTER);
+        delegate.onSelect();
+        Test.assert(delegate.key(WatchUi.KEY_ENTER));
+        Test.assertEqual(log.shown, 1);
         return true;
     }
 

@@ -23,7 +23,6 @@ class App extends Application.AppBase {
     private var _ticker as Ticker = new Ticker();
     private var _timer as Timer.Timer = new Timer.Timer();
     private var _pace as Number = 0;
-    private var _opened as Boolean = false;
 
     function initialize() {
         AppBase.initialize();
@@ -38,14 +37,15 @@ class App extends Application.AppBase {
         Probe.start();
         _ticker.restart(System.getTimer());
         pace(CALM);
-        return [new SplashView(method(:open)), new SplashDelegate(method(:open), method(:leave))];
+        var launch = new Launch(method(:show), method(:leave));
+        return [new SplashView(launch, new SplashTimer()), new SplashDelegate(launch)];
     }
 
-    // Past the logo, by its timer or by START, to the mode list: once, whichever comes first.
-    function open() as Void {
+    // Past the logo, by its timer or by START, to the mode list; Launch.open asks for it once,
+    // whichever comes first.
+    function show() as Void {
         var flow = _flow;
-        if (flow != null && !_opened) {
-            _opened = true;
+        if (flow != null) {
             WatchUi.switchToView(new SaunaView(flow), new SaunaDelegate(flow, self), WatchUi.SLIDE_IMMEDIATE);
         }
     }
