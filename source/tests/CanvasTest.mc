@@ -102,6 +102,10 @@ module CanvasTest {
         var bitmap = Graphics.createBufferedBitmap({ :width => 416, :height => 416 }).get() as Graphics.BufferedBitmap;
         var dc = bitmap.getDc();
         var flow = FlowTest.made(new Recorder(), new Signals());
+        // Sauuna to begin with, whatever the stored setting is.
+        var first = new Settings();
+        first.font = Settings.SAUUNA;
+        flow.apply(first, Zones.fromMax(175));
         var screens = new Screens(416, Settings.SAUUNA);
         screens.draw(dc, flow, 0);
         Test.assertEqual(Typefaces.set, Settings.SAUUNA);
