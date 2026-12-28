@@ -1376,7 +1376,14 @@ function drawProgDetail() {
     const lw = ctx.measureText(label).width;
     // The detail only where it can show more than its first letters.
     const room = right - left - lw - dw - 28;
-    if (room >= 60) txt(fit(st.detail, 24, 500, room), left + lw + 10, y + 3, 24, K.dim, 500, 'left');
+    // A detail too long for its room keeps its first part whole ("85°C" of "85°C · Finnish") before it
+    // is cut short.
+    if (room >= 60) {
+      setFont(24, 500);
+      const cut = st.detail.indexOf(' · ');
+      const detail = cut > 0 && ctx.measureText(st.detail).width > room ? st.detail.slice(0, cut) : st.detail;
+      txt(fit(detail, 24, 500, room), left + lw + 10, y + 3, 24, K.dim, 500, 'left');
+    }
     txt(dur, right, y, 36, K.fg, 600, 'right');
   }
   scrollbar(p.steps.length, S.stepScroll);
