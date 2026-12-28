@@ -125,7 +125,9 @@ Order of delivery: Watch only (M1), Connected (M2 to M4), Personal (M5).
 ### 5.1 Screens and flow
 
 ```
-Watch face ─START─► Activity list ─START on Sauna─► Mode list
+Watch face ─START─► Activity list ─START on Sauna─► Logo, 3 s (START skips it; BACK leaves)
+                                                     │
+                                                 Mode list
                                                      │
                      ┌───────────────────────────────┴──────────────┐
                      ▼                                              ▼
@@ -145,6 +147,8 @@ Watch face ─START─► Activity list ─START on Sauna─► Mode list
                                           ▼
                                      Watch face
 ```
+
+**The logo when the app starts** (owner, 2026-12-28, #46): the Sauuna logo for dark grounds alone, about 0.62 of the screen wide, its wordmark centred on the screen and the steam above it (the steam weighs little; centring the whole logo makes it sit low), for 3 s, then the mode list. START goes past it at once; BACK leaves the app, by the button or a swipe, as on the mode list. The logo is the owner's (wkusnierczyk/sauuna, `logo/`, all rights reserved), not under the fonts' licence.
 
 Before the first session with the watch on the wrist, START shows what the watch is rated for (§18) instead of starting; START again begins.
 
