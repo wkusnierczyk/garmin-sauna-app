@@ -4,7 +4,7 @@
 
 Every icon and cover is the three steam waves of the Sauuna logo: three tapering strokes, normalised to
 54 units wide in a 100-unit box and centred. `tools/launcher_icon.py` holds their geometry, the one
-copy (`WAVES`), and draws them four ways, each as an SVG that `rsvg-convert` renders
+copy (`WAVES`), and draws them four ways, and twice more for Sauna Demo, each as an SVG that `rsvg-convert` renders
 (`python3 tools/launcher_icon.py svg <drawing>` prints one):
 
 | Drawing | Waves | Ground | Used by |
@@ -13,19 +13,23 @@ copy (`WAVES`), and draws them four ways, each as an SVG that `rsvg-convert` ren
 | `dev` | black, at 1.20 | an orange disc of radius 48 | the launcher icon of the development build, so of Sauna Beta, which is that build |
 | `cover` | orange, at 1.30 | black | the store cover, `store/lite/graphics/SaunaCover.png`: Lite's, and the one Sauna Beta is uploaded with (the store adds its own beta mark) |
 | `dev-cover` | black, at 1.30 | orange | the development build's cover, `docs/images/SaunaDevCover.png`: never uploaded, kept out of `store/` so that it is never taken for a listing's |
+| `demo` | as `dev` | as `dev` | Sauna Demo's launcher icon, the inverse, as the playbook gives a demo |
+| `demo-cover` | as `dev-cover` | as `dev-cover` | Sauna Demo's store cover, `store/demo/graphics/SaunaDemoCover.png`, partly inverted: the picture on its main colour, the waves, of one colour, black |
 
 Premium's icon and cover are Lite's with the family's gold star (decided, #37); until Premium's imagery is drawn (#9), they are Lite's.
 
-| `cover` | `dev-cover` |
-|:-:|:-:|
-| ![The store cover](../store/lite/graphics/SaunaCover.png) | ![The development build's cover](images/SaunaDevCover.png) |
+| `cover` | `dev-cover` | `demo-cover` |
+|:-:|:-:|:-:|
+| ![The store cover](../store/lite/graphics/SaunaCover.png) | ![The development build's cover](images/SaunaDevCover.png) | ![Sauna Demo's cover](../store/demo/graphics/SaunaDemoCover.png) |
 
 `make icons` renders the public icon at every size the products ask for into `resources-icon-<size>/`,
 mapped in `monkey.jungle`, and the development build's into `dev/resources-icon-<size>/`, mapped in
 `dev.jungle` after `monkey.jungle`'s entries, so that its icon wins in that build and no store build
-reads it ([`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1
-or newer, `-R tools/launcher_icon.py` and `-R tools/launcher_icon.py:render_dev`). Then it draws the two
-covers and the site's icons (below), all in one Pillow. `make check-icons` checks both mappings and
+reads it, and Sauna Demo's into `demo/resources-icon-<size>/`, mapped in `demo.jungle` the same way
+([`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1
+or newer, `-R tools/launcher_icon.py`, `-R tools/launcher_icon.py:render_dev` and `:render_demo`). Then
+it draws the three covers and the site's icons (below), all in one Pillow. `make check-icons` checks the
+three mappings and
 compares every icon, cover and site icon with its drawing, and the watch simulator's copy of the waves
 (`LOGO_WAVES` in `design/simulations/watch.html`, which draws the public icon in its activity list) with
 `WAVES`.

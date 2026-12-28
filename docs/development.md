@@ -13,6 +13,8 @@ make run REPLAY=1                # the same, with a recorded session played ten 
 make test                        # the unit tests, in the simulator
 make sideload                    # build for the watch connected by USB and copy it over
 make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.iq
+make export DEMO=1               # Sauna Demo's store bundle, export/SaunaDemo-<version>.iq
+make sideload DEMO=1             # Sauna Demo on the watch, SaunaDemo.prg beside the others
 make beta                        # the development build's store beta, export/SaunaBeta-<X.Y.Z.N>-beta.iq
 make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
@@ -25,19 +27,20 @@ make check-store                 # nothing of the development build is in a stor
 Every build is signed. `DEV_KEY` defaults to `../garmin-keys/developer_key`, beside the checkout; the
 SDK's documentation says how to make one. The key never enters the repository.
 
-## Three builds
+## Four builds
 
-One source tree builds three apps, each with its own manifest, application id and name, so all
-three can sit on one watch.
+One source tree builds four apps, each with its own manifest, application id and name, so all
+four can sit on one watch.
 
-| | Development | Lite | Premium |
-|:--|:--|:--|:--|
-| Make | `EDITION=dev`, the default | `EDITION=lite` | `EDITION=premium` |
-| Jungles | `monkey.jungle;dev.jungle` | `monkey.jungle;lite.jungle` | `monkey.jungle;premium.jungle` |
-| Manifest | `manifest-dev.xml` | `manifest.xml` | `manifest-premium.xml` |
-| Adds | `premium/`, `dev/` | `lite/` | `premium/` |
-| Records an activity | with its switch on Premium | no | yes |
-| In the store | as its beta, *Sauna Beta*, alone | yes | yes |
+| | Development | Lite | Premium | Sauna Demo |
+|:--|:--|:--|:--|:--|
+| Make | `EDITION=dev`, the default | `EDITION=lite` | `EDITION=premium` | `DEMO=1` |
+| Jungles | `monkey.jungle;dev.jungle` | `monkey.jungle;lite.jungle` | `monkey.jungle;premium.jungle` | `monkey.jungle;demo.jungle` |
+| Manifest | `manifest-dev.xml` | `manifest.xml` | `manifest-premium.xml` | `manifest-demo.xml` |
+| Adds | `premium/`, `dev/` | `lite/` | `premium/` | `premium/` but its recording, `demo/` |
+| Reads the sensors | yes | yes | yes | no: a made-up person |
+| Records an activity | with its switch on Premium | no | yes | no |
+| In the store | as its beta, *Sauna Beta*, alone | yes | yes | yes, free |
 
 Lite has three settings, Watch, Warn at and Font, and the first five programs, and records nothing: a session
 ends on its summary. Premium has every setting and all ten programs, and records the session as a
@@ -57,7 +60,30 @@ What only Premium has is kept out of Lite's build, so that Lite can be frozen:
   Lite. Premium's own `Edition.isPremium` is marked `(:premium :store)`, so that the development build
   leaves it out for its own;
 - Lite's phone settings in `lite/resources-base/`, on no other build's path: Warn at has a value more
-  in Premium's. `make check-manifests` holds the manifests to their pinned
+  in Premium's.
+
+**Sauna Demo** (`make build DEMO=1`, design §20.2) is Premium's screens, settings and ten programs on
+made-up data, a free app of its own. `DEMO=1` is taken from the command line only, as `EDITION`, and
+takes no `EDITION` beside it; it works for `build`, `run`, `sideload`, `test` and `export`.
+
+- It reads no sensor. `demo.jungle` leaves out `(:live)`, `source/Inputs.mc`, as the replay does, and
+  `(:nodemo)`, the watch's `Sensors` class among them; `demo/source/` has the made-up person in their
+  place, the watch simulator's model (`Body`: the heart warms in the heat, less in an infrared or steam
+  room, rises sharply in the cold and settles in the rest, sampled with the simulator's noise), whose
+  zones are those of a maximum of 175. So its manifest asks for no permission at all.
+- It plays 20 times as fast (`Inputs.pace`, the simulator's `DEMO_SPEED`): every real second counts
+  for 20 of the session's, so the steps and the warning come 20 times as often, while what stays up
+  for a while (the next step's banner, and the step page when it shows itself) keeps to real time, as
+  in the simulator.
+- It records nothing and shows no rated-temperature notice: `Edition.records()` and `Edition.worn()`
+  are Premium's in `source/Edition.mc` and the demo's own in `demo/source/`. Its `App.recorder` is
+  `Recorder`, and `ActivityRecorder` is `(:nodemo)`.
+- Its menu on the watch, and its phone settings (`demo/resources-base/settings/`), are Premium's less
+  Watch and Record as; `make check-manifests` holds the phone's to Premium's.
+
+Every other jungle excludes `(:demo)`, and only `demo.jungle` names `demo/` (`make check-dev-leak`), so
+nothing of the made-up person reaches another build. The tests in `demo/source/tests/` run in
+`make test DEMO=1` alone. `make check-manifests` holds the manifests to their pinned
 ids and to each other, and `make check-lite` proves that Lite's release build does not depend on any
 Premium-only file.
 
@@ -104,7 +130,8 @@ container, and writes Lite's store gallery and hero and the site's pictures from
   recorded session in the sensors' place (`replay/`), ten times as fast, from its start when the session starts.
   `tools/make-replay.py` writes the recording. The replay is never sideloaded.
 
-None of this is in a store build: `make check-store` builds all three and searches the store ones for it.
+None of this is in a store build: `make check-store` builds all four and searches the store ones, Sauna
+Demo's among them, for it.
 
 ## The store beta
 
@@ -207,6 +234,7 @@ placeholders, not safe limits.**
 | `design/` | the design, the earlier notes, and the two simulators |
 | `source/` | the watch app; the rules that draw nothing in `source/utils/`, the tests in `source/tests/` |
 | `premium/`, `dev/` | what only those builds have |
+| `demo/` | Sauna Demo's: its made-up person and faster clock, its strings, phone settings and launcher icons |
 | `programs/` | the built-in programs |
 | `capture/` | the build `make screens` photographs |
 | `replay/` | the recorded session `REPLAY=1` plays |
@@ -222,13 +250,13 @@ placeholders, not safe limits.**
 ## CI
 
 `.github/workflows/build.yml` runs on every push to `main` and `dev-*` and on every pull request: the checks
-that need no SDK, all three builds for one product per screen size with the store bundles, and the unit
-tests on an AMOLED and a MIP watch. The last two run in the family's private tester image, so the
+that need no SDK, all four builds for one product per screen size with the store bundles, Sauna Demo's
+too, and each build's unit tests on an AMOLED and a MIP watch. The last two run in the family's private tester image, so the
 repository needs read access on that package.
 
 ## Releases
 
-1. Lite is always released, and Premium once `store/premium/` exists. Each released edition has its store text, `store/<edition>/description.txt`, and one with a new version its
+1. Lite is always released, Premium once `store/premium/` exists, and Sauna Demo once `store/demo/` does. Each released edition has its store text, `store/<edition>/description.txt`, and one with a new version its
    `whats-new-<version>.txt`; `CHANGELOG.md` has a section `## X.Y.Z -- YYYY-MM-DD`. `make check-release
    VERSION=X.Y.Z` says what is missing.
 2. A `v*` tag on `main` runs `.github/workflows/release.yml`, which exports each edition's bundle into a
