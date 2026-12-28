@@ -3,15 +3,18 @@
 
 The development build (dev.jungle) has a switch between Lite and Premium and the
 instruments the store builds leave out (design/design.md §20.2). None of it may reach the
-Lite or the Premium binary. Four checks:
+Lite, the Premium or Sauna Demo's binary (#53: a store app of its own, Premium's screens on
+made-up data). Four checks:
 
-  1. The jungles, which need no build: lite.jungle and premium.jungle exclude the (:dev)
-     annotation and name nothing under dev/; dev.jungle excludes (:store) and (:lite), and has
-     dev/source on its sourcePath; monkey.jungle, which every build shares, names nothing
-     under dev/.
+  1. The jungles, which need no build: lite.jungle, premium.jungle and demo.jungle exclude the
+     (:dev) annotation and name nothing under dev/; dev.jungle excludes (:store) and (:lite), and
+     has dev/source on its sourcePath; monkey.jungle, which every build shares, names nothing
+     under dev/. Every build excludes exactly its annotations (EXCLUSIONS): every one but the
+     demo's (:demo), and the demo the real sensors' (:live) and (:nodemo); and only demo.jungle
+     names demo/, so that the made-up person reaches no other build.
 
   2. The binaries: every store .prg given (or found: SaunaApp.prg,
-     SaunaAppPremium.prg, and the .prg inside each export/*.iq) is searched for the
+     SaunaAppPremium.prg, SaunaDemo.prg, and the .prg inside each export/*.iq) is searched for the
      development build's strings. They are read from every file under dev/, so a string
      added there is looked for here: in each .mc file under dev/source but the tests, every
      string constant (the storage keys, the menu labels) and every other string of six
@@ -41,13 +44,14 @@ Lite or the Premium binary. Four checks:
   4. The bundles' names against their ids, since the name is what the owner picks the file
      to upload by, and an upload publishes at once: a name ending -beta.iq must carry the
      beta id (so without --beta-id it fails); SaunaApp-<version>.iq must carry
-     manifest.xml's id and SaunaAppPremium-<version>.iq manifest-premium.xml's; any
+     manifest.xml's id, SaunaAppPremium-<version>.iq manifest-premium.xml's and
+     SaunaDemo-<version>.iq manifest-demo.xml's, so Sauna Demo is told apart by its id; any
      other name, and any other id (the development build's tracked one among them), fails.
      make export cannot produce a mismatch; a copy, a rename or a stale file
      can. The ids are read by tools/manifest_id.py and compared as the bundle writes them.
 
-With --require, a missing Lite, Premium or development .prg fails the check (make
-check-store, which builds the three first). Without it, what is there is checked and what
+With --require, a missing Lite, Premium, Sauna Demo or development .prg fails the check (make
+check-store, which builds the four first). Without it, what is there is checked and what
 is missing is named (make check, which needs no SDK).
 
 Pure Python, no SDK.
@@ -63,7 +67,7 @@ import tempfile
 
 from manifest_id import application_id, normal
 
-STORE = {'lite.jungle': 'SaunaApp.prg', 'premium.jungle': 'SaunaAppPremium.prg'}
+STORE = {'lite.jungle': 'SaunaApp.prg', 'premium.jungle': 'SaunaAppPremium.prg', 'demo.jungle': 'SaunaDemo.prg'}
 DEV_PRG = 'SaunaAppDev.prg'
 # A string that is not a named constant is looked for from this length on: shorter ones
 # (" @", "cur") are fragments a store build may well hold for reasons of its own.
@@ -76,7 +80,8 @@ MIN_MARKERS = 10
 # tools/export-beta.sh writes it into a copy of the tree, in the development build's place.
 NAMES = {'resources/strings/strings.xml': 'Sauna',
          'premium/resources-base/strings/strings.xml': 'Sauna Premium',
-         'dev/resources-base/strings/strings.xml': 'Sauna Dev'}
+         'dev/resources-base/strings/strings.xml': 'Sauna Dev',
+         'demo/resources-base/strings/strings.xml': 'Sauna Demo'}
 DEV_NAME = NAMES['dev/resources-base/strings/strings.xml']
 BETA_NAME = 'Sauna Beta'
 
@@ -103,9 +108,10 @@ def setting(text, key):
 # What each build leaves out, exactly: an exclusion lost or swapped compiles the wrong edition, or the
 # replay's made-up heart rate, and everything still builds. The development build has what Premium
 # has, (:premium) declarations included, and leaves out what only the store builds have.
-EXCLUSIONS = {'lite.jungle': {'premium', 'dev'}, 'premium.jungle': {'lite', 'dev'},
-              'dev.jungle': {'lite', 'store'}, 'replay.jungle': {'live'},
-              'capture.jungle': {'premium', 'dev'}, 'monkey.jungle': set()}
+EXCLUSIONS = {'lite.jungle': {'premium', 'dev', 'demo'}, 'premium.jungle': {'lite', 'dev', 'demo'},
+              'dev.jungle': {'lite', 'store', 'demo'}, 'replay.jungle': {'live'},
+              'capture.jungle': {'premium', 'dev', 'demo'}, 'monkey.jungle': set(),
+              'demo.jungle': {'lite', 'dev', 'live', 'nodemo'}}
 # The folders of the builds that are never released, which no store build may name.
 PRIVATE = ('dev', 'replay', 'capture')
 
@@ -120,6 +126,10 @@ def check_exclusions():
                   for p in line.split('#', 1)[0].split('=', 1)[1].split(';')]
         named = sorted({p.strip().split('/')[0] for p in values} & set(PRIVATE))
         check(not named, f'{name} must name nothing under {", ".join(PRIVATE)}' + (f': {named}' if named else ''))
+    # The made-up person is Sauna Demo's alone.
+    for name in sorted(set(EXCLUSIONS) - {'demo.jungle'}):
+        code = '\n'.join(line.split('#', 1)[0] for line in open(name).read().splitlines())
+        check('demo/' not in code, f'{name} must name nothing under demo/, which is Sauna Demo\'s')
 
 
 def check_jungles():
@@ -182,7 +192,7 @@ def present(binary, strings):
 
 
 # The store bundles' names, as make export writes them, and the manifest whose id each must carry.
-STORE_BUNDLES = {'SaunaApp': 'manifest.xml', 'SaunaAppPremium': 'manifest-premium.xml'}
+STORE_BUNDLES = {'SaunaApp': 'manifest.xml', 'SaunaAppPremium': 'manifest-premium.xml', 'SaunaDemo': 'manifest-demo.xml'}
 STORE_NAME_RE = re.compile(r'^(' + '|'.join(STORE_BUNDLES) + r')-\d+\.\d+\.\d+\.iq$')
 
 
@@ -276,7 +286,7 @@ def check_allowed():
     print('The allowances:')
     texts = set()
     paths = sorted(set(glob.glob('resources*/**/*.xml', recursive=True) + glob.glob('lite/**/*.xml', recursive=True)
-                       + glob.glob('premium/**/*.xml', recursive=True)))
+                       + glob.glob('premium/**/*.xml', recursive=True) + glob.glob('demo/**/*.xml', recursive=True)))
     for path in paths:
         text = re.sub(r'<!--.*?-->', '', open(path, encoding='utf-8').read(), flags=re.S)
         texts.update(re.findall(r'<string\s+id="[^"]*"\s*>([^<]+)</string>', text))
