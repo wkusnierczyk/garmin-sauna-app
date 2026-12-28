@@ -117,9 +117,9 @@ class Flow {
         _recorder = recorder;
     }
 
-    // The settings as they are now, at the start and after a change.
-    // A change of layout starts again on page 1, since the layouts' pages differ, and ends a step page
-    // showing by itself (design/design.md §8).
+    // The settings as they are now, at the start and after a change. A change of layout starts again
+    // on page 1, since the layouts' pages differ, and ends a step page showing by itself (design/design.md
+    // §8).
     function apply(settings as Settings, zones as Array<Number>) as Void {
         if (settings.layout != self.settings.layout) {
             page = 0;
