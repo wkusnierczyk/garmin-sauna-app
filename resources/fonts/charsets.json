@@ -37,7 +37,7 @@
     },
     {
         "fontId": "LabelStep",
-        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?@©°·×öÖäåøé–′…"
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ Ö…"
     },
     {
         "fontId": "NumberLine",
@@ -85,7 +85,7 @@
     },
     {
         "fontId": "SauunaLabelStep",
-        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?°·×öÖä–′…"
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ Ö…"
     },
     {
         "fontId": "SauunaNumberLine",

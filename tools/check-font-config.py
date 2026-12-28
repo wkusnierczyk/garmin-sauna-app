@@ -11,7 +11,9 @@ derives what that must be and checks it, never the reverse. It also holds:
 
   - the two sets, Barlow and Sauuna (design/design.md §5.7): each Sauuna font's glyphs are its Barlow
     twin's less those Sauuna lacks, and every font's glyphs are in its typeface;
-  - every character of the strings and the built-in programs to every label font's glyphs, in both
+  - LabelStep, the large running screen's step name, to capitals alone (STEP_GLYPHS), and every step
+    name it can draw, the built-in programs' and the tracker's phases, upper-cased, to them;
+  - every character of the strings and the built-in programs to every other label font's glyphs, in both
     sets: a glyph a font lacks draws nothing, and nothing else says so. About's credit draws in
     Barlow's LabelSmall whichever set is chosen, so it is held to that font alone;
   - Barlow's number fonts (Inconsolata) to one advance for every glyph, and Sauuna's to one for the
@@ -43,6 +45,9 @@ LICENCES = {'BarlowSemiCondensed-SemiBold': 'OFL-BarlowSemiCondensed.txt', 'Inco
 SAUUNA = 'Sauuna'
 # The large running screen's (design/design.md §5.4.1) follow the others'.
 BARLOW_LABELS = ['LabelSmall', 'LabelMedium', 'LabelLarge', 'LabelPhase', 'LabelLine', 'LabelStep']
+# The step page's name (Screens.drawLargeStep) is a step's label or a phase's name in capitals, cut with
+# an ellipsis where it is too wide: its font has those glyphs alone, as Sauuna has them too.
+STEP, STEP_GLYPHS, STEP_PHASES = 'LabelStep', set('ABCDEFGHIJKLMNOPQRSTUVWXYZ Ö…'), ('UpperHeat', 'UpperCold', 'UpperRest')
 NUMBERS = ['NumberSmall', 'NumberMedium', 'NumberLong', 'NumberLarge', 'NumberLine', 'NumberHuge']
 FACES = {'barlow': {**{i: 'BarlowSemiCondensed-SemiBold' for i in BARLOW_LABELS}, **{i: 'Inconsolata-Bold' for i in NUMBERS}},
          'sauuna': {SAUUNA + i: 'Sauuna-Regular' for i in BARLOW_LABELS + NUMBERS}}
@@ -164,17 +169,12 @@ def glyphs(path):
     return {chr(int(m[0])): tuple(map(int, m[1:])) for m in CHAR_RE.findall(read(path))}
 
 
-# Less than this, of 255, is no ink anyone sees: the 4 ttf2bmp leaves in the column after Barlow's ")"
-# at 57 px (LabelStep on 454 px screens), where the glyph's cell is a pixel short of its antialiasing.
-FAINT = 8
-
-
 def spills(path, chars, gap=3):
     """The glyphs with ink in the gap columns after their cell (the watch draws the next column too)."""
     alpha = png_alpha(path[:-4] + '.png')
     width = len(alpha[0])
     return [c for c, (x, y, w, h, _) in chars.items()
-            if any(x + w + d < width and alpha[y + r][x + w + d] >= FAINT for d in range(gap) for r in range(h))]
+            if any(x + w + d < width and alpha[y + r][x + w + d] for d in range(gap) for r in range(h))]
 
 
 print("\nCONFIGURATION")
@@ -213,9 +213,10 @@ ok(all(fonts[SAUUNA + i][1] == fonts[i][1] for i in BARLOW_LABELS + NUMBERS if i
 ok(all(set(charsets[SAUUNA + i]) == set(charsets[i]) - SAUUNA_LACKS for i in BARLOW_LABELS + NUMBERS
        if i in charsets and SAUUNA + i in charsets),
    "each Sauuna font's glyphs are its Barlow twin's less those Sauuna lacks, " + ' '.join(sorted(SAUUNA_LACKS)))
-ok(all(set(charsets[i]) - CREDIT_ONLY == set(charsets['LabelMedium']) for i in BARLOW_LABELS if i in charsets)
+ok(all(set(charsets[i]) - CREDIT_ONLY == set(charsets['LabelMedium']) for i in BARLOW_LABELS if i in charsets and i != STEP)
    and CREDIT_ONLY <= set(charsets.get(CREDIT, '')),
-   f"Barlow's label fonts have one set of glyphs, and {CREDIT}, About's credit, has {' '.join(sorted(CREDIT_ONLY))} too")
+   f"Barlow's label fonts but {STEP} have one set of glyphs, and {CREDIT}, About's credit, has {' '.join(sorted(CREDIT_ONLY))} too")
+ok(set(charsets.get(STEP, '')) == STEP_GLYPHS, f"{STEP}, the step page's name, has the capitals alone: {''.join(sorted(STEP_GLYPHS))}")
 mapped = {}
 for i, (face, _) in fonts.items():
     ttf = f'resources/fonts/{face}.ttf'
@@ -236,13 +237,15 @@ ok(not shared, "no two fonts of one typeface come to one size at any target with
    + ''.join(f'\n          {x}' for x in shared))
 
 print("\nTEXT")
-labels = [i for i in BARLOW_LABELS + [SAUUNA + j for j in BARLOW_LABELS] if i in charsets]
+labels = [i for i in BARLOW_LABELS + [SAUUNA + j for j in BARLOW_LABELS] if i in charsets and not i.endswith(STEP)]
 have = set.intersection(*(set(charsets[i]) for i in labels))
-used, credit = set(), set()
+used, credit, named = set(), set(), set('…')
 for path in glob.glob('resources/strings/*.xml') + glob.glob('*/resources-base/strings/*.xml'):
     body = re.sub(r'<!--.*?-->', '', read(path), flags=re.S)
     for key, s in re.findall(r'<string\s+id="([^"]*)"\s*>([^<]*)</string>', body):
         chars = set(re.sub(r'\$\d\$', '', s).replace('\\n', '').replace('&amp;', '&'))
+        if key in STEP_PHASES:
+            named |= set(s.upper())
         if key == CREDIT_STRING:
             credit |= chars
         else:
@@ -250,7 +253,12 @@ for path in glob.glob('resources/strings/*.xml') + glob.glob('*/resources-base/s
 for path in glob.glob('programs/*.json'):
     program = json.loads(read(path))
     used |= set(program['name']) | {c for s in program['steps'] for c in s['label']}
+    named |= {c for s in program['steps'] for c in s['label'].upper()}
 used |= set('0123456789°C ·′:')
+steps = [i for i in (STEP, SAUUNA + STEP) if i in charsets]
+lacks = named - set.intersection(*(set(charsets[i]) for i in steps)) if steps else named
+ok(steps != [] and not lacks, f"{STEP}, in both sets, has every step name it can draw, in capitals, and the ellipsis"
+   + ('' if not lacks else f": missing {sorted(lacks)}"))
 ok(used <= have, "every label font, in both sets, has every character of the strings and the programs"
    + ('' if used <= have else f": missing {sorted(used - have)}"))
 ok(credit != set() and credit <= set(charsets.get(CREDIT, '')),

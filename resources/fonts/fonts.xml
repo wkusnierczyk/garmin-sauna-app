@@ -18,7 +18,9 @@
          overwrites the other; make check-fonts holds both sets to it. So the sizes are near the
          simulator's, not at them: the simulator's 29 for Phase meets NumberSmall (28) at 260 px, its
          31 for NumberLine meets each Phase from 30 to 32 somewhere, and its 27 for the lines'
-         smallest meets NumberSmall at 240 px, so those shrink to LabelMedium (26) instead.
+         smallest meets NumberSmall at 240 px, so those shrink to LabelMedium (26) instead. Step draws
+         a step's name in capitals alone, so it has those glyphs alone (charsets.json): with the
+         others, Barlow's ")" at 57 px spills ink past its cell.
 
          make fonts generates the bitmaps for every other resolution. See docs/fonts.md. -->
     <fonts>
