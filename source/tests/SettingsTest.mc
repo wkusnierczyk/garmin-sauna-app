@@ -118,12 +118,17 @@ module SettingsTest {
         return true;
     }
 
-    // The large layout is the default: the property is declared at it, and every test puts back what
-    // it changes.
+    // The large layout is the default. Its property is declared at 0, which the watch cannot read back,
+    // only the value now: make check-settings holds the declaration to it. Here, 0 is the large layout,
+    // and a value the setting does not have reads as it.
     (:test)
     function theLargeLayoutIsTheDefault(logger as Test.Logger) as Boolean {
-        Test.assertEqual(Properties.getValue("layout") as Number, Settings.LARGE);
-        Test.assertEqual(new Settings().layout, Settings.LARGE);
+        Test.assertEqual(Settings.LARGE, 0);
+        var was = Properties.getValue("layout") as Number;
+        Properties.setValue("layout", -1);
+        var wrong = new Settings();
+        Properties.setValue("layout", was);
+        Test.assertEqual(wrong.layout, Settings.LARGE);
         return true;
     }
 

@@ -162,7 +162,7 @@ EXPORT_OPTS  := -e -r -w
 EXPORT_FLAGS := $(EXPORT_OPTS) -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
 .PHONY: all build sim run test sideload export beta fonts font-sources check-fonts icons check-icons logo check-logo \
-        screens mip check-mip check-palettes rated check-rated programs check-programs replay golden check-golden \
+        screens mip check-mip check-palettes rated check-rated programs check-programs check-settings replay golden check-golden \
         check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak test-beta-version check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator check-ghg clean help check-help
 
@@ -433,6 +433,11 @@ check-rated:
 programs:
 	@python3 tools/make-programs.py
 
+## Check that the Running screen setting is declared at large, and listed after Watch in both editions
+check-settings:
+	@echo "Checking the settings' declarations..."
+	@python3 tools/check-settings.py
+
 ## Check that the programs pass the validator and that resources/programs is current
 check-programs:
 	@echo "Checking the built-in programs..."
@@ -605,8 +610,8 @@ test-release:
 # The checks that need no SDK and nothing but Python, so they run on a bare clone; test-dev-leak
 # also needs libarchive's tar, which macOS has. check-golden needs Node.js, check-icons
 # garmin-graphics-generator and check-logo Pillow and rsvg-convert: CI runs those beside it.
-## Run the consistency checks: the manifests and their check's test, the fonts, the programs, the rated temperatures, the palettes, the leak check and its test, the tests of the tools, and the help
-check: check-manifests test-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
+## Run the consistency checks: the manifests and their check's test, the fonts, the settings, the programs, the rated temperatures, the palettes, the leak check and its test, the tests of the tools, and the help
+check: check-manifests test-manifests check-fonts check-settings check-programs check-rated check-palettes check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
 
 ## Remove build output
 clean:

@@ -451,6 +451,11 @@ module FlowTest {
         Test.assert(!flow.shownByItself(1000));
         flow.press(Flow.DOWN, 2000);
         Test.assert(flow.totals());
+        var warning = new Settings();
+        warning.layout = Settings.PACKED;
+        warning.warnAt = Zones.WARN_OFF;
+        flow.apply(warning, Zones.fromMax(175));
+        Test.assertMessage(flow.totals(), "another setting changed: the page stays");
         var large = new Settings();
         large.layout = Settings.LARGE;
         flow.apply(large, Zones.fromMax(175));
