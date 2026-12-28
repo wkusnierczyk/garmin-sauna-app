@@ -476,10 +476,11 @@ check-golden:
 # command and the renderer's own check run in GRAPHICS_PYTHON, so that one Pillow draws
 # everything: the check compares pixels.
 #
-# Both builds, every time: the development build's icons are the inverse (black waves on an orange
+# Every build, every time: the development build's icons are the inverse (black waves on an orange
 # disc), drawn by the same file's render_dev into dev/resources-icon-<size>/ and mapped from
 # dev.jungle, which only the development build reads (and so Sauna Beta, which is that build). No
-# fallback icon for it: every product is mapped. docs/graphics.md's table serves both builds, as
+# fallback icon for it: every product is mapped. Sauna Demo's are the same drawing, by render_demo
+# into demo/resources-icon-<size>/, mapped from demo.jungle alone. docs/graphics.md's table serves both builds, as
 # their products are the same (make check-manifests): the public call writes it, and both check it.
 #
 # The same waves are the watch app's heat icon (source/Icons.mc, HEAT_SIGN), which the renderer
@@ -494,6 +495,7 @@ ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator
   sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
 ICONS_README := --readme docs/graphics.md --readme-anchor 'Each supported product is mapped to the icon its device asks for'
 DEV_ICONS := --manifest manifest-dev.xml --jungle dev.jungle --icon-root dev --no-fallback-icon
+DEMO_ICONS := --manifest manifest-demo.xml --jungle demo.jungle --icon-root demo --no-fallback-icon
 
 define require_graphics_tool
 @"$(GRAPHICS_PYTHON)" -c 'import sys; from importlib.metadata import version; \
@@ -509,25 +511,29 @@ check-garmin-graphics-generator:
 	$(require_graphics_tool)
 	@echo "garmin-graphics-generator is installed for $(GRAPHICS_PYTHON)."
 
-## Regenerate both builds' launcher icons, their mappings in monkey.jungle and dev.jungle, docs/graphics.md's table, the covers, the site's icons and the in-app heat icon [GRAPHICS_PYTHON]
+## Regenerate the launcher icons of the builds, Sauna Demo's too, their mappings in monkey.jungle, dev.jungle and demo.jungle, docs/graphics.md's table, the covers, the site's icons and the in-app heat icon [GRAPHICS_PYTHON]
 icons:
 	$(require_graphics_tool)
 	@echo "Generating the launcher icons..."
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
 	@echo "Generating the development build's launcher icons..."
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py:render_dev $(DEV_ICONS)
+	@echo "Generating Sauna Demo's launcher icons..."
+	@$(ICONS_TOOL) icons -R tools/launcher_icon.py:render_demo $(DEMO_ICONS)
 	@echo "Drawing the covers and the site's icons..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py cover
 	@echo "Writing the in-app heat icon..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py sign
 
-## Check both builds' launcher icons, their mappings, and their pixels, the covers' and the site's icons' against the renderer, and the in-app heat icon against its geometry [GRAPHICS_PYTHON]
+## Check the builds' launcher icons, Sauna Demo's too, their mappings, and their pixels, the covers' and the site's icons' against the renderer, and the in-app heat icon against its geometry [GRAPHICS_PYTHON]
 check-icons:
 	$(require_graphics_tool)
 	@echo "Checking the launcher icons..."
 	@$(ICONS_TOOL) icons $(ICONS_README) --check
 	@echo "Checking the development build's launcher icons..."
 	@$(ICONS_TOOL) icons $(DEV_ICONS) $(ICONS_README) --check
+	@echo "Checking Sauna Demo's launcher icons..."
+	@$(ICONS_TOOL) icons $(DEMO_ICONS) $(ICONS_README) --check
 	@echo "Checking the icons' pixels against the renderer..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
