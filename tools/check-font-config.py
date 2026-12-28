@@ -16,7 +16,9 @@ derives what that must be and checks it, never the reverse. It also holds:
     Barlow's LabelSmall whichever set is chosen, so it is held to that font alone;
   - the number fonts' digits to one advance, so that digits never shift (§5.7);
   - every glyph to its cell: ttf2bmp spills ink left of a glyph's origin into the gap before it;
-  - the typefaces and every bitmap to the SHA-256 hashes make fonts records in fonts.sha256;
+  - every typeface and licence in resources/fonts to the SHA-256 the Makefile pins it to (FONT_FILES,
+    SAUUNA_FILES), and the typefaces and every bitmap to the hashes make fonts records in
+    fonts.sha256;
   - every product in manifest.xml to a family with fonts, where the SDK's device definitions are
     present: a product without one compiles with the reference's bitmaps, and nothing else says so.
 
@@ -182,6 +184,19 @@ ok({i: f for i, (f, _) in fonts.items()} == want,
 for face, licence in LICENCES.items():
     ok(os.path.exists(f'resources/fonts/{face}.ttf') and os.path.exists(f'resources/fonts/{licence}'),
        f"{face}.ttf and its licence are in resources/fonts")
+makefile = read('Makefile')
+pins = {}
+for name in ('FONT_FILES', 'SAUUNA_FILES'):
+    block = re.search(rf'^{name} := ((?:.*\\\n)*.*)$', makefile, re.M)
+    entries = re.findall(r'([0-9a-f]{64}):\S+:(\S+)', block[1]) if block else []
+    ok(entries != [], f"the Makefile pins files in {name}")
+    pins.update({to: s for s, to in entries})
+committed = sorted(f for f in os.listdir('resources/fonts') if f.endswith(('.ttf', '.txt')))
+ok(sorted(pins) == committed, "the Makefile pins every typeface and licence in resources/fonts, and no other"
+   + ('' if sorted(pins) == committed else f": {sorted(set(pins) ^ set(committed))}"))
+unpinned = [f for f in committed if f in pins and sha(f'resources/fonts/{f}') != pins[f]]
+ok(not unpinned, "every typeface and licence in resources/fonts has the SHA-256 the Makefile pins"
+   + ('' if not unpinned else f": not {', '.join(unpinned)}"))
 ok(all(fonts[SAUUNA + i][1] == fonts[i][1] for i in BARLOW_LABELS + NUMBERS if i in fonts and SAUUNA + i in fonts),
    "each Sauuna font has its Barlow twin's size (design/design.md §5.7)")
 ok(all(set(charsets[SAUUNA + i]) == set(charsets[i]) - SAUUNA_LACKS for i in BARLOW_LABELS + NUMBERS

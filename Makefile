@@ -340,8 +340,9 @@ check-garmin-font-scaler:
 	@echo "$$(garmin-font-scaler --version) at $$(command -v garmin-font-scaler)."
 
 # The typefaces: Barlow Semi Condensed and Inconsolata from Google Fonts at a pinned commit, each
-# file held to its SHA-256; Sauuna from its GitHub release, the zip held to its SHA-256
-# (design/design.md §5.7).
+# file held to its SHA-256; Sauuna from its GitHub release, the zip and each file taken from it held
+# to theirs (design/design.md §5.7). Each entry is the SHA-256, where it comes from and its name in
+# resources/fonts. make check-fonts holds the committed files to these pins.
 GOOGLE_FONTS_COMMIT := 0b58fb370093f9a9f4ff785d94405710b79de67c
 GOOGLE_FONTS_RAW := https://raw.githubusercontent.com/google/fonts/$(GOOGLE_FONTS_COMMIT)/ofl
 FONT_FILES := \
@@ -352,6 +353,9 @@ FONT_FILES := \
 SAUUNA_VERSION := 0.1.0
 SAUUNA_SHA256 := dfbff7602f5672b6e5f85fafa27bd6de4deeea12c4bc92f78203159f4afd9a6c
 SAUUNA_ZIP := https://github.com/wkusnierczyk/sauuna/releases/download/v$(SAUUNA_VERSION)/Sauuna-$(SAUUNA_VERSION).zip
+SAUUNA_FILES := \
+  4d48ed2fb8c08430d0d0e5ae1b5143cb2899b77d46c38f13dfd08a68391aec71:Sauuna-$(SAUUNA_VERSION)/fonts/ttf/Sauuna-Regular.ttf:Sauuna-Regular.ttf \
+  1af85cb3ad929645d4fb84ffc1b6372ef28b9374fbbe62eddce3672e7fcfea9c:Sauuna-$(SAUUNA_VERSION)/OFL.txt:OFL-Sauuna.txt
 
 ## Download the typefaces and their licences again, at the pinned commit and release
 font-sources:
@@ -365,9 +369,12 @@ font-sources:
 	curl -fsSL -o "$$tmp/sauuna.zip" "$(SAUUNA_ZIP)" || { echo "Download of $(SAUUNA_ZIP) failed."; exit 1; }; \
 	got=$$(openssl dgst -sha256 "$$tmp/sauuna.zip" | sed 's/.* //'); \
 	test "$$got" = "$(SAUUNA_SHA256)" || { echo "Sauuna $(SAUUNA_VERSION)'s zip has SHA-256 $$got, not the pinned $(SAUUNA_SHA256)."; exit 1; }; \
-	unzip -q -d "$$tmp/zip" "$$tmp/sauuna.zip" Sauuna-$(SAUUNA_VERSION)/fonts/ttf/Sauuna-Regular.ttf Sauuna-$(SAUUNA_VERSION)/OFL.txt && \
-	  mv "$$tmp/zip/Sauuna-$(SAUUNA_VERSION)/fonts/ttf/Sauuna-Regular.ttf" "$$tmp/out/Sauuna-Regular.ttf" && \
-	  mv "$$tmp/zip/Sauuna-$(SAUUNA_VERSION)/OFL.txt" "$$tmp/out/OFL-Sauuna.txt" || exit 1; \
+	for entry in $(SAUUNA_FILES); do \
+	  sum=$${entry%%:*}; rest=$${entry#*:}; from=$${rest%%:*}; to=$${rest#*:}; \
+	  unzip -q -o -d "$$tmp/zip" "$$tmp/sauuna.zip" "$$from" && mv "$$tmp/zip/$$from" "$$tmp/out/$$to" || exit 1; \
+	  got=$$(openssl dgst -sha256 "$$tmp/out/$$to" | sed 's/.* //'); \
+	  test "$$got" = "$$sum" || { echo "$$from has SHA-256 $$got, not the pinned $$sum."; exit 1; }; \
+	done; \
 	mv "$$tmp"/out/* resources/fonts/
 	@echo "The typefaces are Google Fonts' at $(GOOGLE_FONTS_COMMIT) and Sauuna $(SAUUNA_VERSION)."
 
