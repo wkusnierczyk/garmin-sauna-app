@@ -13,8 +13,8 @@ class Screens {
     private var _p as Palette;
     private var _texts as Dictionary<ResourceId, String> = {} as Dictionary<ResourceId, String>;
 
-    function initialize(width as Number) {
-        _c = new Canvas(width);
+    function initialize(width as Number, font as Number) {
+        _c = new Canvas(width, font);
         _p = _c.palette;
     }
 
@@ -32,7 +32,9 @@ class Screens {
         return Lang.format(say(id), values);
     }
 
+    // The fonts follow the Font setting: changed, the other set is loaded here.
     function draw(dc as Graphics.Dc, flow as Flow, now as Number) as Void {
+        _c.use(flow.settings.font);
         _c.begin(dc);
         switch (flow.screen) {
             case Flow.MODES:
@@ -265,7 +267,8 @@ class Screens {
 
     private function drawNoticeMore() as Void {
         var heat = _p.kinds[Kinds.HEAT];
-        _c.paragraph(format(Rez.Strings.NoticeText, [say(Rez.Strings.RatedMax)]), 100, 33, Canvas.MEDIUM, _p.text);
+        // A line step of 31 from 98: room for eight lines above START's, which Sauuna needs (design/simulations/watch.html).
+        _c.paragraph(format(Rez.Strings.NoticeText, [say(Rez.Strings.RatedMax)]), 98, 31, Canvas.MEDIUM, _p.text);
         _c.centred(say(Rez.Strings.NoticeStart), 350, Canvas.MEDIUM, heat);
         _c.centred(say(Rez.Strings.NoticeBack), 388, Canvas.MEDIUM, _p.dim);
         _c.startHint(heat);

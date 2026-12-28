@@ -8,5 +8,12 @@
         <font id="NumberMedium" filename="Inconsolata-Bold-33.fnt" antialias="true" />
         <font id="NumberLong" filename="Inconsolata-Bold-54.fnt" antialias="true" />
         <font id="NumberLarge" filename="Inconsolata-Bold-71.fnt" antialias="true" />
+        <font id="SauunaLabelSmall" filename="Sauuna-Regular-13.fnt" antialias="true" />
+        <font id="SauunaLabelMedium" filename="Sauuna-Regular-16.fnt" antialias="true" />
+        <font id="SauunaLabelLarge" filename="Sauuna-Regular-21.fnt" antialias="true" />
+        <font id="SauunaNumberSmall" filename="Sauuna-Regular-18.fnt" antialias="true" />
+        <font id="SauunaNumberMedium" filename="Sauuna-Regular-33.fnt" antialias="true" />
+        <font id="SauunaNumberLong" filename="Sauuna-Regular-54.fnt" antialias="true" />
+        <font id="SauunaNumberLarge" filename="Sauuna-Regular-71.fnt" antialias="true" />
     </fonts>
 </resources>

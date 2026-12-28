@@ -9,7 +9,7 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 - The project: Lite, Premium and a development build from one source tree, for every round
   five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.
-- Two editions: Sauna, free, with the settings Watch and Warn at and the first five programs, which
+- Two editions: Sauna, free, with the settings Watch, Warn at and Font and the first five programs, which
   records nothing and ends a session on its summary; and Sauna Premium, with every setting and all ten
   programs, which records the session as a Garmin activity.
 - Two ways to run a session: Tracker, which times sauna, cold and rest phases as BACK marks them, and
@@ -22,6 +22,9 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 - In Premium, the session is recorded as a Garmin activity, with a lap for every step or phase, and
   with the zone, the watch's temperature, the stated temperature and the time in heat, cold and rest.
 - Settings in Garmin Connect and on the watch, and an About page.
+- A Font setting, in both editions: the app's screens in Sauuna, a typeface made for reading a watch
+  through fog, by default, or in Barlow (Barlow Semi Condensed and Inconsolata). About and the store
+  descriptions credit Sauuna beside the other two.
 - Before the first session on the wrist, the temperature Garmin rates the watch for.
 - The launcher icon and the store cover: the three steam waves of the Sauuna logo, in the heat
   orange, on no ground for the icon and on black for the cover. The development build's launcher icon, and so Sauna Beta's, is the inverse: black

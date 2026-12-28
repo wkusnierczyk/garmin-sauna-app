@@ -1,7 +1,7 @@
 <resources>
     <string id="AppName">Sauna Premium</string>
 
-    <!-- Premium's alone: Lite records nothing, and has only the settings Watch and Warn at
+    <!-- Premium's alone: Lite records nothing, and has only the settings Watch, Warn at and Font
          (design/design.md §8, §13.1). Nothing here may be in Lite's build (make check-lite). -->
 
     <!-- The recording and its screens: the pause menu, the question before discarding, the
