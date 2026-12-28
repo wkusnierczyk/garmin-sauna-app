@@ -75,8 +75,18 @@ class Canvas {
         NUMBER_MEDIUM,
         NUMBER_LONG,
         NUMBER_LARGE,
+        // The large running screen's (design/design.md §5.4.1, §5.7): the phase label over the timer,
+        // the step page's name and lines (labels), its timer, and the timer and heart rate.
+        PHASE,
+        STEP,
+        LINE,
+        NUMBER_LINE,
+        NUMBER_HUGE,
         CREDIT          // About's credit, in Barlow's SMALL
     }
+
+    // How many fonts a set has: SMALL to NUMBER_HUGE.
+    static const FONTS = NUMBER_HUGE + 1;
 
     // Where a text sits on the y it is drawn at, as a browser centres it (textBaseline middle) by its
     // em box, against the watch, which centres its line box. Barlow's line box (an em and a fifth,
@@ -98,14 +108,21 @@ class Canvas {
         use(set);
     }
 
-    // A set's fonts, SMALL to NUMBER_LARGE.
+    // A set's fonts, SMALL to NUMBER_HUGE.
     static function ids(set as Number) as Array<ResourceId> {
         if (set == Settings.BARLOW) {
             return [Rez.Fonts.LabelSmall, Rez.Fonts.LabelMedium, Rez.Fonts.LabelLarge, Rez.Fonts.NumberSmall,
-                Rez.Fonts.NumberMedium, Rez.Fonts.NumberLong, Rez.Fonts.NumberLarge] as Array<ResourceId>;
+                Rez.Fonts.NumberMedium, Rez.Fonts.NumberLong, Rez.Fonts.NumberLarge, Rez.Fonts.LabelPhase,
+                Rez.Fonts.LabelStep, Rez.Fonts.LabelLine, Rez.Fonts.NumberLine, Rez.Fonts.NumberHuge] as Array<ResourceId>;
         }
         return [Rez.Fonts.SauunaLabelSmall, Rez.Fonts.SauunaLabelMedium, Rez.Fonts.SauunaLabelLarge, Rez.Fonts.SauunaNumberSmall,
-            Rez.Fonts.SauunaNumberMedium, Rez.Fonts.SauunaNumberLong, Rez.Fonts.SauunaNumberLarge] as Array<ResourceId>;
+            Rez.Fonts.SauunaNumberMedium, Rez.Fonts.SauunaNumberLong, Rez.Fonts.SauunaNumberLarge, Rez.Fonts.SauunaLabelPhase,
+            Rez.Fonts.SauunaLabelStep, Rez.Fonts.SauunaLabelLine, Rez.Fonts.SauunaNumberLine, Rez.Fonts.SauunaNumberHuge] as Array<ResourceId>;
+    }
+
+    // Whether the font is a label's, not a number's.
+    static function label(font as Number) as Boolean {
+        return font <= LARGE || (font >= PHASE && font <= LINE) || font == CREDIT;
     }
 
     // The set to draw with: Typefaces loads it, if it is not the one loaded.
@@ -120,7 +137,7 @@ class Canvas {
         if (set == Settings.SAUUNA) {
             return Math.round(Graphics.getFontAscent(f) - height * SAUUNA_MIDDLE).toNumber();
         }
-        return font <= LARGE || font == CREDIT ? Math.round(height * BARLOW_UP).toNumber() : 0;
+        return label(font) ? Math.round(height * BARLOW_UP).toNumber() : 0;
     }
 
     // The font a text is drawn in, and how far up it is moved.

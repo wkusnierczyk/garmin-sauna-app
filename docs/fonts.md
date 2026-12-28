@@ -37,6 +37,14 @@ capitals stand as tall as Barlow's (0.7 em), and its figures, 13 % wider than In
 every layout (the ticking timer and the heart rate are measured, not fixed), checked by their ink on the
 round screen at 416 and 280 px.
 
+The large running screen (`design/design.md` §5.4.1) has five fonts of its own in each set, at the
+reference resolution: the phase label over the timer (32), the step's name (52), the step page's lines
+(35) and its timer (30), and the timer and the heart rate (106). They are near the simulator's sizes, not
+at them: `garmin-font-scaler` names a bitmap by its typeface and size alone, so in Sauuna's set, where
+labels and numbers share a typeface, a label and a number must not come to one size on any screen, and
+`make check-fonts` holds both sets to it (`resources/fonts/fonts.xml` says which sizes would meet). The
+step page's lines shrink to the medium label font before they are cut short.
+
 <!-- fonts.md: start -->
 
 |       Element        |             Font             | round<br/>416x416 | round<br/>240x240 | round<br/>260x260 | round<br/>280x280 | round<br/>360x360 | round<br/>390x390 | round<br/>454x454 | round<br/>466x466 |
@@ -48,6 +56,11 @@ round screen at 416 and 280 px.
 | Number medium        | Inconsolata bold             |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
 | Number long          | Inconsolata bold             |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
 | Number large         | Inconsolata bold             |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
+| Label phase          | BarlowSemiCondensed semibold |                32 |                18 |                20 |                22 |                28 |                30 |                35 |                36 |
+| Label line           | BarlowSemiCondensed semibold |                35 |                20 |                22 |                24 |                30 |                33 |                38 |                39 |
+| Label step           | BarlowSemiCondensed semibold |                52 |                30 |                32 |                35 |                45 |                49 |                57 |                58 |
+| Number line          | Inconsolata bold             |                30 |                17 |                19 |                20 |                26 |                28 |                33 |                34 |
+| Number huge          | Inconsolata bold             |               106 |                61 |                66 |                71 |                92 |                99 |               116 |               119 |
 | Sauuna label small   | Sauuna regular               |                21 |                12 |                13 |                14 |                18 |                20 |                23 |                24 |
 | Sauuna label medium  | Sauuna regular               |                26 |                15 |                16 |                18 |                22 |                24 |                28 |                29 |
 | Sauuna label large   | Sauuna regular               |                33 |                19 |                21 |                22 |                29 |                31 |                36 |                37 |
@@ -55,6 +68,11 @@ round screen at 416 and 280 px.
 | Sauuna number medium | Sauuna regular               |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
 | Sauuna number long   | Sauuna regular               |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
 | Sauuna number large  | Sauuna regular               |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
+| Sauuna label phase   | Sauuna regular               |                32 |                18 |                20 |                22 |                28 |                30 |                35 |                36 |
+| Sauuna label line    | Sauuna regular               |                35 |                20 |                22 |                24 |                30 |                33 |                38 |                39 |
+| Sauuna label step    | Sauuna regular               |                52 |                30 |                32 |                35 |                45 |                49 |                57 |                58 |
+| Sauuna number line   | Sauuna regular               |                30 |                17 |                19 |                20 |                26 |                28 |                33 |                34 |
+| Sauuna number huge   | Sauuna regular               |               106 |                61 |                66 |                71 |                92 |                99 |               116 |               119 |
 
 <!-- fonts.md: end -->
 

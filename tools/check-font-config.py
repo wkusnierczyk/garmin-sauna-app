@@ -17,6 +17,9 @@ derives what that must be and checks it, never the reverse. It also holds:
   - Barlow's number fonts (Inconsolata) to one advance for every glyph, and Sauuna's to one for the
     digits, its figures being tabular, so that digits never shift (§5.7);
   - every glyph to its cell: ttf2bmp spills ink left of a glyph's origin into the gap before it;
+  - no two fonts of one typeface to one size, at any target, unless their glyphs are the same:
+    garmin-font-scaler names a bitmap by its typeface and size alone, so one would overwrite the
+    other (in Sauuna's set, where a label and a number share the typeface);
   - every typeface and licence in resources/fonts to the SHA-256 the Makefile pins it to (FONT_FILES,
     SAUUNA_FILES), and the typefaces and every bitmap to the hashes make fonts records in
     fonts.sha256;
@@ -38,7 +41,9 @@ LICENCES = {'BarlowSemiCondensed-SemiBold': 'OFL-BarlowSemiCondensed.txt', 'Inco
             'Sauuna-Regular': 'OFL-Sauuna.txt'}
 # The two sets: Barlow's font ids, and Sauuna's, which are Barlow's with a prefix.
 SAUUNA = 'Sauuna'
-BARLOW_LABELS, NUMBERS = ['LabelSmall', 'LabelMedium', 'LabelLarge'], ['NumberSmall', 'NumberMedium', 'NumberLong', 'NumberLarge']
+# The large running screen's (design/design.md §5.4.1) follow the others'.
+BARLOW_LABELS = ['LabelSmall', 'LabelMedium', 'LabelLarge', 'LabelPhase', 'LabelLine', 'LabelStep']
+NUMBERS = ['NumberSmall', 'NumberMedium', 'NumberLong', 'NumberLarge', 'NumberLine', 'NumberHuge']
 FACES = {'barlow': {**{i: 'BarlowSemiCondensed-SemiBold' for i in BARLOW_LABELS}, **{i: 'Inconsolata-Bold' for i in NUMBERS}},
          'sauuna': {SAUUNA + i: 'Sauuna-Regular' for i in BARLOW_LABELS + NUMBERS}}
 # The glyphs Barlow's fonts have and Sauuna 0.1.0 does not; and the credit's font, with its own glyphs.
@@ -159,12 +164,17 @@ def glyphs(path):
     return {chr(int(m[0])): tuple(map(int, m[1:])) for m in CHAR_RE.findall(read(path))}
 
 
+# Less than this, of 255, is no ink anyone sees: the 4 ttf2bmp leaves in the column after Barlow's ")"
+# at 57 px (LabelStep on 454 px screens), where the glyph's cell is a pixel short of its antialiasing.
+FAINT = 8
+
+
 def spills(path, chars, gap=3):
     """The glyphs with ink in the gap columns after their cell (the watch draws the next column too)."""
     alpha = png_alpha(path[:-4] + '.png')
     width = len(alpha[0])
     return [c for c, (x, y, w, h, _) in chars.items()
-            if any(x + w + d < width and alpha[y + r][x + w + d] for d in range(gap) for r in range(h))]
+            if any(x + w + d < width and alpha[y + r][x + w + d] >= FAINT for d in range(gap) for r in range(h))]
 
 
 print("\nCONFIGURATION")
@@ -213,6 +223,17 @@ for i, (face, _) in fonts.items():
         mapped.setdefault(ttf, cmap(ttf))
         lacking = set(charsets.get(i, '')) - mapped[ttf] - {' '}
         ok(not lacking, f"{i}'s glyphs are all in {ttf[len('resources/fonts/'):]}" + (f": not {sorted(lacking)}" if lacking else ''))
+
+shared = []
+# As garmin-font-scaler sizes a font for a target: Python's round, half to even.
+for w, h, _ in targets:
+    sizes = {}
+    for i, (face, size) in sorted(fonts.items()):
+        sizes.setdefault((face, round(size * min(w / rw, h / ref['resolution'][1]))), []).append(i)
+    shared += [f'{" and ".join(ids)}: {face} {px} at {w}x{h}' for (face, px), ids in sorted(sizes.items())
+               if len({frozenset(charsets.get(i, '')) for i in ids}) > 1]
+ok(not shared, "no two fonts of one typeface come to one size at any target with other glyphs, where one bitmap would overwrite the other"
+   + ''.join(f'\n          {x}' for x in shared))
 
 print("\nTEXT")
 labels = [i for i in BARLOW_LABELS + [SAUUNA + j for j in BARLOW_LABELS] if i in charsets]
