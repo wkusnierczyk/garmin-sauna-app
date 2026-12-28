@@ -173,7 +173,7 @@ Lists wrap around at both ends.
 
 From the top: phase label in the phase colour (heat orange, cold blue, rest grey), step detail or lap number, the large timer, round and step counter (Program) or session total (Tracker), the heart rate block, and the next step.
 
-- **Timer:** remaining time in Program, elapsed phase time in Tracker. Monospaced, so digits never shift.
+- **Timer:** remaining time in Program, elapsed phase time in Tracker. Its figures are of one width, so digits never shift.
 - **Ring:** the outer ring is the step's progress, coloured by heart rate zone over time (§6.4). In Program one turn is the planned step. In Tracker one turn is a reference length (heat 15 min, cold 3 min, rest 15 min) until the phase runs over, then the ring rescales to the elapsed time.
 - **Heart rate block:** heart icon, value and zone badge ("Z4"), all in the zone colour. The block is a fixed-width box, sized for three digits and the badge, centred once. Content is right-aligned in it, so only the heart icon moves when the value gains a digit. The badge slot is reserved below zone 1.
 - **Not recording** (Premium): where the watch refuses to start the recording, "NOT RECORDING" replaces the step detail line. Lite starts no recording, so it never shows it.

@@ -63,7 +63,7 @@ class Settings {
     function read(premium as Boolean) as Void {
         wear = PropertyUtils.getChoice("wear", WRIST, 2);
         warnAt = PropertyUtils.getChoice("warnAt", Zones.WARN_ZONE_5, 3);
-        font = PropertyUtils.getChoice("font", SAUUNA, 2);
+        font = chosenFont();
         zoneSource = WATCH_ZONES;
         maxHr = 0;
         warnBpm = 165;
@@ -95,6 +95,11 @@ class Settings {
         if (programs.size() > BuiltIns.MOST) {
             programs = programs.slice(0, BuiltIns.MOST) as Array<Number>;
         }
+    }
+
+    // The Font setting alone: what a view that draws needs, read without the rest.
+    static function chosenFont() as Number {
+        return PropertyUtils.getChoice("font", SAUUNA, 2);
     }
 
     // Every program switched on. The phone lets more be than the list takes; the first are listed.
