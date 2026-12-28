@@ -87,9 +87,25 @@ if (!p.complete || !p.sums[5] || !k.sums[5]) throw new Error('the scripted sessi
 const MAXES = [], CUTOFFS = [];
 for (let max = 120; max <= 220; max += 5) { sim.cfg.maxHr = max; MAXES.push(max); CUTOFFS.push(...sim.cutoffs()); }
 const SECONDS = [0, 7, 59, 60, 90, 600, 754, 3599, 3600, 3661, 36000];
-// Where each step's segment lies on the program screen's timeline, 77 to 377 (drawProgDetail): the golden
-// program's, and a program with a step too short to show at its length, which is drawn at the least width.
-const PLAN = [77, 300];
+// Where the program screen's timeline is, read from drawProgDetail's own calls: timeline(p.steps, x, y, w, h)
+// draws it, and timelineSpan(p.steps, x, w, i) places the triangle on it, so the two must agree.
+const detail = (() => {
+  const at = html.indexOf('\nfunction drawProgDetail('), end = html.indexOf('\n}\n', at);
+  if (at < 0 || end < 0) throw new Error(`${PAGE}: no function drawProgDetail`);
+  return html.slice(at, end);
+})();
+const NUM = '\\s*(-?\\d+(?:\\.\\d+)?)\\s*';
+const drawn = detail.match(new RegExp(`\\btimeline\\(\\s*p\\.steps\\s*,${NUM},${NUM},${NUM},`));
+const placed = detail.match(new RegExp(`\\btimelineSpan\\(\\s*p\\.steps\\s*,${NUM},${NUM},`));
+if (!drawn) throw new Error(`${PAGE}: drawProgDetail no longer calls timeline(p.steps, x, y, w, h) with numbers`);
+if (!placed) throw new Error(`${PAGE}: drawProgDetail no longer calls timelineSpan(p.steps, x, w, i) with numbers`);
+const [PLAN_X, PLAN_Y, PLAN_W] = drawn.slice(1, 4).map(Number);
+if (Number(placed[1]) !== PLAN_X || Number(placed[2]) !== PLAN_W) {
+  throw new Error(`${PAGE}: drawProgDetail draws the timeline at x ${PLAN_X}, ${PLAN_W} wide, but places the triangle on one at x ${placed[1]}, ${placed[2]} wide`);
+}
+// Where each step's segment lies on that timeline: the golden program's, and a program with a step too short
+// to show at its length, which is drawn at the least width.
+const PLAN = [PLAN_X, PLAN_W];
 const TINY = [['heat', 3600, 1], ['rest', 10, 1], ['cold', 60, 1]].map(([kind, dur, round]) => ({ kind, dur, round }));
 const spans = steps => steps.flatMap((_, i) => { const g = sim.timelineSpan(steps, PLAN[0], PLAN[1], i); return [g.x, g.w].map(v => Math.round(v * 100)); });
 
@@ -131,8 +147,10 @@ ${constant('TRACKER_STOP', TRACKER.stop)}${session('TRACKER', TRACKER, k)}
 ${constant('MAXES', numbers(MAXES))}${constant('CUTOFFS', numbers(CUTOFFS))}
     // Seconds, as the timers show them and as the step lists do.
 ${constant('SECONDS', numbers(SECONDS))}${constant('CLOCKS', strings(SECONDS.map(sim.fmt)))}${constant('BRIEFS', strings(SECONDS.map(sim.fmtShort)))}
-    // The program screen's timeline from x ${PLAN[0]}, ${PLAN[1]} wide: each step's left edge and width in turn, in hundredths of a
-    // unit, for the golden program and for TINY's steps (kind, seconds and round in turn).
+    // The program screen's timeline: its left edge, its top and its width, in units (drawProgDetail).
+${constant('PLAN_X', PLAN_X)}${constant('PLAN_Y', PLAN_Y)}${constant('PLAN_W', PLAN_W)}
+    // Each step's left edge and width on it in turn, in hundredths of a unit, for the golden program and for
+    // TINY's steps (kind, seconds and round in turn).
 ${constant('PLAN_SPANS', numbers(spans(program.steps)))}${constant('TINY_STEPS', numbers(TINY.flatMap(s => [KINDS.indexOf(s.kind), s.dur, s.round])))}${constant('TINY_SPANS', numbers(spans(TINY)))}
     // The heat icon's sign: x0, y0, x1, y1 and width per stroke, in hundredths of the disc's radius.
 ${constant('HEAT_SIGN', numbers(sim.HEAT_SIGN))}}

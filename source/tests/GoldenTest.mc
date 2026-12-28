@@ -152,8 +152,9 @@ module GoldenTest {
 
     (:test)
     function theTimelinesSegmentsAreTheSimulators(logger as Test.Logger) as Boolean {
-        Test.assertEqual(Screens.PLAN_X, 77.0);
-        Test.assertEqual(Screens.PLAN_W, 300.0);
+        Test.assertMessage(Screens.PLAN_X.toFloat() == Golden.PLAN_X.toFloat(), "the timeline's left edge");
+        Test.assertMessage(Screens.PLAN_Y.toFloat() == Golden.PLAN_Y.toFloat(), "the timeline's top");
+        Test.assertMessage(Screens.PLAN_W.toFloat() == Golden.PLAN_W.toFloat(), "the timeline's width");
         same(Golden.PLAN_SPANS, spans(goldenProgram()), "the golden program's segments");
         same(Golden.TINY_SPANS, spans(made(Golden.TINY_STEPS)), "a step too short for its length");
         return true;

@@ -116,8 +116,13 @@ module Golden {
     const CLOCKS = ["0:00", "0:07", "0:59", "1:00", "1:30", "10:00", "12:34", "59:59", "1:00:00", "1:01:01", "10:00:00"] as Array<String>;
     const BRIEFS = ["0′", "0:07", "0:59", "1′", "1:30", "10′", "12:34", "59:59", "60′", "61:01", "600′"] as Array<String>;
 
-    // The program screen's timeline from x 77, 300 wide: each step's left edge and width in turn, in hundredths of a
-    // unit, for the golden program and for TINY's steps (kind, seconds and round in turn).
+    // The program screen's timeline: its left edge, its top and its width, in units (drawProgDetail).
+    const PLAN_X = 77;
+    const PLAN_Y = 160;
+    const PLAN_W = 300;
+
+    // Each step's left edge and width on it in turn, in hundredths of a unit, for the golden program and for
+    // TINY's steps (kind, seconds and round in turn).
     const PLAN_SPANS = [
         7700, 3540, 11440, 506, 12145, 506, 12851, 3540, 16591, 506, 17296, 506, 18002, 3540, 21742, 506, 22447, 506, 23153, 3540,
         26892, 506, 27598, 506, 28304, 3540, 32043, 506, 32749, 506, 33455, 3540, 37194, 506

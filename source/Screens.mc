@@ -224,9 +224,10 @@ class Screens {
         return _c.fit(detail, Canvas.SMALL, most);
     }
 
-    // The timeline: the whole program as one bar, from PLAN_X, PLAN_W wide, each step as wide as it
-    // is long, PLAN_GAP apart, and none narrower than PLAN_LEAST.
+    // The timeline: the whole program as one bar, from PLAN_X, PLAN_W wide, its top at PLAN_Y, each
+    // step as wide as it is long, PLAN_GAP apart, and none narrower than PLAN_LEAST.
     static const PLAN_X = 77.0;
+    static const PLAN_Y = 160;
     static const PLAN_W = 300.0;
     static const PLAN_GAP = 2;
     static const PLAN_LEAST = 2.0;
@@ -235,7 +236,7 @@ class Screens {
         var room = PLAN_W - PLAN_GAP * (p.steps.size() - 1), x = PLAN_X;
         for (var i = 0; i < p.steps.size(); i++) {
             var st = p.steps[i], w = segment(p, room, i);
-            _c.box(x, 160, w, 12, st.kind == Kinds.REST ? Palette.faded(_p.kinds[st.kind], 0.45) : _p.kinds[st.kind]);
+            _c.box(x, PLAN_Y, w, 12, st.kind == Kinds.REST ? Palette.faded(_p.kinds[st.kind], 0.45) : _p.kinds[st.kind]);
             x += w + PLAN_GAP;
         }
     }
