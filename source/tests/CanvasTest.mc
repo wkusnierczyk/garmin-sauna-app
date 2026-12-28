@@ -88,6 +88,33 @@ module CanvasTest {
     (:test)
     function aWrongSetIsSauuna(logger as Test.Logger) as Boolean {
         Test.assertEqual(Canvas.ids(7)[Canvas.SMALL], Rez.Fonts.SauunaLabelSmall);
+        Typefaces.use(Settings.BARLOW);
+        Typefaces.use(7);
+        Test.assertEqual(Typefaces.set, Settings.SAUUNA);
+        return true;
+    }
+
+    // The path a change of the setting takes on the watch: App.onSettingsChanged gives the flow new
+    // settings, and the next draw of the app's screens loads their set. Drawn on a bitmap of the
+    // screen's size, off the screen.
+    (:test)
+    function theNextDrawLoadsTheChosenSet(logger as Test.Logger) as Boolean {
+        var bitmap = Graphics.createBufferedBitmap({ :width => 416, :height => 416 }).get() as Graphics.BufferedBitmap;
+        var dc = bitmap.getDc();
+        var flow = FlowTest.made(new Recorder(), new Signals());
+        var screens = new Screens(416, Settings.SAUUNA);
+        screens.draw(dc, flow, 0);
+        Test.assertEqual(Typefaces.set, Settings.SAUUNA);
+        var settings = new Settings();
+        settings.font = Settings.BARLOW;
+        flow.apply(settings, Zones.fromMax(175));
+        screens.draw(dc, flow, 0);
+        Test.assertEqual(Typefaces.set, Settings.BARLOW);
+        settings = new Settings();
+        settings.font = Settings.SAUUNA;
+        flow.apply(settings, Zones.fromMax(175));
+        screens.draw(dc, flow, 0);
+        Test.assertEqual(Typefaces.set, Settings.SAUUNA);
         return true;
     }
 
