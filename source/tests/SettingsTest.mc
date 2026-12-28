@@ -65,7 +65,8 @@ module SettingsTest {
 
     // Each edition's menu has its own rows: Lite's four, or Premium's eleven and the programs. Running
     // screen comes right after Watch, and Font is the last setting, before the programs (design/design.md §8).
-    (:test)
+    // Sauna Demo's has two fewer (DemoTest).
+    (:test :nodemo)
     function theMenuIsTheEditions(logger as Test.Logger) as Boolean {
         var rows = SettingsMenu.rows();
         Test.assertEqual(rows.size(), Edition.isPremium() ? 12 : 4);

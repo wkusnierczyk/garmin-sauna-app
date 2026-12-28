@@ -2,7 +2,8 @@ import Toybox.Lang;
 
 
 // Where the app's readings come from, and how fast its seconds pass: the watch's sensors, in real
-// time. The replay build (replay.jungle) leaves this module out and has one of its own.
+// time. The replay build (replay.jungle) leaves this module out and has one of its own, and so does
+// Sauna Demo (demo.jungle).
 (:live)
 module Inputs {
 
@@ -11,7 +12,7 @@ module Inputs {
     }
 
     // A session starts.
-    function restart() as Void {
+    function restart(session as Session?) as Void {
     }
 
     // It is paused, or goes on.

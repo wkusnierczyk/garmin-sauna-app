@@ -1,0 +1,86 @@
+# Sauna Demo (#53, design/design.md §20.2): Premium's screens, settings and programs on made-up data,
+# a free app of its own with its own id and name. Layered over monkey.jungle, and always last:
+#
+#   monkeyc -f "monkey.jungle;demo.jungle" ...    (make build DEMO=1)
+#
+# It reads no sensor: (:live), source/Inputs.mc, which the replay leaves out too, and (:nodemo), the
+# watch's Sensors class among them, are left out, and demo/source has the model of a body in their
+# place, played 20 times as fast. It records nothing: (:nodemo) leaves out the activity. So its
+# manifest asks for no permission. Never with replay.jungle: both stand in for the sensors.
+
+project.manifest = manifest-demo.xml
+
+# Premium's code (premium/source: the programs' menu; the recording is (:nodemo)) and the demo's own.
+base.sourcePath = $(base.sourcePath);premium/source;demo/source
+
+# Appended, and this jungle last, for the reason lite.jungle gives. Premium's (:premium) and (:store)
+# declarations stay, (:demo) ones too; every other build excludes (:demo).
+base.excludeAnnotations = $(base.excludeAnnotations);lite;dev;live;nodemo
+
+# Premium's resources but its phone settings and FIT field names, which have no place here: the
+# programs Lite does not have, the properties, the strings. Then the demo's own, its name and its phone
+# settings (Premium's less Watch and Record as, make check-manifests), then the build stamp, as in
+# lite.jungle.
+base.resourcePath = $(base.resourcePath);premium/resources-base/programs;premium/resources-base/properties;premium/resources-base/strings
+base.resourcePath = $(base.resourcePath);demo/resources-base;demo/resources-stamp
+
+# Sauna Demo's launcher icons: the public icon inverted, black waves on an orange disc, as the
+# development build's (playbook, reference/graphics.md, Each build's launcher icon and cover), drawn
+# by tools/launcher_icon.py's render_demo into demo/resources-icon-<size>/. One entry per product,
+# appended after the one monkey.jungle gives it, so this build's resources-icon-<size> is the later
+# directory and its LauncherIcon wins, as in dev.jungle. Regenerate with make icons.
+# BEGIN generated launcher icon mapping -- garmin-graphics-generator
+# Launcher icon size is per device, not per device family.
+# Regenerate with: garmin-graphics-generator icons -R tools/launcher_icon.py:render_demo --manifest manifest-demo.xml --jungle demo.jungle --icon-root demo --no-fallback-icon
+d2mach1.resourcePath = $(d2mach1.resourcePath);demo/resources-icon-60
+d2mach2.resourcePath = $(d2mach2.resourcePath);demo/resources-icon-65
+d2mach2pro.resourcePath = $(d2mach2pro.resourcePath);demo/resources-icon-65
+descentg2.resourcePath = $(descentg2.resourcePath);demo/resources-icon-60
+descentmk343mm.resourcePath = $(descentmk343mm.resourcePath);demo/resources-icon-60
+descentmk351mm.resourcePath = $(descentmk351mm.resourcePath);demo/resources-icon-60
+enduro3.resourcePath = $(enduro3.resourcePath);demo/resources-icon-40
+enduro4.resourcePath = $(enduro4.resourcePath);demo/resources-icon-40
+epix2.resourcePath = $(epix2.resourcePath);demo/resources-icon-60
+epix2pro42mm.resourcePath = $(epix2pro42mm.resourcePath);demo/resources-icon-60
+epix2pro47mm.resourcePath = $(epix2pro47mm.resourcePath);demo/resources-icon-60
+epix2pro51mm.resourcePath = $(epix2pro51mm.resourcePath);demo/resources-icon-60
+fenix7.resourcePath = $(fenix7.resourcePath);demo/resources-icon-40
+fenix7pro.resourcePath = $(fenix7pro.resourcePath);demo/resources-icon-40
+fenix7pronowifi.resourcePath = $(fenix7pronowifi.resourcePath);demo/resources-icon-40
+fenix7s.resourcePath = $(fenix7s.resourcePath);demo/resources-icon-40
+fenix7spro.resourcePath = $(fenix7spro.resourcePath);demo/resources-icon-40
+fenix7x.resourcePath = $(fenix7x.resourcePath);demo/resources-icon-40
+fenix7xpro.resourcePath = $(fenix7xpro.resourcePath);demo/resources-icon-40
+fenix7xpronowifi.resourcePath = $(fenix7xpronowifi.resourcePath);demo/resources-icon-40
+fenix843mm.resourcePath = $(fenix843mm.resourcePath);demo/resources-icon-60
+fenix847mm.resourcePath = $(fenix847mm.resourcePath);demo/resources-icon-65
+fenix8pro47mm.resourcePath = $(fenix8pro47mm.resourcePath);demo/resources-icon-65
+fenix8solar47mm.resourcePath = $(fenix8solar47mm.resourcePath);demo/resources-icon-40
+fenix8solar51mm.resourcePath = $(fenix8solar51mm.resourcePath);demo/resources-icon-40
+fenix943mm.resourcePath = $(fenix943mm.resourcePath);demo/resources-icon-60
+fenix947mm.resourcePath = $(fenix947mm.resourcePath);demo/resources-icon-65
+fenix9pro43mm.resourcePath = $(fenix9pro43mm.resourcePath);demo/resources-icon-60
+fenix9pro47mm.resourcePath = $(fenix9pro47mm.resourcePath);demo/resources-icon-65
+fenix9pro51mm.resourcePath = $(fenix9pro51mm.resourcePath);demo/resources-icon-65
+fenix9prosolar47mm.resourcePath = $(fenix9prosolar47mm.resourcePath);demo/resources-icon-40
+fenix9prosolar51mm.resourcePath = $(fenix9prosolar51mm.resourcePath);demo/resources-icon-40
+fenixe.resourcePath = $(fenixe.resourcePath);demo/resources-icon-60
+fr165.resourcePath = $(fr165.resourcePath);demo/resources-icon-54
+fr165m.resourcePath = $(fr165m.resourcePath);demo/resources-icon-54
+fr170.resourcePath = $(fr170.resourcePath);demo/resources-icon-54
+fr170m.resourcePath = $(fr170m.resourcePath);demo/resources-icon-54
+fr255m.resourcePath = $(fr255m.resourcePath);demo/resources-icon-40
+fr265.resourcePath = $(fr265.resourcePath);demo/resources-icon-60
+fr265s.resourcePath = $(fr265s.resourcePath);demo/resources-icon-60
+fr57042mm.resourcePath = $(fr57042mm.resourcePath);demo/resources-icon-54
+fr57047mm.resourcePath = $(fr57047mm.resourcePath);demo/resources-icon-65
+fr70.resourcePath = $(fr70.resourcePath);demo/resources-icon-54
+fr955.resourcePath = $(fr955.resourcePath);demo/resources-icon-40
+fr965.resourcePath = $(fr965.resourcePath);demo/resources-icon-65
+fr970.resourcePath = $(fr970.resourcePath);demo/resources-icon-65
+instinct3amoled45mm.resourcePath = $(instinct3amoled45mm.resourcePath);demo/resources-icon-60
+instinct3amoled50mm.resourcePath = $(instinct3amoled50mm.resourcePath);demo/resources-icon-60
+marq2.resourcePath = $(marq2.resourcePath);demo/resources-icon-60
+marq2aviator.resourcePath = $(marq2aviator.resourcePath);demo/resources-icon-60
+marq3.resourcePath = $(marq3.resourcePath);demo/resources-icon-65
+# END generated launcher icon mapping

@@ -11,7 +11,7 @@ import Toybox.Lang;
 // A setting added to one goes to the other in the same change (design/design.md §8).
 //
 // Lite's rows are Watch, Running screen, Warn at and Font. Premium's (:premium) declarations add the others; in the
-// development build they do so when its switch is on Premium.
+// development build they do so when its switch is on Premium. Sauna Demo's are Premium's but two.
 module SettingsMenu {
 
     const ABOUT = "about";
@@ -106,11 +106,14 @@ module SettingsMenu {
     (:premium)
     const PROGRAMS = "programs";
 
-    (:premium)
+    (:premium :nodemo)
     function rows() as Array<[String, ResourceId]> {
-        if (!Edition.isPremium()) {
-            return liteRows();
-        }
+        return Edition.isPremium() ? premiumRows() : liteRows();
+    }
+
+    // Sauna Demo's rows are these less Watch and Record as (demo/source/SettingsMenu.mc).
+    (:premium)
+    function premiumRows() as Array<[String, ResourceId]> {
         return [
             ["wear", Rez.Strings.SettingWear],
             ["layout", Rez.Strings.SettingLayout],

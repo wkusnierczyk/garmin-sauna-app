@@ -50,3 +50,14 @@ shows the summary, on the watch only. Nothing of the session is kept once the su
 Premium's menu on the watch has every setting above, then Programs, a list of the ten with a switch
 each, and About. Its pause menu offers Resume, Save and Discard: a saved session is a Garmin activity,
 and Discard asks first.
+
+## Sauna Demo
+
+Sauna Demo, an app of its own, has Premium's settings but two, on the watch and in Garmin Connect:
+not Watch, since it reads no sensor and so no strap, nor Record as, since it records nothing. Its heart
+rate is a made-up person's, whose maximum is 175 and whose heart responds strongly to heat, so that a
+program reaches zones 4 and 5 and the warning goes off with the settings as they are at first. The
+labels say so: Heart rate zones and Max heart rate read "The demo person's" where Premium reads "From
+Garmin Connect", and the Tracker's ready screen "Demo HR ready". Its pause menu offers Resume and End,
+as Lite's, and it never shows the rated-temperature notice. A session plays 20 times faster than real
+time.

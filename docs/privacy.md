@@ -4,6 +4,12 @@ What the watch app does with your data. It covers the app as it is today, which 
 alone: there is no companion, no account and no server. There are two editions: Sauna, which is free
 and records nothing, and Sauna Premium, which records a session as a Garmin activity when you save it.
 
+**Sauna Demo**, a free app of its own that shows Sauna Premium's screens, reads nothing and records
+nothing: it asks for no permissions at all. Its heart rate and its zones are a made-up person's, it
+saves no activity, and once you leave a session's summary nothing of the session is kept. On the
+watch it keeps only your settings. Everything below about what the app reads and records is the two
+editions'.
+
 ## What the app reads
 
 | It reads | For | Permission in the store |

@@ -7,8 +7,14 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 ## Unreleased
 
-- The project: Lite, Premium and a development build from one source tree, for every round
+- The project: Lite, Premium, Sauna Demo and a development build from one source tree, for every round
   five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.
+- Sauna Demo, a free app of its own: Sauna Premium's screens, settings and all ten programs on a
+  made-up person (the watch simulator's model of a heart warming in the heat, rising sharply in the
+  cold and settling in the rest), 20 times faster than real time, so a program passes in a few
+  minutes. It reads no sensors, asks for no permissions and records nothing: pause offers Resume and
+  End, there is no rated-temperature notice, and its settings leave out Watch and Record as. Its
+  launcher icon is the inverse, as the development build's, and its cover black waves on orange.
 - Two editions: Sauna, free, with the settings Watch, Running screen, Warn at and Font and the first
   five programs, which records nothing and ends a session on its summary; and Sauna Premium, with
   every setting and all ten programs, which records the session as a Garmin activity.

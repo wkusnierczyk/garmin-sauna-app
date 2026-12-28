@@ -10,7 +10,9 @@ import Toybox.Lang;
 // Records the session as a Garmin activity, in Premium alone (Lite records nothing): a lap for every
 // step or phase, and developer fields for what Garmin has no field for (design/design.md §13.1).
 // premium/resources-base/fit/fit.xml says how Garmin Connect shows them, by the same ids. Ids are
-// never reused or renumbered, so that older activities keep their meaning.
+// never reused or renumbered, so that older activities keep their meaning. Not in Sauna Demo, which
+// records nothing and asks for no permission to (demo.jungle).
+(:nodemo)
 class ActivityRecorder extends Recorder {
 
     enum {

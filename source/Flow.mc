@@ -81,7 +81,8 @@ class Flow {
     var saved as Boolean = true;
     var recording as Boolean = true;
 
-    // Whether the session is recorded, saved or discarded, as in Premium; or ended, as in Lite.
+    // Whether the session is recorded, saved or discarded, as in Premium; or ended, as in Lite and
+    // Sauna Demo.
     var premium as Boolean = false;
 
     // The wearer has seen what the watch is rated for, and chose to wear it (§18).
@@ -99,9 +100,13 @@ class Flow {
     private var _autoAt as Number? = null;
     private var _autoBack as Number = 0;
 
+    // When the warning last came on, in ms: its flash is lit from then (Screens), so that a short one,
+    // as in Sauna Demo, flashes at once.
+    var warnedAt as Number = 0;
+
     function initialize(settings as Settings, zones as Array<Number>, recorder as Recorder, signals as Signals) {
         self.settings = settings;
-        premium = Edition.isPremium();
+        premium = Edition.records();
         heart = new HeartRate(zones);
         _recorder = recorder;
         _signals = signals;
@@ -174,6 +179,7 @@ class Flow {
     private function react(s as Session, events as Number, now as Number) as Void {
         if ((events & Session.WARNING_ON) != 0) {
             _buzzedAt = null;
+            warnedAt = now;
         }
         if ((events & Session.MOVED) != 0) {
             if ((events & Session.LAP) != 0) {
@@ -376,10 +382,11 @@ class Flow {
         }
     }
 
-    // Says first what the watch is rated for, until the wearer has chosen to wear it.
+    // Says first what the watch is rated for, until the wearer has chosen to wear it; Sauna Demo,
+    // which is not worn in a sauna, never does.
     private function start(p as Program?, now as Number) as Void {
         program = p;
-        if (settings.wear == Settings.WRIST && !noticed) {
+        if (Edition.worn() && settings.wear == Settings.WRIST && !noticed) {
             screen = NOTICE;
         } else {
             begin(p, now);

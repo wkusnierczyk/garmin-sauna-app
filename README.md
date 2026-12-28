@@ -32,6 +32,9 @@ The app's page, [`docs/index.html`](docs/index.html), will be served at
 - **Two editions.** *Sauna* is free: four settings, five programs, and nothing recorded, the session
   ending on its summary. *Sauna Premium* opens every setting and all ten programs, and records the
   session as a Garmin activity, with a lap for every phase and the time in heat, cold and rest.
+- **A demo to try at home.** *Sauna Demo*, a free app of its own, shows Sauna Premium's screens,
+  settings and ten programs on a made-up person, 20 times faster than real time, so a program passes
+  in a few minutes. It reads no sensors, asks for no permissions and records nothing.
 - **On the wrist or off it.** Worn in the sauna, with a warning about the watch's rated temperature,
   or left outside with a chest strap.
 - **A companion** for session history, a program library and builder, sharing, and AI insights. It is
@@ -56,6 +59,7 @@ Each simulator is one HTML file with no build step: download it and open it in a
 
 ```sh
 make build                       # the development build, for the epix Pro (Gen 2) 47 mm
+make sideload DEMO=1             # Sauna Demo, on the watch connected by USB
 make help                        # everything else
 ```
 
@@ -68,7 +72,8 @@ The watches it runs on are in [`docs/devices.md`](docs/devices.md), its settings
 ## Privacy
 
 The app sends nothing anywhere. Sauna records nothing; in Sauna Premium, a session you save is a
-Garmin activity on your watch: [`docs/privacy.md`](docs/privacy.md).
+Garmin activity on your watch; Sauna Demo reads nothing and records nothing:
+[`docs/privacy.md`](docs/privacy.md).
 
 ## Licence
 

@@ -211,6 +211,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
         <div class="seg" role="radiogroup" aria-labelledby="h-ed">
           <input type="radio" name="edition" id="ed-lite" value="lite"><label for="ed-lite">Lite, free</label>
           <input type="radio" name="edition" id="ed-premium" value="premium"><label for="ed-premium">Premium</label>
+          <input type="radio" name="edition" id="ed-demo" value="demo"><label for="ed-demo">Demo</label>
         </div>
         <p class="hint" id="ed-hint"></p>
         <p class="hint" id="ed-lock" hidden>The watch switches only before a session: end this one first.</p>
@@ -399,7 +400,14 @@ function saveCfg() { try { localStorage.setItem(STORE, JSON.stringify(cfg)); } c
 // ---------- editions ----------
 // Lite fixes most settings at their defaults and records nothing; Premium opens the settings and records the
 // session as a Garmin activity (design.md §8, §13.1, §20.2). A value Lite does not offer reads as its default.
-function premium() { return cfg.edition === 'premium'; }
+// Sauna Demo (#53, owner, 2026-12-28): a third app, public, that shows Premium's screens and settings on
+// made-up data. It reads no sensors (the heart rate and the temperature are the model's, as everywhere in this
+// page), records nothing (pause offers Resume and End, as Lite's), shows no notice of what the watch is rated
+// for (it is not worn in a sauna), and plays at DEMO_SPEED, so that a program passes in a few minutes.
+function demo() { return cfg.edition === 'demo'; }
+const DEMO_SPEED = 20;
+function premium() { return cfg.edition === 'premium' || demo(); }
+function records() { return cfg.edition === 'premium'; }
 function warnAt() { return cfg.warnAt === 'custom' && !premium() ? 'z5' : cfg.warnAt; }
 function zoneBarOf() { return premium() ? cfg.zoneBar : 'cumulative'; }
 // The maximum the zones are shares of: the profile's (cfg.maxHr, the simulated person's), or in Premium one of
@@ -425,7 +433,7 @@ function stepAfter(v, lo, hi, by, zero) {
 const SETTINGS = {
   wear: { label: 'Watch', values: { wrist: 'On the wrist', strap: 'Off the wrist, chest strap' } },
   zoneSource: { label: 'Heart rate zones', values: { watch: 'From Garmin Connect', max: 'From the max heart rate' } },
-  ownMax: { label: 'Max heart rate', step: v => stepAfter(v, 140, 210, 5, true), show: v => (v ? `${v} bpm` : 'From Garmin Connect') },
+  ownMax: { label: 'Max heart rate', step: v => stepAfter(v, 140, 210, 5, true), show: v => (v ? `${v} bpm` : demo() ? "The demo person's" : 'From Garmin Connect') },
   warnAt: { label: 'Warn at', values: { off: 'Off', z5: 'Zone 5', max: 'Max heart rate', custom: 'A level of your own' } },
   warnBpm: { label: 'Your own warning level', step: v => stepAfter(v, 120, 200, 5, false), show: v => `${v} bpm` },
   zoneBar: { label: 'Zones in the summary', values: { cumulative: 'Time in each zone', timeline: 'Timeline', both: 'Both' } },
@@ -442,6 +450,10 @@ function menuRows() {
     ? ['wear', 'layout', 'zoneSource', 'ownMax', 'warnAt', 'warnBpm', 'zoneBar', 'saunaType', 'saunaTemp', 'recordAs', 'font', 'programs', 'about']
     : ['wear', 'layout', 'warnAt', 'font', 'about'];
 }
+// The demo's menu: Premium's, less what only a recording uses and the chest strap it cannot read.
+function shownRows() {
+  return demo() ? menuRows().filter(k => k !== 'recordAs' && k !== 'wear') : menuRows();
+}
 // Lite's Warn at offers no level of your own.
 function choicesOf(key) {
   const all = Object.keys(SETTINGS[key].values);
@@ -449,6 +461,8 @@ function choicesOf(key) {
 }
 function shownOf(key) {
   const d = SETTINGS[key];
+  // The demo's zones are its made-up person's, not Garmin Connect's.
+  if (demo() && key === 'zoneSource' && cfg.zoneSource === 'watch') return "The demo person's";
   if (d.values) return d.values[key === 'warnAt' ? warnAt() : cfg[key]];
   return d.show ? d.show(cfg[key]) : null;
 }
@@ -698,9 +712,9 @@ const LISTS = {
     : { label: p.name, sub: `Off · ${p.rounds} rounds · ${fmtMin(p.total)}`, icon: 'discard', color: '#535c65' })) },
   // Premium saves or discards the session; Lite records nothing, so it only ends it.
   pause: { key: 'pause', items: () => (S.session && S.session.complete ? [] : [{ label: 'Resume', icon: 'resume', color: K.ok }])
-    .concat(premium() ? [{ label: 'Save', icon: 'save', color: K.ok }, { label: 'Discard', icon: 'discard', color: K.bad }]
+    .concat(records() ? [{ label: 'Save', icon: 'save', color: K.ok }, { label: 'Discard', icon: 'discard', color: K.bad }]
       : [{ label: 'End', icon: 'save', color: K.ok }]) },
-  settings: { key: 'settings', items: () => menuRows().map(k => ({ key: k, label: SETTINGS[k].label, sub: shownOf(k) })) },
+  settings: { key: 'settings', items: () => shownRows().map(k => ({ key: k, label: SETTINGS[k].label, sub: shownOf(k) })) },
   confirm: { key: 'confirm', items: () => [{ label: 'No', icon: 'back', color: '#6b757f' }, { label: 'Yes, discard', icon: 'discard', color: K.bad }] },
 };
 
@@ -741,7 +755,7 @@ function advance(s, manual) {
     if (s.idx + 1 >= s.steps.length) {
       s.complete = true; s.stepT = s.steps[s.idx].dur;
       vibrate(); S.sel.pause = 0; go('pause');
-      log('timer', '', `program complete, ${premium() ? 'save or discard' : 'end'}`);
+      log('timer', '', `program complete, ${records() ? 'save or discard' : 'end'}`);
       return;
     }
     s.idx++; s.stepT = 0;
@@ -783,7 +797,7 @@ function updateFF() {
   end.disabled = !live || s.mode !== 'program';
   document.getElementById('ff-hint').textContent = !s
     ? 'Start a session to skip ahead.'
-    : s.complete ? (premium() ? 'Program complete. Save or discard on the watch.' : 'Program complete. End it on the watch.')
+    : s.complete ? (records() ? 'Program complete. Save or discard on the watch.' : 'Program complete. End it on the watch.')
     : s.mode === 'program'
       ? 'Simulates the skipped time, so heart rate, zones and the ring fill in as if you had waited.'
       : 'Tracker phases have no planned end. Skipping runs the phase to its reference length (heat 15 min, cold 3, rest 15), then marks the next phase. A tracker session has no end to skip to.';
@@ -793,7 +807,7 @@ document.getElementById('ff-next').addEventListener('click', () => fastForward(f
 document.getElementById('ff-end').addEventListener('click', () => fastForward(true));
 
 function hrVisible(s) {
-  if (!s || cfg.wear !== 'strap') return true;
+  if (!s || demo() || cfg.wear !== 'strap') return true;
   const st = curStep(s);
   return !(st.kind === 'cold' && s.stepT > 4 && (s.mode === 'tracker' || s.stepT < st.dur - 4));
 }
@@ -802,7 +816,8 @@ function tickHR(h, s) {
   if (s) {
     const st = curStep(s), t = s.stepT;
     if (st.kind === 'heat') {
-      const r = RESPONSE[cfg.response], kind = st.label === 'Infrared' ? 0.55 : st.label === 'Steam' ? 0.76 : 1;
+      // The demo's person responds strongly, so that a program shows zones 4 and 5 and the warning (#53).
+      const r = RESPONSE[demo() ? 'strong' : cfg.response], kind = st.label === 'Infrared' ? 0.55 : st.label === 'Steam' ? 0.76 : 1;
       target = REST_HR + (cfg.maxHr - REST_HR) * r.gain * kind * (1 - Math.exp(-t / r.tau)); tau = 30;
     }
     else if (st.kind === 'cold') { target = t < 25 ? REST_HR + 46 : REST_HR + 8; tau = t < 25 ? 6 : 15; }
@@ -846,7 +861,7 @@ function finishSession() {
     heat: s.kindT.heat, cold: s.kindT.cold, rest: s.kindT.rest,
     avg: s.hrT ? Math.round(s.hrSum / s.hrT) : 0, max: Math.round(s.hrMax),
     zoneT: s.zoneT.slice(), warnN: s.warnN, warnT: s.warnT,
-    zhist: s.zhist.slice(), marks: s.marks.slice(), kept: premium(),
+    zhist: s.zhist.slice(), marks: s.marks.slice(), kept: records(),
   };
   S.session = null;
   vibrate();
@@ -936,7 +951,7 @@ function press(btn) {
     case 'pause': {
       const s = S.session;
       if (btn === 'BACK') {
-        if (s.complete) return premium() ? 'program complete: choose Save or Discard' : 'program complete: choose End';
+        if (s.complete) return records() ? 'program complete: choose Save or Discard' : 'program complete: choose End';
         go('run'); return 'resume';
       }
       const item = LISTS.pause.items()[S.sel.pause].label;
@@ -957,7 +972,7 @@ function press(btn) {
       return 'no action';
     case 'settings': {
       if (btn === 'BACK') { go(S.menuFrom); return 'close the settings'; }
-      const key = menuRows()[S.sel.settings];
+      const key = shownRows()[S.sel.settings];
       if (key === 'about') { go('about'); return 'About: the version and the build'; }
       if (key === 'programs') { S.sel.progmenu = 0; go('progmenu'); return 'Programs: a switch for each of the ten'; }
       const said = stepSetting(key);
@@ -979,7 +994,7 @@ function press(btn) {
 }
 // Before the first session with the watch on the wrist: what Garmin rates it for (design.md §18).
 function begin(mode, prog) {
-  if (cfg.wear !== 'wrist' || cfg.noticed) return startSession(mode, prog);
+  if (demo() || cfg.wear !== 'wrist' || cfg.noticed) return startSession(mode, prog);
   S.pending = { mode, prog };
   go('notice');
   return 'show what the watch is rated for';
@@ -987,7 +1002,7 @@ function begin(mode, prog) {
 function menu() {
   if (['sauna', 'progs', 'prog', 'pre'].includes(S.screen)) {
     S.menuFrom = S.screen; S.sel.settings = 0; go('settings');
-    return `the settings, ${premium() ? 'Premium' : 'Lite'}'s`;
+    return `the settings, ${demo() ? 'the demo' : premium() ? 'Premium' : 'Lite'}'s`;
   }
   return 'ignored on this screen';
 }
@@ -1446,9 +1461,9 @@ function drawPre() {
   txt('BACK marks the next phase', C, 252, 22, K.dim2, 500);
   heart(C - 46, 310, 26, K.bad);
   num(hrText(null), C - 24, 312, 40, ZONE_TEXT[hrZone], 'left');
-  const wrist = cfg.wear === 'wrist';
+  const wrist = demo() || cfg.wear === 'wrist';
   ctx.fillStyle = K.ok; ctx.beginPath(); ctx.arc(C - 92, 356, 6, 0, Math.PI * 2); ctx.fill();
-  txt(wrist ? 'Wrist HR ready' : 'Chest strap ready', C - 78, 357, 23, K.dim, 500, 'left');
+  txt(demo() ? 'Demo HR ready' : wrist ? 'Wrist HR ready' : 'Chest strap ready', C - 78, 357, 23, K.dim, 500, 'left');
   txt('START to begin', C, 400, 22, K.heat, 600);
   bezelArc(START_ANGLE, 16, K.heat);
 }
@@ -1729,7 +1744,7 @@ function drawSummary() {
 
 // The About page: the name of the edition, its version and the build it came from.
 function drawAbout() {
-  txt(premium() ? 'Sauna Premium' : 'Sauna', C, 66, 36, K.heat, 600);
+  txt(demo() ? 'Sauna Demo' : premium() ? 'Sauna Premium' : 'Sauna', C, 66, 36, K.heat, 600);
   txt('Version 0.1.0', C, 108, 30, K.fg, 600);
   txt('Build 0000000', C, 140, 23, K.dim, 500);
   // The credit names the three typefaces the app carries, whichever is set, and keeps Barlow's face: Sauuna
@@ -1892,7 +1907,7 @@ for (const name of ['edition', 'speed', 'wear', 'response', 'warnAt', 'zoneBar',
       if (inp.checked && name === 'edition' && S.session) { settingsChanged(); return; }
       if (inp.checked) {
         cfg[name] = inp.value; saveCfg(); settingsChanged();
-        if (name === 'edition') log('sim', '', `${premium() ? 'Premium' : 'Lite'}: ${premium() ? 'every setting, the session recorded' : 'Watch, Running screen, Warn at and Font, nothing recorded'}`);
+        if (name === 'edition') log('sim', '', `${demo() ? 'Demo' : premium() ? 'Premium' : 'Lite'}: ${demo() ? 'Premium\'s screens on made-up data, nothing recorded' : premium() ? 'every setting, the session recorded' : 'Watch, Running screen, Warn at and Font, nothing recorded'}`);
       }
       if (lastPointer) inp.blur();
     });
@@ -1905,7 +1920,7 @@ function settingsChanged() {
   if (cfg.layout !== shownLayout) { shownLayout = cfg.layout; S.page = 0; S.autoPage = null; S.banner = null; }
   for (const inp of document.querySelectorAll('input[name="wear"], input[name="edition"], input[name="layout"], input[name="font"]')) inp.checked = cfg[inp.name] === inp.value;
   applyFont();
-  S.sel.settings = Math.min(S.sel.settings, menuRows().length - 1);
+  S.sel.settings = Math.min(S.sel.settings, shownRows().length - 1);
   // A program opened before the change may no longer be listed (another edition, or switched off): it
   // is closed, as on the watch, from its detail or from the notice before it starts, and the list
   // starts again at its top. One still listed stays open and selected (design.md §8).
@@ -1935,7 +1950,9 @@ function lockEdition() {
   document.getElementById('ed-lock').hidden = !lock;
 }
 function renderEdition() {
-  document.getElementById('ed-hint').textContent = premium()
+  document.getElementById('ed-hint').textContent = demo()
+    ? `Sauna Demo, a free app of its own. Premium's screens, settings and programs, on made-up data: it reads no sensors, shows no notice, records nothing (pause offers Resume and End), and plays ${DEMO_SPEED} times faster than real time, so a program passes in a few minutes. Hold UP before a session for its settings menu.`
+    : premium()
     ? 'Sauna Premium. Every setting, all ten programs with up to eight listed, and the session recorded as a Garmin activity: pause offers Resume, Save and Discard. Hold UP before a session for its settings menu.'
     : 'Sauna, free. Four settings, Watch, Running screen (large or packed), Warn at (off, zone 5, the max heart rate) and Font; the rest are fixed at their defaults, the first five programs listed. It records nothing: pause offers Resume and End, and the session ends on the summary, on the watch only. Hold UP before a session for its settings menu.';
 }
@@ -1952,7 +1969,7 @@ function updateTelemetry() {
     const st = curStep(s);
     tel.phase.textContent = s.mode === 'program' ? `${st.label}, step ${s.idx + 1}/${s.steps.length}` : `${st.label}, lap ${s.lap}`;
     tel.step.textContent = s.mode === 'program' ? `${fmt(s.stepT)} of ${fmt(st.dur)}` : fmt(s.stepT);
-    tel.total.textContent = fmt(s.total) + (S.screen === 'run' ? ` (${cfg.speed}×)` : ' paused');
+    tel.total.textContent = fmt(s.total) + (S.screen === 'run' ? ` (${demo() ? DEMO_SPEED : cfg.speed}×)` : ' paused');
   } else {
     tel.phase.textContent = tel.step.textContent = tel.total.textContent = '–';
   }
@@ -1968,7 +1985,7 @@ function frame(now) {
   last = now;
   const s = S.session;
   if (s && S.screen === 'run') {
-    let rem = dt * +cfg.speed;
+    let rem = dt * (demo() ? DEMO_SPEED : +cfg.speed);
     while (rem > 0 && S.screen === 'run') {
       const h = Math.min(rem, 1);
       rem -= h;

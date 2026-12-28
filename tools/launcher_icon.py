@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Launcher icons and covers: the three waves of the Sauuna logo, drawn four ways (issue #37).
+"""Launcher icons and covers: the three waves of the Sauuna logo, drawn four ways (issue #37), and twice
+again for Sauna Demo (#53).
 
 The waves are the logo's (logo/sauuna-logo.svg in the private wkusnierczyk/sauuna): three steam
 waves, each 24 short round-capped strokes tapering from thick at the foot to thin at the top,
@@ -10,24 +11,29 @@ geometry). DRAWINGS puts them on a ground at the owner's picked scale (#37, 2026
     dev        the development build's (so Sauna Beta's too): black waves at 1.20 on an orange disc
     cover      the public store cover (Lite's, and the beta's upload): orange waves at 1.30 on black
     dev-cover  the development build's cover, never uploaded: black waves at 1.30 on orange
+    demo       Sauna Demo's launcher icon: the dev drawing, as the playbook has a demo's inverted
+    demo-cover Sauna Demo's store cover, partly inverted (the picture on its main colour, its parts
+               inverted where they would vanish into it): the waves, of one colour, turn black, so
+               it is the dev-cover drawing
 
 Each is an SVG (svg()), drawn by rsvg-convert, as the owner's mock-up drew it in the browser.
 
 The renderers of make icons: garmin-graphics-generator icons -R tools/launcher_icon.py calls render(size)
 once per size the products' devices ask for, and writes resources-icon-<size>/;
--R tools/launcher_icon.py:render_dev writes dev/resources-icon-<size>/, which only dev.jungle maps.
+-R tools/launcher_icon.py:render_dev writes dev/resources-icon-<size>/, which only dev.jungle maps, and
+-R tools/launcher_icon.py:render_demo demo/resources-icon-<size>/, which only demo.jungle maps.
 Run as a script, it renders one size to a file, prints a drawing's SVG, writes what that command does
 not (the covers and the GitHub Pages site's icons), or checks everything it draws against the drawings
 (what garmin-graphics-generator icons --check does not: it checks sizes and the mapping only):
 
     python3 tools/launcher_icon.py [dev] <size> <out.png>
-    python3 tools/launcher_icon.py svg icon|dev|cover|dev-cover
+    python3 tools/launcher_icon.py svg icon|dev|cover|dev-cover|demo|demo-cover
     python3 tools/launcher_icon.py cover
     python3 tools/launcher_icon.py sign
     python3 tools/launcher_icon.py check
 
 cover writes the public store cover (store/lite/graphics/SaunaCover.png), the development build's
-(docs/images/SaunaDevCover.png), and the site's icons, the public icon at 32 px with its transparency
+(docs/images/SaunaDevCover.png), Sauna Demo's (store/demo/graphics/SaunaDemoCover.png), and the site's icons, the public icon at 32 px with its transparency
 and at 180 px on black (docs/images/icon-32.png and icon-180.png, which .gitattributes keeps out of
 Git LFS: GitHub Pages serves an LFS file's pointer). make icons runs it after the launcher icons.
 sign writes the watch app's heat icon (source/Icons.mc, HEAT_SIGN): the waves white on the heat-orange
@@ -49,7 +55,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-USAGE = "usage: python3 tools/launcher_icon.py [dev] <size> <out.png> | svg <drawing> | cover | sign | check"
+USAGE = "usage: python3 tools/launcher_icon.py [dev|demo] <size> <out.png> | svg <drawing> | cover | sign | check"
 NO_RSVG = "rsvg-convert not found: brew install librsvg (macOS) or apt install librsvg2-bin (Linux)"
 # Two versions of librsvg antialias an edge a little differently, so a channel may differ by this
 # much; a changed drawing differs by far more.
@@ -99,6 +105,10 @@ DRAWINGS = {
     "cover": {"ground": BLACK, "ink": ORANGE, "scale": 1.30},
     "dev-cover": {"ground": ORANGE, "ink": BLACK, "scale": 1.30},
 }
+# Sauna Demo's are the development build's (playbook, reference/graphics.md, Each build's launcher
+# icon and cover), kept as drawings of their own so that either can change alone.
+DRAWINGS["demo"] = dict(DRAWINGS["dev"])
+DRAWINGS["demo-cover"] = dict(DRAWINGS["dev-cover"])
 DISC_RADIUS = 48
 
 # The store covers: 500 x 500 is the size the store's dashboard asks for, and it takes at most 300 KB
@@ -108,6 +118,7 @@ DISC_RADIUS = 48
 COVERS = {
     "cover": ROOT / "store" / "lite" / "graphics" / "SaunaCover.png",
     "dev-cover": ROOT / "docs" / "images" / "SaunaDevCover.png",
+    "demo-cover": ROOT / "store" / "demo" / "graphics" / "SaunaDemoCover.png",
 }
 COVER_SIZE = 500
 COVER_LIMIT = 300 * 1000
@@ -123,6 +134,8 @@ SITE_ICONS = {
 # manifest lists is mapped in dev.jungle, and garmin-graphics-generator icons --check reports one
 # that is not.
 DEV_ICONS = ROOT / "dev"
+# Sauna Demo's, likewise mapped in demo.jungle.
+DEMO_ICONS = ROOT / "demo"
 SIMULATOR = ROOT / "design" / "simulations" / "watch.html"
 # The watch app's heat icon: its sign is the waves as the dev drawing lays them out on its disc, in whole
 # hundredths of the disc's radius, with every MERGE strokes of a wave drawn as one. Three keeps the
@@ -182,6 +195,12 @@ def render_dev(size):
     """The development build's launcher icon at size x size: the renderer
     garmin-graphics-generator calls for dev/resources-icon-<size>/."""
     return draw(size, "dev")
+
+
+def render_demo(size):
+    """Sauna Demo's launcher icon at size x size: the renderer garmin-graphics-generator calls for
+    demo/resources-icon-<size>/."""
+    return draw(size, "demo")
 
 
 def cover(name):
@@ -296,6 +315,7 @@ def check():
 
     icons(ROOT, render, [ROOT / "resources" / "drawables" / "launcher_icon.png"], "the launcher icons")
     icons(DEV_ICONS, render_dev, [], "the development build's launcher icons")
+    icons(DEMO_ICONS, render_demo, [], "Sauna Demo's launcher icons")
 
     for name, path in COVERS.items():
         before = bad
@@ -362,8 +382,8 @@ def main(argv):
         sys.stdout.write(svg(argv[1]))
         return 0
     name = "icon"
-    if argv[:1] == ["dev"]:
-        name, argv = "dev", argv[1:]
+    if argv[:1] in (["dev"], ["demo"]):
+        name, argv = argv[0], argv[1:]
     if len(argv) == 2 and argv[0].isdigit() and int(argv[0]) > 0:
         pathlib.Path(argv[1]).write_bytes(rasterise(int(argv[0]), name))
         return 0

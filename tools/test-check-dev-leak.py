@@ -43,6 +43,7 @@ def manifest_id(path):
 
 
 LITE_ID, PREMIUM_ID = manifest_id('manifest.xml'), manifest_id('manifest-premium.xml')
+DEMO_ID = manifest_id('manifest-demo.xml')
 
 # The development build's strings, as the check reads them from the tree.
 here = os.getcwd()
@@ -84,6 +85,13 @@ CASES = [
     ('Lite\'s bundle holding the beta\'s name', 'SaunaApp-0.1.0.iq', normal(LITE_ID), [BETA], True, False),
     ('Premium\'s bundle holding a string of the development build', 'SaunaAppPremium-0.1.0.iq',
      normal(PREMIUM_ID), [STRINGS[0]], True, False),
+    # Sauna Demo (#53), a store app of its own, told apart by its id.
+    ('Sauna Demo\'s bundle', 'SaunaDemo-0.1.0.iq', normal(DEMO_ID), [], True, True),
+    ('Sauna Demo\'s bundle copied to Premium\'s upload name', 'SaunaAppPremium-0.1.0.iq', normal(DEMO_ID), [], True, False),
+    ('Lite\'s bundle copied to Sauna Demo\'s upload name', 'SaunaDemo-0.1.0.iq', normal(LITE_ID), [], True, False),
+    ('Sauna Demo\'s bundle copied to the beta\'s upload name', 'SaunaBeta-0.1.0-beta.iq', normal(DEMO_ID), [], True, False),
+    ('Sauna Demo\'s bundle holding a string of the development build', 'SaunaDemo-0.1.0.iq', normal(DEMO_ID),
+     [STRINGS[0]], True, False),
     # With a local SaunaAppDev.prg older than the sources (short of a string): a beta is its own
     # control, so the stale build does not fail it; with no beta, the stale control still fails.
     ('the beta, beside a stale development build', 'SaunaBeta-0.1.0-beta.iq', normal(BETA_ID),

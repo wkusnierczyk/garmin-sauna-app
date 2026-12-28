@@ -1,0 +1,34 @@
+YOUR DATA
+Sauna Demo reads no sensors, asks for no permissions and records nothing: the heart rate is a made-up person's, no activity is saved, and once you leave a session's summary nothing of it is kept. The app keeps only your settings on the watch, needs no account beyond your Garmin account, and sends nothing anywhere. The full statement: https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md
+This is not a medical device. It is for wellness.
+
+SAUNA DEMO
+A preview of Sauna Premium, a watch app for sauna, cold plunge and contrast sessions. Sauna Demo shows Sauna Premium's screens, settings and all ten programs on a made-up person, so you can see at home what the app shows in a session.
+
+It plays 20 times faster than real time: a program of 77 minutes passes in about four. The made-up heart rate climbs in the heat, rises sharply in the cold and settles in the rest.
+
+Tracker: press BACK to move on, from sauna to cold to rest and round again, and the demo times each phase.
+Program: list up to eight of the ten plans in the settings, pick one, and the demo takes you through it, with a vibration at each step.
+
+ON THE SCREEN
+- The time left in the step, or spent in the phase, and the heart rate, in large digits, one above the other
+- The heart rate's zone, in colour and as a number
+- A ring that shows the zone over the step
+- At every step or phase, a page of its own for a few seconds of real time: what it is, where you are in the session, and what comes next, in large type
+- The session's totals, on a third page
+- Or all of it on one page, in smaller type, and the totals on a second: the Running screen setting
+
+HEART RATE WARNING
+Choose a level: zone 5 at first, the maximum heart rate, a level of your own, or off. When the made-up heart rate reaches it, the watch vibrates and the screen flashes, until it falls again.
+
+AFTERWARDS
+Pause, choose End, and a summary shows the times, the heart rate and the time in each zone, a timeline of them, or both, as you choose. It is the session's last screen: Sauna Demo saves no activity.
+
+SETTINGS
+In Garmin Connect, and on the watch: hold UP before a session. Sauna Premium's settings but two: the running screen, large or packed, heart rate zones, the demo person's or from a maximum of your own, the warning level, the zones in the summary, your usual sauna and its temperature, which programs are listed, and the font. Sauna Premium also has Watch, on the wrist or a chest strap, and Record as, which a demo that reads no sensors and records nothing leaves out.
+
+WATCHES
+Selected round Garmin watches with five buttons and Connect IQ 5 or newer: the store lists which.
+
+FONTS
+Sauuna, Barlow Semi Condensed and Inconsolata, under the SIL Open Font License.

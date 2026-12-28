@@ -10,11 +10,6 @@ import Toybox.Lang;
 
 class App extends Application.AppBase {
 
-    // How often the app looks at the clock: once a second, or faster while the warning flashes or a
-    // banner is up (Flow.lively).
-    private const CALM = 1000;
-    private const LIVELY = 250;
-
     // Set once the wearer has read what the watch is rated for (Flow.NOTICE, NOTICE_MORE).
     private const NOTICED = "noticed";
 
@@ -35,8 +30,9 @@ class App extends Application.AppBase {
         _flow = flow;
         _sensors.start(settings.wear);
         Probe.start();
+        _ticker.pace = Inputs.pace();
         _ticker.restart(System.getTimer());
-        pace(CALM);
+        pace(Ticker.CALM);
         var launch = new Launch(method(:show), method(:leave));
         return [new SplashView(launch, new SplashTimer()), new SplashDelegate(launch)];
     }
@@ -62,9 +58,15 @@ class App extends Application.AppBase {
         return new Recorder();
     }
 
-    (:premium)
+    (:premium :nodemo)
     private function recorder() as Recorder {
         return Edition.isPremium() ? new ActivityRecorder(_sensors) : new Recorder();
+    }
+
+    // Sauna Demo has Premium's screens and records nothing, as Lite: it asks for no permission to.
+    (:demo)
+    private function recorder() as Recorder {
+        return new Recorder();
     }
 
     // The development build's switch moved, before a session: the flow is the other edition's from
@@ -115,19 +117,21 @@ class App extends Application.AppBase {
             return;
         }
         var now = System.getTimer();
-        pass(flow, now);
+        var passed = pass(flow, now);
         flow.pulse(now);
-        pace(flow.lively(now) ? LIVELY : CALM);
-        WatchUi.requestUpdate();
+        var lively = flow.lively(now);
+        pace(Ticker.every(lively, flow.screen == Flow.RUNNING, _ticker.pace));
+        // Nothing to draw anew between two of the session's seconds, but the flash and the banner.
+        if (passed > 0 || lively) {
+            WatchUi.requestUpdate();
+        }
     }
 
-    // The seconds gone by since the last look at the clock.
-    private function pass(flow as Flow, now as Number) as Void {
-        for (var n = _ticker.due(now) * Inputs.pace(); n > 0; n--) {
-            var reading = _sensors.heartRate(now);
-            flow.second(reading, now);
-            Probe.second(flow, _sensors, reading);
-        }
+    // The seconds gone by since the last look at the clock; how many.
+    private function pass(flow as Flow, now as Number) as Number {
+        var count = _ticker.due(now);
+        Ticker.play(flow, _sensors, count, now);
+        return count;
     }
 
     // A button, from the delegate. The time before it belongs to what it ends.
@@ -152,12 +156,12 @@ class App extends Application.AppBase {
         } else if (flow.screen == Flow.RUNNING && was != Flow.RUNNING) {
             // The session's seconds start here, not at the timer's next turn.
             _ticker.restart(now);
-            Inputs.restart();
+            Inputs.restart(flow.session);
         } else if (was == Flow.RUNNING && flow.screen != Flow.RUNNING) {
             _ticker.pause();
             Inputs.hold(true);
         }
-        pace(flow.lively(now) ? LIVELY : CALM);
+        pace(Ticker.every(flow.lively(now), flow.screen == Flow.RUNNING, _ticker.pace));
         WatchUi.requestUpdate();
     }
 

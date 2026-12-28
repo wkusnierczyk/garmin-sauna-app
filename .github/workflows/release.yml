@@ -1,5 +1,5 @@
 # The release, adapted from the watch faces'. A v* tag on main exports each store edition's bundle,
-# signed with the developer key, into a draft GitHub release. Nothing here uploads to the store:
+# and Sauna Demo's, signed with the developer key, into a draft GitHub release. Nothing here uploads to the store:
 # that is the owner's, and an upload publishes at once.
 #
 # The key is the secret DEVELOPER_KEY of the environment "release", which must admit only v* tags,
@@ -65,7 +65,7 @@ jobs:
     name: signed bundle (${{ matrix.edition }} ${{ matrix.version }})
     needs: version
     runs-on: ubuntu-latest
-    # One entry per released edition (Lite and Premium), from tools/release-notes.py:
+    # One entry per released edition (Lite, Premium and Sauna Demo), from tools/release-notes.py:
     # each edition's bundle goes through the same steps, with the same key and the
     # same checks. fail-fast stays on: a release with one bundle missing is no
     # release, and the draft release job needs every one.
@@ -152,7 +152,9 @@ jobs:
           BUNDLE_VERSION: ${{ matrix.version }}
         run: |
           rm -rf "$EDITION/resources-stamp"
-          make export EDITION="$EDITION" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/developer_key
+          # Sauna Demo is DEMO=1 to make, its stamp in demo/ as EDITION names it here.
+          if [ "$EDITION" = demo ]; then build=DEMO=1; else build="EDITION=$EDITION"; fi
+          make export "$build" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/developer_key
           ls -l "export/$BUNDLE_APP-$BUNDLE_VERSION.iq"
           commit=$(git -c safe.directory="$PWD" rev-parse HEAD | cut -c1-7)
           stamp="$EDITION/resources-stamp/strings/stamp.xml"
@@ -183,7 +185,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: store-bundle-${{ matrix.edition }}
-          path: export/SaunaApp*-*.iq
+          path: export/Sauna*-*.iq
           if-no-files-found: error
 
   release:
@@ -240,5 +242,5 @@ jobs:
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
             --notes-file artifacts/notes.md \
-            artifacts/SaunaApp*-*.iq
+            artifacts/Sauna*-*.iq
           echo "Draft release $GITHUB_REF_NAME created. Review the notes and publish it."

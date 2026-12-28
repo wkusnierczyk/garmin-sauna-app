@@ -8,6 +8,7 @@ export/
 *.prg
 *.prg.*
 SaunaApp*-settings.json
+SaunaDemo*-settings.json
 test_build-settings.json
 *-fit_contributions.json
 
@@ -15,6 +16,7 @@ test_build-settings.json
 /lite/resources-stamp/
 /premium/resources-stamp/
 /dev/resources-stamp/
+/demo/resources-stamp/
 
 # Python's bytecode caches.
 __pycache__/

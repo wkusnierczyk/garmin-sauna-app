@@ -312,7 +312,7 @@ class Screens {
         }
         var page = flow.showing(now), pages = flow.pages();
         // 2 Hz, under the limit of 3 flashes a second for photosensitive wearers (§7.1).
-        if (s.warning && now / 250 % 2 == 0) {
+        if (s.warning && (now - flow.warnedAt) / 250 % 2 == 0) {
             _c.fill(_p.flash);
         }
         drawRing(s);

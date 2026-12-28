@@ -19,7 +19,7 @@ DEV_KEY  ?= $(if $(MAIN_CHECKOUT),$(MAIN_CHECKOUT),.)/../garmin-keys/developer_k
 DEVICE   ?= epix2pro47mm
 
 # Which build. It picks the jungle, the manifest (and so the application id) and the output
-# name, so the three never overwrite each other. The development build is the default, the one
+# name, so the four never overwrite each other. The development build is the default, the one
 # to sideload (design/design.md §20.2): a slip never builds the paid edition, and export refuses
 # it. From the command line only: an EDITION exported in the shell would otherwise silently
 # build another app.
@@ -28,7 +28,28 @@ EDITION ?= dev
 ifneq ($(findstring environment,$(origin EDITION)),)
   override EDITION := dev
 endif
-ifeq ($(EDITION),lite)
+# Sauna Demo (#53, demo.jungle): Premium's screens on made-up data, a free app of its own with its
+# own id and name, so it sits on a watch beside the others (design/design.md §20.2). DEMO=1 builds
+# it in EDITION's place, for build, run, sideload, test and export, and EDITION is then demo, which
+# names its jungle and its stamp's folder. From the command line only, as EDITION and as Ferrata
+# Time's DEMO: one exported in the shell would quietly build, sideload or export the other app.
+## 1 builds Sauna Demo, Premium's screens on made-up data, in EDITION's place
+DEMO ?=
+ifneq ($(findstring environment,$(origin DEMO)),)
+  override DEMO :=
+endif
+ifeq ($(DEMO),1)
+  ifeq ($(origin EDITION),command line)
+    ifneq ($(EDITION),)
+      $(error DEMO=1 builds Sauna Demo, an app of its own: drop EDITION=$(EDITION))
+    endif
+  endif
+  override EDITION := demo
+  MANIFEST := manifest-demo.xml
+  APP := SaunaDemo
+else ifneq ($(DEMO),)
+  $(error DEMO is 1 or nothing, not "$(DEMO)")
+else ifeq ($(EDITION),lite)
   MANIFEST := manifest.xml
   APP := SaunaApp
 else ifeq ($(EDITION),premium)
@@ -38,7 +59,7 @@ else ifeq ($(EDITION),dev)
   MANIFEST := manifest-dev.xml
   APP := SaunaAppDev
 else
-  $(error EDITION must be lite, premium or dev, not "$(EDITION)")
+  $(error EDITION must be lite, premium or dev, not "$(EDITION)"$(if $(filter demo,$(EDITION)),: Sauna Demo is DEMO=1))
 endif
 # The replay (replay.jungle): the development build with a recorded session in the sensors' place,
 # for the simulator alone. From the command line only, as EDITION.
@@ -166,16 +187,16 @@ EXPORT_FLAGS := $(EXPORT_OPTS) -y "$(DEV_KEY)" -f "$(JUNGLES)"
         check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak test-beta-version check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator check-ghg clean help check-help
 
-## The default: build [DEVICE EDITION DEV_KEY]
+## The default: build [DEVICE EDITION DEMO DEV_KEY]
 all: build
 
-## Build the .prg for DEVICE and EDITION [DEVICE EDITION DEV_KEY RELEASE]
+## Build the .prg for DEVICE and EDITION, or Sauna Demo [DEVICE EDITION DEMO DEV_KEY RELEASE]
 build:
 	$(require_sdk)
 	$(require_key)
 	$(require_programs)
 	$(stamp)
-	@echo "Building $(EDITION) for $(DEVICE)..."
+	@echo "Building $(if $(filter 1,$(DEMO)),Sauna Demo,$(EDITION)) for $(DEVICE)..."
 	@$(MONKEYC) $(BUILD_FLAGS) -o $(OUTPUT)
 	@echo "Build complete: $(OUTPUT)"
 
@@ -186,20 +207,20 @@ sim:
 	$(require_sdk)
 	@tools/sim.sh start $(CONNECTIQ)
 
-## Build and load into the simulator (stays attached; Ctrl-C to stop) [DEVICE EDITION DEV_KEY]
+## Build and load into the simulator (stays attached; Ctrl-C to stop) [DEVICE EDITION DEMO DEV_KEY]
 run: build sim
 	@$(MONKEYDO) $(OUTPUT) $(DEVICE)
 
 # monkeydo exits 1 whether the suite passes or fails, so its status carries nothing: the summary
 # line in the first column, "PASSED (passed=N, ...)", is the signal. The output is streamed
 # through tee, so a slow run shows where it is. One edition at a time: there is one simulator.
-## Run the (:test) functions in the simulator [DEVICE EDITION DEV_KEY]
+## Run the (:test) functions in the simulator [DEVICE EDITION DEMO DEV_KEY]
 test:
 	$(require_sdk)
 	$(require_key)
 	$(require_programs)
 	$(stamp)
-	@echo "Running the $(EDITION) unit tests on $(DEVICE)..."
+	@echo "Running the $(if $(filter 1,$(DEMO)),Sauna Demo,$(EDITION)) unit tests on $(DEVICE)..."
 	@mkdir -p gen
 	@$(MONKEYC) $(TEST_FLAGS) -o test_build.prg
 	@$(SUBMAKE) --no-print-directory sim
@@ -220,7 +241,7 @@ BACKOFF ?= 5
 # The device is read off the watch rather than assumed: a .prg built for another product
 # installs without complaint and fails once the watch runs it. An explicit DEVICE must be the
 # watch identified, or, if the watch answers but cannot be identified, is built for as asked.
-## Build for the connected watch, or for DEVICE if it cannot be identified, and copy it over USB, retrying with backoff (MTP; brew install libmtp) [DEVICE EDITION DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
+## Build for the connected watch, or for DEVICE if it cannot be identified, and copy it over USB, retrying with backoff (MTP; brew install libmtp) [DEVICE EDITION DEMO DEV_KEY WAIT EVERY TRIES BACKOFF CIQ_HOME]
 sideload:
 	@test "$(REPLAY)" != 1 || { echo "The replay is for the simulator: it would show a made-up heart rate on a watch."; exit 1; }
 	$(require_sdk)
@@ -265,9 +286,9 @@ endif
 # carries that id is refused here, by check-manifests, before the old bundle is deleted.
 EXPORT_STATUS := __monkeyc_status__:
 
-## Build the signed .iq store bundle for EDITION, lite or premium [EDITION DEV_KEY EXPORT_DIR]
+## Build the signed .iq store bundle for EDITION, lite or premium, or for Sauna Demo [EDITION DEMO DEV_KEY EXPORT_DIR]
 export:
-	@test "$(EDITION)" != dev || { echo "The development build has no store listing: make export EDITION=lite or EDITION=premium."; \
+	@test "$(EDITION)" != dev || { echo "The development build has no store listing: make export EDITION=lite, EDITION=premium or DEMO=1."; \
 	  echo "For its store beta, under the beta's own id:  make beta"; exit 1; }
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
 	@python3 tools/check-manifests.py --beta-id "$(BETA_ID)" >/dev/null || { \
@@ -300,7 +321,7 @@ export:
 ## Build the development build's store bundle under the beta id, Sauna Beta, export/SaunaBeta-<X.Y.Z.N>-beta.iq [DEV_KEY EXPORT_DIR]
 beta:
 	@rm -f "$(EXPORT_DIR)"/SaunaBeta-*-beta.iq
-	@test "$(EDITION)" = dev || { echo "make beta exports the development build, whose switch shows both editions: drop EDITION=$(EDITION)."; exit 1; }
+	@test "$(EDITION)" = dev || { echo "make beta exports the development build, whose switch shows both editions: drop $(if $(filter 1,$(DEMO)),DEMO=1,EDITION=$(EDITION))."; exit 1; }
 	@test "$(REPLAY)" != 1 || { echo "The replay is for the simulator, never the store: drop REPLAY=1."; exit 1; }
 	@test -n "$(APP_VERSION)" || { echo "No MAJOR.MINOR.PATCH application version found in $(MANIFEST)."; exit 1; }
 	@test -n "$(BETA_TYPED)" || { echo "No next beta version: fix store/beta/uploads.txt, as tools/beta_version.py says above."; exit 1; }
@@ -462,10 +483,11 @@ check-golden:
 # command and the renderer's own check run in GRAPHICS_PYTHON, so that one Pillow draws
 # everything: the check compares pixels.
 #
-# Both builds, every time: the development build's icons are the inverse (black waves on an orange
+# Every build, every time: the development build's icons are the inverse (black waves on an orange
 # disc), drawn by the same file's render_dev into dev/resources-icon-<size>/ and mapped from
 # dev.jungle, which only the development build reads (and so Sauna Beta, which is that build). No
-# fallback icon for it: every product is mapped. docs/graphics.md's table serves both builds, as
+# fallback icon for it: every product is mapped. Sauna Demo's are the same drawing, by render_demo
+# into demo/resources-icon-<size>/, mapped from demo.jungle alone. docs/graphics.md's table serves both builds, as
 # their products are the same (make check-manifests): the public call writes it, and both check it.
 #
 # The same waves are the watch app's heat icon (source/Icons.mc, HEAT_SIGN), which the renderer
@@ -480,6 +502,7 @@ ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator
   sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
 ICONS_README := --readme docs/graphics.md --readme-anchor 'Each supported product is mapped to the icon its device asks for'
 DEV_ICONS := --manifest manifest-dev.xml --jungle dev.jungle --icon-root dev --no-fallback-icon
+DEMO_ICONS := --manifest manifest-demo.xml --jungle demo.jungle --icon-root demo --no-fallback-icon
 
 define require_graphics_tool
 @"$(GRAPHICS_PYTHON)" -c 'import sys; from importlib.metadata import version; \
@@ -495,25 +518,29 @@ check-garmin-graphics-generator:
 	$(require_graphics_tool)
 	@echo "garmin-graphics-generator is installed for $(GRAPHICS_PYTHON)."
 
-## Regenerate both builds' launcher icons, their mappings in monkey.jungle and dev.jungle, docs/graphics.md's table, the covers, the site's icons and the in-app heat icon [GRAPHICS_PYTHON]
+## Regenerate the launcher icons of the builds, Sauna Demo's too, their mappings in monkey.jungle, dev.jungle and demo.jungle, docs/graphics.md's table, the covers, the site's icons and the in-app heat icon [GRAPHICS_PYTHON]
 icons:
 	$(require_graphics_tool)
 	@echo "Generating the launcher icons..."
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
 	@echo "Generating the development build's launcher icons..."
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py:render_dev $(DEV_ICONS)
+	@echo "Generating Sauna Demo's launcher icons..."
+	@$(ICONS_TOOL) icons -R tools/launcher_icon.py:render_demo $(DEMO_ICONS)
 	@echo "Drawing the covers and the site's icons..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py cover
 	@echo "Writing the in-app heat icon..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py sign
 
-## Check both builds' launcher icons, their mappings, and their pixels, the covers' and the site's icons' against the renderer, and the in-app heat icon against its geometry [GRAPHICS_PYTHON]
+## Check the builds' launcher icons, Sauna Demo's too, their mappings, and their pixels, the covers' and the site's icons' against the renderer, and the in-app heat icon against its geometry [GRAPHICS_PYTHON]
 check-icons:
 	$(require_graphics_tool)
 	@echo "Checking the launcher icons..."
 	@$(ICONS_TOOL) icons $(ICONS_README) --check
 	@echo "Checking the development build's launcher icons..."
 	@$(ICONS_TOOL) icons $(DEV_ICONS) $(ICONS_README) --check
+	@echo "Checking Sauna Demo's launcher icons..."
+	@$(ICONS_TOOL) icons $(DEMO_ICONS) $(ICONS_README) --check
 	@echo "Checking the icons' pixels against the renderer..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
@@ -573,9 +600,10 @@ check-dev-leak:
 	@echo "Checking the store builds for the development build..."
 	@python3 tools/check-dev-leak.py --beta-id "$(BETA_ID)"
 
-## Build all three and check the store builds for anything of the development build [DEVICE DEV_KEY]
+## Build all four and check the store builds, Sauna Demo's among them, for anything of the development build [DEVICE DEV_KEY]
 check-store:
-	@for e in lite premium dev; do $(SUBMAKE) --no-print-directory build EDITION=$$e || exit 1; done
+	@for e in lite premium dev; do $(SUBMAKE) --no-print-directory build EDITION=$$e DEMO= || exit 1; done
+	@$(SUBMAKE) --no-print-directory build DEMO=1 EDITION=
 	@python3 tools/check-dev-leak.py --require --beta-id "$(BETA_ID)"
 
 # Made-up bundles, 7-zip archives as monkeyc writes them, so it needs libarchive's tar: macOS's tar,
@@ -615,8 +643,8 @@ check: check-manifests test-manifests check-fonts check-settings check-programs 
 
 ## Remove build output
 clean:
-	@rm -rf SaunaApp*.prg SaunaApp*-settings.json *-fit_contributions.json test_build* *.debug.xml gen/ internal-mir/ external-mir/ export/ bin/ \
-	  lite/resources-stamp premium/resources-stamp dev/resources-stamp
+	@rm -rf SaunaApp*.prg SaunaDemo*.prg SaunaApp*-settings.json SaunaDemo*-settings.json *-fit_contributions.json test_build* *.debug.xml \
+	  gen/ internal-mir/ external-mir/ export/ bin/ lite/resources-stamp premium/resources-stamp dev/resources-stamp demo/resources-stamp
 	@echo "Clean complete."
 
 ## List the targets and the variables
