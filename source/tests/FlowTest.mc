@@ -459,6 +459,21 @@ module FlowTest {
         return true;
     }
 
+    // The packed layout's banner goes with it: switched to large while it is up, nothing draws it over
+    // the large layout's page.
+    (:test)
+    function aChangeOfLayoutEndsTheBanner(logger as Test.Logger) as Boolean {
+        var flow = running(Settings.PACKED, new Signals());
+        Test.assert(flow.banner(1000));
+        var large = new Settings();
+        large.layout = Settings.LARGE;
+        flow.apply(large, Zones.fromMax(175));
+        Test.assertMessage(!flow.banner(1000), "no banner over the large layout");
+        Test.assert(!flow.lively(1000));
+        Test.assertEqual(flow.showing(1000), Flow.NOW_PAGE);
+        return true;
+    }
+
     (:test)
     function aPauseKeepsThePartOfASecondBeforeIt(logger as Test.Logger) as Boolean {
         var ticker = new Ticker();
