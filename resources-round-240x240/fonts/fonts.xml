@@ -8,7 +8,6 @@
         <font id="NumberMedium" filename="Inconsolata-Bold-31.fnt" antialias="true" />
         <font id="NumberLong" filename="Inconsolata-Bold-50.fnt" antialias="true" />
         <font id="NumberLarge" filename="Inconsolata-Bold-66.fnt" antialias="true" />
-        <font id="LabelPhase" filename="BarlowSemiCondensed-SemiBold-18.fnt" antialias="true" />
         <font id="LabelLine" filename="BarlowSemiCondensed-SemiBold-20.fnt" antialias="true" />
         <font id="LabelStep" filename="BarlowSemiCondensed-SemiBold-30.fnt" antialias="true" />
         <font id="NumberLine" filename="Inconsolata-Bold-17.fnt" antialias="true" />
@@ -20,7 +19,6 @@
         <font id="SauunaNumberMedium" filename="Sauuna-Regular-31.fnt" antialias="true" />
         <font id="SauunaNumberLong" filename="Sauuna-Regular-50.fnt" antialias="true" />
         <font id="SauunaNumberLarge" filename="Sauuna-Regular-66.fnt" antialias="true" />
-        <font id="SauunaLabelPhase" filename="Sauuna-Regular-18.fnt" antialias="true" />
         <font id="SauunaLabelLine" filename="Sauuna-Regular-20.fnt" antialias="true" />
         <font id="SauunaLabelStep" filename="Sauuna-Regular-30.fnt" antialias="true" />
         <font id="SauunaNumberLine" filename="Sauuna-Regular-17.fnt" antialias="true" />

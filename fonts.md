@@ -9,7 +9,6 @@
 | Number medium        | Inconsolata bold             |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
 | Number long          | Inconsolata bold             |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
 | Number large         | Inconsolata bold             |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
-| Label phase          | BarlowSemiCondensed semibold |                32 |                18 |                20 |                22 |                28 |                30 |                35 |                36 |
 | Label line           | BarlowSemiCondensed semibold |                35 |                20 |                22 |                24 |                30 |                33 |                38 |                39 |
 | Label step           | BarlowSemiCondensed semibold |                52 |                30 |                32 |                35 |                45 |                49 |                57 |                58 |
 | Number line          | Inconsolata bold             |                30 |                17 |                19 |                20 |                26 |                28 |                33 |                34 |
@@ -21,7 +20,6 @@
 | Sauuna number medium | Sauuna regular               |                53 |                31 |                33 |                36 |                46 |                50 |                58 |                59 |
 | Sauuna number long   | Sauuna regular               |                86 |                50 |                54 |                58 |                74 |                81 |                94 |                96 |
 | Sauuna number large  | Sauuna regular               |               114 |                66 |                71 |                77 |                99 |               107 |               124 |               128 |
-| Sauuna label phase   | Sauuna regular               |                32 |                18 |                20 |                22 |                28 |                30 |                35 |                36 |
 | Sauuna label line    | Sauuna regular               |                35 |                20 |                22 |                24 |                30 |                33 |                38 |                39 |
 | Sauuna label step    | Sauuna regular               |                52 |                30 |                32 |                35 |                45 |                49 |                57 |                58 |
 | Sauuna number line   | Sauuna regular               |                30 |                17 |                19 |                20 |                26 |                28 |                33 |                34 |
@@ -34,7 +32,6 @@
 |  240 x 240 | round | Label large          | BarlowSemiCondensed semibold |   19 |
 |  240 x 240 | round | Label line           | BarlowSemiCondensed semibold |   20 |
 |  240 x 240 | round | Label medium         | BarlowSemiCondensed semibold |   15 |
-|  240 x 240 | round | Label phase          | BarlowSemiCondensed semibold |   18 |
 |  240 x 240 | round | Label small          | BarlowSemiCondensed semibold |   12 |
 |  240 x 240 | round | Label step           | BarlowSemiCondensed semibold |   30 |
 |  240 x 240 | round | Number huge          | Inconsolata bold             |   61 |
@@ -46,7 +43,6 @@
 |  240 x 240 | round | Sauuna label large   | Sauuna regular               |   19 |
 |  240 x 240 | round | Sauuna label line    | Sauuna regular               |   20 |
 |  240 x 240 | round | Sauuna label medium  | Sauuna regular               |   15 |
-|  240 x 240 | round | Sauuna label phase   | Sauuna regular               |   18 |
 |  240 x 240 | round | Sauuna label small   | Sauuna regular               |   12 |
 |  240 x 240 | round | Sauuna label step    | Sauuna regular               |   30 |
 |  240 x 240 | round | Sauuna number huge   | Sauuna regular               |   61 |
@@ -58,7 +54,6 @@
 |  260 x 260 | round | Label large          | BarlowSemiCondensed semibold |   21 |
 |  260 x 260 | round | Label line           | BarlowSemiCondensed semibold |   22 |
 |  260 x 260 | round | Label medium         | BarlowSemiCondensed semibold |   16 |
-|  260 x 260 | round | Label phase          | BarlowSemiCondensed semibold |   20 |
 |  260 x 260 | round | Label small          | BarlowSemiCondensed semibold |   13 |
 |  260 x 260 | round | Label step           | BarlowSemiCondensed semibold |   32 |
 |  260 x 260 | round | Number huge          | Inconsolata bold             |   66 |
@@ -70,7 +65,6 @@
 |  260 x 260 | round | Sauuna label large   | Sauuna regular               |   21 |
 |  260 x 260 | round | Sauuna label line    | Sauuna regular               |   22 |
 |  260 x 260 | round | Sauuna label medium  | Sauuna regular               |   16 |
-|  260 x 260 | round | Sauuna label phase   | Sauuna regular               |   20 |
 |  260 x 260 | round | Sauuna label small   | Sauuna regular               |   13 |
 |  260 x 260 | round | Sauuna label step    | Sauuna regular               |   32 |
 |  260 x 260 | round | Sauuna number huge   | Sauuna regular               |   66 |
@@ -82,7 +76,6 @@
 |  280 x 280 | round | Label large          | BarlowSemiCondensed semibold |   22 |
 |  280 x 280 | round | Label line           | BarlowSemiCondensed semibold |   24 |
 |  280 x 280 | round | Label medium         | BarlowSemiCondensed semibold |   18 |
-|  280 x 280 | round | Label phase          | BarlowSemiCondensed semibold |   22 |
 |  280 x 280 | round | Label small          | BarlowSemiCondensed semibold |   14 |
 |  280 x 280 | round | Label step           | BarlowSemiCondensed semibold |   35 |
 |  280 x 280 | round | Number huge          | Inconsolata bold             |   71 |
@@ -94,7 +87,6 @@
 |  280 x 280 | round | Sauuna label large   | Sauuna regular               |   22 |
 |  280 x 280 | round | Sauuna label line    | Sauuna regular               |   24 |
 |  280 x 280 | round | Sauuna label medium  | Sauuna regular               |   18 |
-|  280 x 280 | round | Sauuna label phase   | Sauuna regular               |   22 |
 |  280 x 280 | round | Sauuna label small   | Sauuna regular               |   14 |
 |  280 x 280 | round | Sauuna label step    | Sauuna regular               |   35 |
 |  280 x 280 | round | Sauuna number huge   | Sauuna regular               |   71 |
@@ -106,7 +98,6 @@
 |  360 x 360 | round | Label large          | BarlowSemiCondensed semibold |   29 |
 |  360 x 360 | round | Label line           | BarlowSemiCondensed semibold |   30 |
 |  360 x 360 | round | Label medium         | BarlowSemiCondensed semibold |   22 |
-|  360 x 360 | round | Label phase          | BarlowSemiCondensed semibold |   28 |
 |  360 x 360 | round | Label small          | BarlowSemiCondensed semibold |   18 |
 |  360 x 360 | round | Label step           | BarlowSemiCondensed semibold |   45 |
 |  360 x 360 | round | Number huge          | Inconsolata bold             |   92 |
@@ -118,7 +109,6 @@
 |  360 x 360 | round | Sauuna label large   | Sauuna regular               |   29 |
 |  360 x 360 | round | Sauuna label line    | Sauuna regular               |   30 |
 |  360 x 360 | round | Sauuna label medium  | Sauuna regular               |   22 |
-|  360 x 360 | round | Sauuna label phase   | Sauuna regular               |   28 |
 |  360 x 360 | round | Sauuna label small   | Sauuna regular               |   18 |
 |  360 x 360 | round | Sauuna label step    | Sauuna regular               |   45 |
 |  360 x 360 | round | Sauuna number huge   | Sauuna regular               |   92 |
@@ -130,7 +120,6 @@
 |  390 x 390 | round | Label large          | BarlowSemiCondensed semibold |   31 |
 |  390 x 390 | round | Label line           | BarlowSemiCondensed semibold |   33 |
 |  390 x 390 | round | Label medium         | BarlowSemiCondensed semibold |   24 |
-|  390 x 390 | round | Label phase          | BarlowSemiCondensed semibold |   30 |
 |  390 x 390 | round | Label small          | BarlowSemiCondensed semibold |   20 |
 |  390 x 390 | round | Label step           | BarlowSemiCondensed semibold |   49 |
 |  390 x 390 | round | Number huge          | Inconsolata bold             |   99 |
@@ -142,7 +131,6 @@
 |  390 x 390 | round | Sauuna label large   | Sauuna regular               |   31 |
 |  390 x 390 | round | Sauuna label line    | Sauuna regular               |   33 |
 |  390 x 390 | round | Sauuna label medium  | Sauuna regular               |   24 |
-|  390 x 390 | round | Sauuna label phase   | Sauuna regular               |   30 |
 |  390 x 390 | round | Sauuna label small   | Sauuna regular               |   20 |
 |  390 x 390 | round | Sauuna label step    | Sauuna regular               |   49 |
 |  390 x 390 | round | Sauuna number huge   | Sauuna regular               |   99 |
@@ -154,7 +142,6 @@
 |  416 x 416 | round | Label large          | BarlowSemiCondensed semibold |   33 |
 |  416 x 416 | round | Label line           | BarlowSemiCondensed semibold |   35 |
 |  416 x 416 | round | Label medium         | BarlowSemiCondensed semibold |   26 |
-|  416 x 416 | round | Label phase          | BarlowSemiCondensed semibold |   32 |
 |  416 x 416 | round | Label small          | BarlowSemiCondensed semibold |   21 |
 |  416 x 416 | round | Label step           | BarlowSemiCondensed semibold |   52 |
 |  416 x 416 | round | Number huge          | Inconsolata bold             |  106 |
@@ -166,7 +153,6 @@
 |  416 x 416 | round | Sauuna label large   | Sauuna regular               |   33 |
 |  416 x 416 | round | Sauuna label line    | Sauuna regular               |   35 |
 |  416 x 416 | round | Sauuna label medium  | Sauuna regular               |   26 |
-|  416 x 416 | round | Sauuna label phase   | Sauuna regular               |   32 |
 |  416 x 416 | round | Sauuna label small   | Sauuna regular               |   21 |
 |  416 x 416 | round | Sauuna label step    | Sauuna regular               |   52 |
 |  416 x 416 | round | Sauuna number huge   | Sauuna regular               |  106 |
@@ -178,7 +164,6 @@
 |  454 x 454 | round | Label large          | BarlowSemiCondensed semibold |   36 |
 |  454 x 454 | round | Label line           | BarlowSemiCondensed semibold |   38 |
 |  454 x 454 | round | Label medium         | BarlowSemiCondensed semibold |   28 |
-|  454 x 454 | round | Label phase          | BarlowSemiCondensed semibold |   35 |
 |  454 x 454 | round | Label small          | BarlowSemiCondensed semibold |   23 |
 |  454 x 454 | round | Label step           | BarlowSemiCondensed semibold |   57 |
 |  454 x 454 | round | Number huge          | Inconsolata bold             |  116 |
@@ -190,7 +175,6 @@
 |  454 x 454 | round | Sauuna label large   | Sauuna regular               |   36 |
 |  454 x 454 | round | Sauuna label line    | Sauuna regular               |   38 |
 |  454 x 454 | round | Sauuna label medium  | Sauuna regular               |   28 |
-|  454 x 454 | round | Sauuna label phase   | Sauuna regular               |   35 |
 |  454 x 454 | round | Sauuna label small   | Sauuna regular               |   23 |
 |  454 x 454 | round | Sauuna label step    | Sauuna regular               |   57 |
 |  454 x 454 | round | Sauuna number huge   | Sauuna regular               |  116 |
@@ -202,7 +186,6 @@
 |  466 x 466 | round | Label large          | BarlowSemiCondensed semibold |   37 |
 |  466 x 466 | round | Label line           | BarlowSemiCondensed semibold |   39 |
 |  466 x 466 | round | Label medium         | BarlowSemiCondensed semibold |   29 |
-|  466 x 466 | round | Label phase          | BarlowSemiCondensed semibold |   36 |
 |  466 x 466 | round | Label small          | BarlowSemiCondensed semibold |   24 |
 |  466 x 466 | round | Label step           | BarlowSemiCondensed semibold |   58 |
 |  466 x 466 | round | Number huge          | Inconsolata bold             |  119 |
@@ -214,7 +197,6 @@
 |  466 x 466 | round | Sauuna label large   | Sauuna regular               |   37 |
 |  466 x 466 | round | Sauuna label line    | Sauuna regular               |   39 |
 |  466 x 466 | round | Sauuna label medium  | Sauuna regular               |   29 |
-|  466 x 466 | round | Sauuna label phase   | Sauuna regular               |   36 |
 |  466 x 466 | round | Sauuna label small   | Sauuna regular               |   24 |
 |  466 x 466 | round | Sauuna label step    | Sauuna regular               |   58 |
 |  466 x 466 | round | Sauuna number huge   | Sauuna regular               |  119 |

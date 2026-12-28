@@ -156,7 +156,7 @@ module Golden {
     const LARGE_QUIET_Y = 380;
     const LARGE_BLOCKS = [
         23200, 11600, 1, 34300, 14500, 29000, 17400, 1, 37200, 11600, 29000, 17400, 1, 37200, 11600, 23200, 11600, 1, 34300, 14500,
-        35700, 17400, 1, 40550, 14950, 23200, 11600, 0, 34300, -1, 23200, 11600, 0, 34300, -1
+        32900, 17400, 1, 39150, 13550, 23200, 11600, 0, 34300, -1, 23200, 11600, 0, 34300, -1
     ] as Array<Number>;
 
     // How long the step page shows by itself, in ms, and the pages of a tracker session in the large layout:
@@ -170,4 +170,33 @@ module Golden {
         24500, 3, 2, 0, 26000, 1, 1, 1, 27000, 0, -1, -1, 34000, 1, 2, 0, 35000, 1, 1, 1,
         36000, 0, -1, -1, 37000, 1, 1, 1, 41000, -1, 1, 1, 41001, -1, 2, 0
     ] as Array<Number>;
+
+    // Page 1's phase label, and the warning's badge in its place: left, top, width, height, corner and its text's
+    // line. The step page (drawLargeStep): its name's, three lines' and timer's lines, its frame's radius and pen,
+    // and its badge, as page 1's.
+    const LARGE_PHASE_Y = 74;
+    const LARGE_NOW_BADGE = [
+        109, 52, 236, 40, 20, 73
+    ] as Array<Number>;
+    const LARGE_STEP_LINES = [
+        118, 186, 250, 318, 382
+    ] as Array<Number>;
+    const LARGE_FRAME = [
+        203, 3
+    ] as Array<Number>;
+    const LARGE_STEP_BADGE = [
+        109, 34, 236, 38, 19, 54
+    ] as Array<Number>;
+
+    // The texts drawn in one of two cuts, the larger while they are at most so wide, in units, then the
+    // smaller: the timer on page 1, the step's name, and the step page's lines; and the watch's fonts for
+    // the two, as the simulator's sizes are theirs (make golden fails a size that is no font's).
+    const LARGE_TIMER_MOST = 360;
+    const LARGE_NAME_MOST = 300;
+    const LARGE_LINE_MOST = 340;
+    const LARGE_TIMER_FONTS = [Rez.Fonts.NumberHuge, Rez.Fonts.NumberLong] as Array<ResourceId>;
+    const LARGE_NAME_FONTS = [Rez.Fonts.LabelStep, Rez.Fonts.LabelLine] as Array<ResourceId>;
+    const LARGE_LINE_FONTS = [Rez.Fonts.LabelLine, Rez.Fonts.LabelMedium] as Array<ResourceId>;
+    const LARGE_PHASE_FONT = Rez.Fonts.LabelLarge;
+    const LARGE_STEP_TIMER_FONT = Rez.Fonts.NumberLine;
 }

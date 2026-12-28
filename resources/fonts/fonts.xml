@@ -10,17 +10,15 @@
          (docs/fonts.md). About's credit draws in Barlow's LabelSmall whichever set is chosen, so
          that font alone has ł and ś.
 
-         The large running screen (design/design.md §5.4.1, §5.7) has fonts of its own: Phase, its
-         first page's phase label; Step, the step page's name; Line and NumberLine, that page's lines
-         and its timer; Huge, the timer and the heart rate. The scaler names a bitmap by its typeface
-         and size alone, so in Sauuna's set, where labels and numbers share a typeface, a label and a
-         number must not come to one size at any resolution (resolutions.json), or one bitmap
-         overwrites the other; make check-fonts holds both sets to it. So the sizes are near the
-         simulator's, not at them: the simulator's 29 for Phase meets NumberSmall (28) at 260 px, its
-         31 for NumberLine meets each Phase from 30 to 32 somewhere, and its 27 for the lines'
-         smallest meets NumberSmall at 240 px, so those shrink to LabelMedium (26) instead. Step draws
-         a step's name in capitals alone, so it has those glyphs alone (charsets.json): with the
-         others, Barlow's ")" at 57 px spills ink past its cell.
+         The large running screen (design/design.md §5.4.1, §5.7) has fonts of its own, the cuts the
+         simulator draws in: Step, the step page's name; Line and NumberLine, that page's lines and
+         its timer; Huge, the timer and the heart rate. Its phase label is LabelLarge, and its lines'
+         smaller cut LabelMedium. The scaler names a bitmap by its typeface and size alone, so in
+         Sauuna's set, where labels and numbers share a typeface, a label and a number must not come
+         to one size at any resolution (resolutions.json), or one bitmap overwrites the other; make
+         check-fonts holds both sets to it. Step draws a step's name in capitals alone, so it has
+         those glyphs alone (charsets.json): with the others, Barlow's ")" at 57 px spills ink past
+         its cell.
 
          make fonts generates the bitmaps for every other resolution. See docs/fonts.md. -->
     <fonts>
@@ -31,7 +29,6 @@
         <font id="NumberMedium" filename="Inconsolata-Bold-53.fnt" antialias="true" />
         <font id="NumberLong" filename="Inconsolata-Bold-86.fnt" antialias="true" />
         <font id="NumberLarge" filename="Inconsolata-Bold-114.fnt" antialias="true" />
-        <font id="LabelPhase" filename="BarlowSemiCondensed-SemiBold-32.fnt" antialias="true" />
         <font id="LabelLine" filename="BarlowSemiCondensed-SemiBold-35.fnt" antialias="true" />
         <font id="LabelStep" filename="BarlowSemiCondensed-SemiBold-52.fnt" antialias="true" />
         <font id="NumberLine" filename="Inconsolata-Bold-30.fnt" antialias="true" />
@@ -43,7 +40,6 @@
         <font id="SauunaNumberMedium" filename="Sauuna-Regular-53.fnt" antialias="true" />
         <font id="SauunaNumberLong" filename="Sauuna-Regular-86.fnt" antialias="true" />
         <font id="SauunaNumberLarge" filename="Sauuna-Regular-114.fnt" antialias="true" />
-        <font id="SauunaLabelPhase" filename="Sauuna-Regular-32.fnt" antialias="true" />
         <font id="SauunaLabelLine" filename="Sauuna-Regular-35.fnt" antialias="true" />
         <font id="SauunaLabelStep" filename="Sauuna-Regular-52.fnt" antialias="true" />
         <font id="SauunaNumberLine" filename="Sauuna-Regular-30.fnt" antialias="true" />

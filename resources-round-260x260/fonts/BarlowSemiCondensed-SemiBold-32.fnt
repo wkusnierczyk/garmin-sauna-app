@@ -1,7 +1,7 @@
 info face="BarlowSemiCondensed-SemiBold.ttf" size=32 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=6,1
-common lineHeight=39 base=32 scaleW=680 scaleH=39 pages=1 packed=0
+common lineHeight=39 base=32 scaleW=702 scaleH=39 pages=1 packed=0
 page id=0 file="BarlowSemiCondensed-SemiBold-32.png"
-chars count=29
+chars count=30
 char id=65 x=0 y=0 width=18 height=39 xoffset=0 yoffset=0 xadvance=18 page=0 chnl=15
 char id=66 x=24 y=0 width=18 height=39 xoffset=0 yoffset=0 xadvance=18 page=0 chnl=15
 char id=67 x=48 y=0 width=18 height=39 xoffset=0 yoffset=0 xadvance=18 page=0 chnl=15
@@ -30,4 +30,5 @@ char id=89 x=567 y=0 width=17 height=39 xoffset=0 yoffset=0 xadvance=17 page=0 c
 char id=90 x=590 y=0 width=16 height=39 xoffset=0 yoffset=0 xadvance=16 page=0 chnl=15
 char id=32 x=612 y=0 width=7 height=39 xoffset=0 yoffset=0 xadvance=7 page=0 chnl=15
 char id=214 x=625 y=0 width=18 height=39 xoffset=0 yoffset=0 xadvance=18 page=0 chnl=15
-char id=8230 x=649 y=0 width=25 height=39 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=246 x=649 y=0 width=16 height=39 xoffset=0 yoffset=0 xadvance=16 page=0 chnl=15
+char id=8230 x=671 y=0 width=25 height=39 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15

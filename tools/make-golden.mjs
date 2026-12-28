@@ -45,11 +45,14 @@ function recorder() {
   return {
     drawn: [], textAlign: 'start', textBaseline: '', fillStyle: '', strokeStyle: '', lineWidth: 1, lineCap: '', letterSpacing: '0px',
     get font() { return font; }, set font(f) { font = f; },
-    measureText(s) { return { width: s.length * size() / 2 }; },
+    // A text given a width of its own in widths is that wide, whatever its size: how a cut's limit is found.
+    widths: {},
+    measureText(s) { return { width: s in this.widths ? this.widths[s] : s.length * size() / 2 }; },
     fillText(s, x, y) { this.drawn.push({ op: 'text', s, x, y, size: size(), align: this.textAlign }); },
     fillRect(x, y, w, h) { this.drawn.push({ op: 'rect', x, y, w, h }); },
     arc(x, y, r) { this.drawn.push({ op: 'arc', x, y, r }); },
-    beginPath: none, moveTo: none, lineTo: none, arcTo: none, closePath: none, fill: none, stroke: none,
+    stroke() { this.drawn.push({ op: 'stroke', width: this.lineWidth }); },
+    beginPath: none, moveTo: none, lineTo: none, arcTo: none, closePath: none, fill: none,
     save: none, restore: none, translate: none, scale: none, bezierCurveTo: none,
   };
 }
@@ -64,7 +67,7 @@ function simulator() {
     let trace = () => 64, traceT = 0;
     ${script}
     return { S, cfg, HEAT_SIGN, AUTO_PAGE_MS, genPrograms, timelineSpan, cutoffs, warnLevel, fmt, fmtShort, fmtMin, startSession, tickSession, advance,
-      finishSession, press, drawRun, drawLargeNow, curStep,
+      finishSession, press, drawRun, drawLargeNow, drawLargeStep, curStep,
       scripted(f) { trace = f; traceT = 0; hrRaw = hrSmooth = hrShown = hrFast = f(0); hrZone = zoneOf(hrShown); },
       rate(shown, zone) { hrShown = shown; hrZone = zone; },
       heart: () => ({ shown: hrShown, zone: hrZone }) };`)(
@@ -184,11 +187,90 @@ sim.startSession('tracker', null);
 const paging = [];
 for (const [t, button] of PAGING_SCRIPT) {
   clock.t = t;
-  if (button >= 0) sim.press(BUTTONS[button]);
+  // The live simulator draws every frame, and its drawing is what ends the step page's time: before a press
+  // as after it.
+  if (button >= 0) {
+    if (sim.S.screen === 'run') { canvas.drawn = []; sim.drawRun(t); }
+    sim.press(BUTTONS[button]);
+  }
   if (sim.S.screen === 'run') { canvas.drawn = []; sim.drawRun(t); }
   paging.push(t, button, ...(sim.S.screen === 'run' ? [sim.S.page, sim.S.autoPage ? 1 : 0] : [-1, -1]));
 }
 if (!paging.some((v, i) => i % 4 === 2 && v === 2)) throw new Error('the paging script no longer reaches the totals page');
+
+// The large layout's step page (drawLargeStep): where each line, the frame and the warning's badge stand, from
+// a tracker session's step with the warning on, the page showing by itself.
+const stepPage = (s, st, auto) => {
+  sim.S.autoPage = auto ? { back: 0, t: 0 } : null;
+  canvas.drawn = [];
+  sim.drawLargeStep(s, st, 0);
+  sim.S.autoPage = null;
+  return canvas.drawn;
+};
+const tracker = { mode: 'tracker', kind: 'heat', stepT: 75, total: 3700, warn: true, idx: 0, lap: 3, steps: null };
+const drawnStep = stepPage(tracker, sim.curStep(tracker), true);
+const stepTexts = drawnStep.filter(d => d.op === 'text'), frames = drawnStep.filter(d => d.op === 'arc');
+const strokes = drawnStep.filter(d => d.op === 'stroke'), badges = drawnStep.filter(d => d.op === 'rrect');
+if (stepTexts.length !== 6 || frames.length !== 1 || strokes.length !== 1 || badges.length !== 1) {
+  throw new Error(`${PAGE}: drawLargeStep no longer draws the badge's text and five lines, one frame and one badge`);
+}
+const plain = stepPage({ ...tracker, warn: false }, sim.curStep(tracker), false);
+if (plain.some(d => d.op === 'arc' || d.op === 'rrect')) throw new Error(`${PAGE}: drawLargeStep draws its frame or badge unasked`);
+const [badgeText, ...lines] = stepTexts, badge = badges[0];
+const LARGE_STEP = { lines: lines.map(d => d.y), frame: [frames[0].r, strokes[0].width],
+  badge: [badge.x, badge.y, badge.w, badge.h, badge.r, badgeText.y] };
+// And page 1's phase label and badge (drawLargeNow).
+const nowPage = warn => {
+  const s = { mode: 'tracker', kind: 'heat', stepT: 75, warn, idx: 0, lap: 1, steps: null };
+  sim.rate(120, 2);
+  canvas.drawn = [];
+  sim.drawLargeNow(s, sim.curStep(s));
+  return canvas.drawn;
+};
+const phaseLabel = nowPage(false).find(d => d.op === 'text' && d.s === 'SAUNA');
+const warned = nowPage(true), nowBadge = warned.find(d => d.op === 'rrect' && d.w !== 66), nowBadgeText = warned.find(d => d.s === 'HIGH HEART RATE');
+if (!phaseLabel || !nowBadge || !nowBadgeText) throw new Error(`${PAGE}: drawLargeNow no longer draws the phase label, or the badge in its place`);
+const LARGE_NOW = { phase: phaseLabel.y, badge: [nowBadge.x, nowBadge.y, nowBadge.w, nowBadge.h, nowBadge.r, nowBadgeText.y] };
+
+// Each text the large layout draws in one of two cuts: the widest it may be in the larger, found from the
+// simulator's own choice, and the two cuts' sizes. The timer on page 1, the step's name and a line on page 2.
+const CUT_TEXTS = [
+  ['timer', '12:34', 168, w => { canvas.widths = { '12:34': w }; return nowTimer(); }],
+  ['name', 'SAUNA', 118, w => { canvas.widths = { SAUNA: w }; return stepPage(tracker, { ...sim.curStep(tracker), label: 'Sauna' }, false); }],
+  ['line', 'Lap 3', 186, w => { canvas.widths = { 'Lap 3': w }; return stepPage(tracker, sim.curStep(tracker), false); }],
+];
+function nowTimer() {
+  const s = { mode: 'tracker', kind: 'heat', stepT: 754, warn: false, idx: 0, lap: 1, steps: null };
+  canvas.drawn = [];
+  sim.drawLargeNow(s, sim.curStep(s));
+  return canvas.drawn;
+}
+const cuts = {};
+for (const [what, text, y, draw] of CUT_TEXTS) {
+  const size = w => draw(w).find(d => d.op === 'text' && d.y === y).size;
+  const big = size(0), small = size(10000);
+  if (big === small) throw new Error(`${PAGE}: the large layout's ${what} no longer drops to a smaller cut`);
+  let lo = 0, hi = 10000;
+  while (hi - lo > 0.25) { const mid = (lo + hi) / 2; if (size(mid) === big) lo = mid; else hi = mid; }
+  const most = Math.round(lo);
+  if (size(most) !== big || size(most + 0.5) !== small) throw new Error(`${PAGE}: the ${what}'s larger cut takes no whole width at most`);
+  cuts[what] = { most, big, small };
+}
+canvas.widths = {};
+// The cuts are the watch's (design/design.md §5.7): each size the simulator draws them in, at 454 px, is a
+// font of the watch's, as resources/fonts/fonts.xml sizes it at 416 px. A size that is no font's fails here.
+const watchFonts = Object.fromEntries([...readFileSync('resources/fonts/fonts.xml', 'utf8')
+  .matchAll(/<font id="(\w+)" filename="[^"]+-(\d+)\.fnt"/g)].map(m => [m[1], Number(m[2])]));
+const FONT_OF = { timer: ['NumberHuge', 'NumberLong'], name: ['LabelStep', 'LabelLine'], line: ['LabelLine', 'LabelMedium'] };
+const sized = (px, id) => {
+  if (Math.round(px * 416 / 454) !== watchFonts[id]) {
+    throw new Error(`${PAGE}: the large layout draws at ${px} px, ${Math.round(px * 416 / 454)} at 416, where the watch's ${id} is ${watchFonts[id]}`);
+  }
+  return id;
+};
+for (const [what, [big, small]] of Object.entries(FONT_OF)) { sized(cuts[what].big, big); sized(cuts[what].small, small); }
+sized(phaseLabel.size, 'LabelLarge');
+sized(lines[4].size, 'NumberLine');
 
 const numbers = values => {
   const lines = [];
@@ -243,7 +325,15 @@ ${constant('LARGE_TIMER_Y', large.timer)}${constant('LARGE_RATE_Y', large.rate)}
     // How long the step page shows by itself, in ms, and the pages of a tracker session in the large layout:
     // each row the time in ms, the button pressed (0 START, 1 BACK, 2 UP, 3 DOWN; -1 none), the page and 1
     // when it shows by itself, or -1 and -1 while paused.
-${constant('AUTO_PAGE', sim.AUTO_PAGE_MS)}${constant('PAGING', numbers(paging))}}
+${constant('AUTO_PAGE', sim.AUTO_PAGE_MS)}${constant('PAGING', numbers(paging))}
+    // Page 1's phase label, and the warning's badge in its place: left, top, width, height, corner and its text's
+    // line. The step page (drawLargeStep): its name's, three lines' and timer's lines, its frame's radius and pen,
+    // and its badge, as page 1's.
+${constant('LARGE_PHASE_Y', LARGE_NOW.phase)}${constant('LARGE_NOW_BADGE', numbers(LARGE_NOW.badge))}${constant('LARGE_STEP_LINES', numbers(LARGE_STEP.lines))}${constant('LARGE_FRAME', numbers(LARGE_STEP.frame))}${constant('LARGE_STEP_BADGE', numbers(LARGE_STEP.badge))}
+    // The texts drawn in one of two cuts, the larger while they are at most so wide, in units, then the
+    // smaller: the timer on page 1, the step's name, and the step page's lines; and the watch's fonts for
+    // the two, as the simulator's sizes are theirs (make golden fails a size that is no font's).
+${constant('LARGE_TIMER_MOST', cuts.timer.most)}${constant('LARGE_NAME_MOST', cuts.name.most)}${constant('LARGE_LINE_MOST', cuts.line.most)}${constant('LARGE_TIMER_FONTS', `[Rez.Fonts.${FONT_OF.timer[0]}, Rez.Fonts.${FONT_OF.timer[1]}] as Array<ResourceId>`)}${constant('LARGE_NAME_FONTS', `[Rez.Fonts.${FONT_OF.name[0]}, Rez.Fonts.${FONT_OF.name[1]}] as Array<ResourceId>`)}${constant('LARGE_LINE_FONTS', `[Rez.Fonts.${FONT_OF.line[0]}, Rez.Fonts.${FONT_OF.line[1]}] as Array<ResourceId>`)}${constant('LARGE_PHASE_FONT', 'Rez.Fonts.LabelLarge')}${constant('LARGE_STEP_TIMER_FONT', 'Rez.Fonts.NumberLine')}}
 `;
 
 if (process.argv.includes('--check')) {

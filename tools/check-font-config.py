@@ -44,10 +44,11 @@ LICENCES = {'BarlowSemiCondensed-SemiBold': 'OFL-BarlowSemiCondensed.txt', 'Inco
 # The two sets: Barlow's font ids, and Sauuna's, which are Barlow's with a prefix.
 SAUUNA = 'Sauuna'
 # The large running screen's (design/design.md §5.4.1) follow the others'.
-BARLOW_LABELS = ['LabelSmall', 'LabelMedium', 'LabelLarge', 'LabelPhase', 'LabelLine', 'LabelStep']
+BARLOW_LABELS = ['LabelSmall', 'LabelMedium', 'LabelLarge', 'LabelLine', 'LabelStep']
 # The step page's name (Screens.drawLargeStep) is a step's label or a phase's name in capitals, cut with
-# an ellipsis where it is too wide: its font has those glyphs alone, as Sauuna has them too.
-STEP, STEP_GLYPHS, STEP_PHASES = 'LabelStep', set('ABCDEFGHIJKLMNOPQRSTUVWXYZ Ö…'), ('UpperHeat', 'UpperCold', 'UpperRest')
+# an ellipsis where it is too wide: its font has those glyphs alone, as Sauuna has them too, and ö as well as
+# Ö, in case the watch's toUpper leaves it lower case.
+STEP, STEP_GLYPHS, STEP_PHASES = 'LabelStep', set('ABCDEFGHIJKLMNOPQRSTUVWXYZ Öö…'), ('UpperHeat', 'UpperCold', 'UpperRest')
 NUMBERS = ['NumberSmall', 'NumberMedium', 'NumberLong', 'NumberLarge', 'NumberLine', 'NumberHuge']
 FACES = {'barlow': {**{i: 'BarlowSemiCondensed-SemiBold' for i in BARLOW_LABELS}, **{i: 'Inconsolata-Bold' for i in NUMBERS}},
          'sauuna': {SAUUNA + i: 'Sauuna-Regular' for i in BARLOW_LABELS + NUMBERS}}

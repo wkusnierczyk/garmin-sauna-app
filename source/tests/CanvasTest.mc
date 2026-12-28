@@ -20,7 +20,7 @@ module CanvasTest {
         Test.assertEqual(barlow[Canvas.NUMBER_LARGE], Rez.Fonts.NumberLarge);
         Test.assertEqual(sauuna[Canvas.STEP], Rez.Fonts.SauunaLabelStep);
         Test.assertEqual(barlow[Canvas.NUMBER_HUGE], Rez.Fonts.NumberHuge);
-        Test.assert(Canvas.label(Canvas.PHASE) && Canvas.label(Canvas.LINE) && Canvas.label(Canvas.CREDIT));
+        Test.assert(Canvas.label(Canvas.STEP) && Canvas.label(Canvas.LINE) && Canvas.label(Canvas.CREDIT));
         Test.assert(!Canvas.label(Canvas.NUMBER_LINE) && !Canvas.label(Canvas.NUMBER_HUGE) && !Canvas.label(Canvas.NUMBER));
         return true;
     }

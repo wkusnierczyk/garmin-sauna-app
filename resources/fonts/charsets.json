@@ -28,16 +28,12 @@
         "fontCharset": "0123456789:"
     },
     {
-        "fontId": "LabelPhase",
-        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?@©°·×öÖäåøé–′…"
-    },
-    {
         "fontId": "LabelLine",
         "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?@©°·×öÖäåøé–′…"
     },
     {
         "fontId": "LabelStep",
-        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ Ö…"
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ Öö…"
     },
     {
         "fontId": "NumberLine",
@@ -76,16 +72,12 @@
         "fontCharset": "0123456789:"
     },
     {
-        "fontId": "SauunaLabelPhase",
-        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?°·×öÖä–′…"
-    },
-    {
         "fontId": "SauunaLabelLine",
         "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?°·×öÖä–′…"
     },
     {
         "fontId": "SauunaLabelStep",
-        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ Ö…"
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ Öö…"
     },
     {
         "fontId": "SauunaNumberLine",

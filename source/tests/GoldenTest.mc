@@ -207,6 +207,43 @@ module GoldenTest {
         return true;
     }
 
+    // A font of the Barlow set, as its resource: what Golden names the simulator's sizes by.
+    function font(id as Number) as ResourceId {
+        return Canvas.ids(Settings.BARLOW)[id];
+    }
+
+    function sameFonts(want as Array<ResourceId>, ids as Array<Number>, what as String) as Void {
+        Test.assertEqualMessage(ids.size(), want.size(), what);
+        for (var i = 0; i < ids.size(); i++) {
+            Test.assertMessage(font(ids[i]) == want[i], what + ", " + i);
+        }
+    }
+
+    // The large layout's other drawing, as the simulator's drawLargeNow and drawLargeStep draw it: the
+    // phase label, the badges, the step page's lines and frame, and each text's two cuts, the widest the
+    // larger may be and the fonts the simulator's sizes are.
+    (:test)
+    function theLargePagesAreDrawnAsInTheSimulator(logger as Test.Logger) as Boolean {
+        Test.assertEqualMessage(Screens.LARGE_PHASE_Y, Golden.LARGE_PHASE_Y, "the phase label's line");
+        Test.assertMessage(font(Screens.LARGE_PHASE_FONT) == Golden.LARGE_PHASE_FONT, "the phase label's font");
+        same(Golden.LARGE_NOW_BADGE, Screens.LARGE_NOW_BADGE, "page 1's badge");
+        same(Golden.LARGE_STEP_LINES, Screens.LARGE_STEP_LINES, "the step page's lines");
+        same(Golden.LARGE_FRAME, Screens.LARGE_FRAME, "the step page's frame");
+        same(Golden.LARGE_STEP_BADGE, Screens.LARGE_STEP_BADGE, "the step page's badge");
+        Test.assertMessage(font(Screens.LARGE_STEP_TIMER_FONT) == Golden.LARGE_STEP_TIMER_FONT, "the step page's timer");
+        var mosts = [[Screens.LARGE_TIMER_MOST, Golden.LARGE_TIMER_MOST], [Screens.LARGE_NAME_MOST, Golden.LARGE_NAME_MOST],
+            [Screens.LARGE_LINE_MOST, Golden.LARGE_LINE_MOST]] as Array<[Number, Number]>;
+        for (var i = 0; i < mosts.size(); i++) {
+            Test.assertEqualMessage(mosts[i][0], mosts[i][1], "the widest in the larger cut, " + i);
+            Test.assert(Screens.larger(mosts[i][1].toFloat(), mosts[i][0]));
+            Test.assert(!Screens.larger(mosts[i][1] + 0.5, mosts[i][0]));
+        }
+        sameFonts(Golden.LARGE_TIMER_FONTS, Screens.LARGE_TIMER_FONTS, "the timer's cuts");
+        sameFonts(Golden.LARGE_NAME_FONTS, Screens.LARGE_NAME_FONTS, "the name's cuts");
+        sameFonts(Golden.LARGE_LINE_FONTS, Screens.LARGE_LINE_FONTS, "the lines' cuts");
+        return true;
+    }
+
     (:test)
     function theHeatIconIsTheSimulators(logger as Test.Logger) as Boolean {
         same(Golden.HEAT_SIGN, Icons.HEAT_SIGN, "the heat icon's sign");
