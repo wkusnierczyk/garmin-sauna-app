@@ -93,8 +93,9 @@ module DemoTest {
     function aSessionPlaysTwentyTimesAsFast(logger as Test.Logger) as Boolean {
         Test.assertEqual(Inputs.pace(), 20);
         var ticker = new Ticker();
+        ticker.pace = Inputs.pace();
         ticker.restart(1000);
-        Test.assertEqualMessage(ticker.due(2000) * Inputs.pace(), 20, "what App.pass counts in a real second");
+        Test.assertEqualMessage(ticker.due(2000), 20, "what App.pass counts in a real second");
         // The longest program, Slow evening's 93 minutes, in under five.
         var longest = 0;
         for (var i = 0; i < BuiltIns.COUNT; i++) {
@@ -104,6 +105,46 @@ module DemoTest {
             }
         }
         Test.assertMessage(longest > 0 && longest / Inputs.pace() < 300, "the longest takes " + longest / Inputs.pace() + " s");
+        return true;
+    }
+
+    // And in steps of a second, not of twenty: the timer runs once for each of the session's seconds
+    // while one is under way, and once a second before and after it.
+    (:test)
+    function aSecondOfTheSessionTakesAFractionOfARealOne(logger as Test.Logger) as Boolean {
+        var ticker = new Ticker();
+        ticker.pace = Inputs.pace();
+        ticker.restart(0);
+        Test.assertEqual(ticker.due(49), 0);
+        Test.assertEqualMessage(ticker.due(50), 1, "a twentieth of a second is one of the session's");
+        Test.assertEqual(ticker.due(75), 0);
+        Test.assertEqual(ticker.due(100), 1);
+        Test.assertEqualMessage(ticker.due(1000), 18, "the rest of the real second");
+        Test.assertEqual(Ticker.every(false, true, Inputs.pace()), Ticker.FASTEST);
+        Test.assertEqualMessage(Ticker.every(true, true, Inputs.pace()), Ticker.FASTEST, "no faster while lively");
+        Test.assertEqualMessage(Ticker.every(false, false, Inputs.pace()), Ticker.CALM, "no session, no hurry");
+        return true;
+    }
+
+    // A warning that comes and goes within one real second, 20 of the session's, is still felt: App.pass
+    // asks for its vibration after each second, as here.
+    (:test)
+    function aWarningWithinOneRealSecondIsFelt(logger as Test.Logger) as Boolean {
+        var signals = new CountingSignals(), settings = new Settings();
+        settings.wear = Settings.WRIST;
+        settings.warnAt = Zones.WARN_CUSTOM;
+        settings.warnBpm = 110;
+        var flow = new Flow(settings, Zones.fromMax(Body.MOST), new Recorder(), signals);
+        FlowTest.press(flow, [Flow.START, Flow.START] as Array<Number>);
+        var rates = [100, 100, 100, 140, 140, 140, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90] as Array<Number>;
+        var on = false;
+        for (var i = 0; i < rates.size(); i++) {
+            flow.second(rates[i], 5000);
+            flow.pulse(5000);
+            on = on || flow.warning();
+        }
+        Test.assertMessage(on && !flow.warning(), "it came and went within the twenty seconds");
+        Test.assertEqual(signals.warnings, 1);
         return true;
     }
 

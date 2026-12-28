@@ -10,11 +10,6 @@ import Toybox.Lang;
 
 class App extends Application.AppBase {
 
-    // How often the app looks at the clock: once a second, or faster while the warning flashes or a
-    // banner is up (Flow.lively).
-    private const CALM = 1000;
-    private const LIVELY = 250;
-
     // Set once the wearer has read what the watch is rated for (Flow.NOTICE, NOTICE_MORE).
     private const NOTICED = "noticed";
 
@@ -35,8 +30,9 @@ class App extends Application.AppBase {
         _flow = flow;
         _sensors.start(settings.wear);
         Probe.start();
+        _ticker.pace = Inputs.pace();
         _ticker.restart(System.getTimer());
-        pace(CALM);
+        pace(Ticker.CALM);
         var launch = new Launch(method(:show), method(:leave));
         return [new SplashView(launch, new SplashTimer()), new SplashDelegate(launch)];
     }
@@ -123,15 +119,17 @@ class App extends Application.AppBase {
         var now = System.getTimer();
         pass(flow, now);
         flow.pulse(now);
-        pace(flow.lively(now) ? LIVELY : CALM);
+        pace(Ticker.every(flow.lively(now), flow.screen == Flow.RUNNING, _ticker.pace));
         WatchUi.requestUpdate();
     }
 
-    // The seconds gone by since the last look at the clock.
+    // The seconds gone by since the last look at the clock. The warning's vibration is asked for after
+    // each, so that one that comes and goes among them is felt (DemoTest).
     private function pass(flow as Flow, now as Number) as Void {
-        for (var n = _ticker.due(now) * Inputs.pace(); n > 0; n--) {
+        for (var n = _ticker.due(now); n > 0; n--) {
             var reading = _sensors.heartRate(now);
             flow.second(reading, now);
+            flow.pulse(now);
             Probe.second(flow, _sensors, reading);
         }
     }
@@ -163,7 +161,7 @@ class App extends Application.AppBase {
             _ticker.pause();
             Inputs.hold(true);
         }
-        pace(flow.lively(now) ? LIVELY : CALM);
+        pace(Ticker.every(flow.lively(now), flow.screen == Flow.RUNNING, _ticker.pace));
         WatchUi.requestUpdate();
     }
 

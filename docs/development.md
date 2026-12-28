@@ -74,7 +74,10 @@ takes no `EDITION` beside it; it works for `build`, `run`, `sideload`, `test` an
 - It plays 20 times as fast (`Inputs.pace`, the simulator's `DEMO_SPEED`): every real second counts
   for 20 of the session's, so the steps and the warning come 20 times as often, while what stays up
   for a while (the next step's banner, and the step page when it shows itself) keeps to real time, as
-  in the simulator.
+  in the simulator. During a session the one timer runs once for each of its seconds, every 50 ms
+  (`Ticker.every`; `Ticker.due` counts each real millisecond as 20 of the session's),
+  so each second is drawn, and the warning's vibration is asked for after every second, so that one
+  that comes and goes within a real second is still felt.
 - It records nothing and shows no rated-temperature notice: `Edition.records()` and `Edition.worn()`
   are Premium's in `source/Edition.mc` and the demo's own in `demo/source/`. Its `App.recorder` is
   `Recorder`, and `ActivityRecorder` is `(:nodemo)`.

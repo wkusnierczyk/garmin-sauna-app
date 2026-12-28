@@ -406,6 +406,8 @@ module FlowTest {
         Test.assertEqualMessage(ticker.due(43000), Ticker.MOST, "a long gap is caught up in parts");
         Test.assertEqual(ticker.due(43000), 10);
         Test.assertEqualMessage(ticker.due(-2147483648), 0, "the clock wrapped round");
+        Test.assertEqual(Ticker.every(false, true, 1), Ticker.CALM);
+        Test.assertEqualMessage(Ticker.every(true, true, 1), Ticker.LIVELY, "in real time, as it always was");
         return true;
     }
 
