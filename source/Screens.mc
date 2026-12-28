@@ -183,27 +183,34 @@ class Screens {
 
     // ---- before a session
 
+    // The program before it begins (design/design.md §5.1, The program screen): its name, its rounds
+    // and length, its timeline, and its steps three at a time, large. A red triangle under the timeline
+    // points at the centre of the first row's segment. The step's name says its kind, so the rows carry
+    // no dot or round; the detail shows only where it can show more than its first letters.
     private function drawProgram(flow as Flow) as Void {
         var p = flow.program;
         if (p == null) {
             return;
         }
         _c.centred(_c.fit(p.name, Canvas.LARGE, 300), 80, Canvas.LARGE, _p.text);
-        _c.centred(size(p.rounds, p.total), 116, Canvas.SMALL, _p.dim);
+        _c.centred(size(p.rounds, p.total), 118, Canvas.MEDIUM, _p.dim);
         drawPlan(p);
+        var seg = span(p, PLAN_X, PLAN_W, flow.scroll);
+        _c.triangle(seg[0] + seg[1] / 2, 176, 189, 8, _p.bad);
+        var left = 80, right = 374;
         for (var k = 0; k < Flow.STEP_ROWS && flow.scroll + k < p.steps.size(); k++) {
-            var st = p.steps[flow.scroll + k], y = 196 + k * 46;
-            _c.text(st.round.toString(), 84, y, Canvas.SMALL, _p.faint, Graphics.TEXT_JUSTIFY_CENTER);
-            _c.disc(104, y, 7, _p.kinds[st.kind]);
-            _c.left(st.label, 120, y, Canvas.MEDIUM, _p.text);
-            var after = 128 + _c.wide(st.label, Canvas.MEDIUM);
-            _c.left(short(st.detail, 306 - after), after, y + 2, Canvas.SMALL, _p.dim);
-            _c.right(Clock.brief(st.seconds), 366, y, Canvas.MEDIUM, _p.text);
+            var st = p.steps[flow.scroll + k], y = 226 + k * 54;
+            var length = Clock.brief(st.seconds), lengthWide = _c.wide(length, Canvas.LARGE);
+            var label = _c.fit(st.label, Canvas.LARGE, right - left - lengthWide - 16);
+            var labelWide = _c.wide(label, Canvas.LARGE);
+            _c.left(label, left, y, Canvas.LARGE, _p.text);
+            var room = right - left - labelWide - lengthWide - 28;
+            if (room >= 60) {
+                _c.left(short(st.detail, room), left + labelWide + 10, y + 3, Canvas.SMALL, _p.dim);
+            }
+            _c.right(length, right, y, Canvas.LARGE, _p.text);
         }
-        _c.scrollBar(p.steps.size() - Flow.STEP_ROWS + 1, flow.scroll);
-        _c.heart(157, 396, 20, _p.bad);
-        _c.left(rate(flow.heart) + " · " + say(flow.settings.wear == Settings.WRIST ? Rez.Strings.ByWrist : Rez.Strings.ByStrap),
-            175, 397, Canvas.SMALL, _p.dim);
+        _c.scrollBar(p.steps.size(), flow.scroll);
         _c.startHint(_p.kinds[Kinds.HEAT]);
     }
 
@@ -217,16 +224,35 @@ class Screens {
         return _c.fit(detail, Canvas.SMALL, most);
     }
 
-    // The whole program as one bar, each step as wide as it is long.
+    // The timeline: the whole program as one bar, from PLAN_X, PLAN_W wide, each step as wide as it
+    // is long, PLAN_GAP apart, and none narrower than PLAN_LEAST.
+    static const PLAN_X = 77.0;
+    static const PLAN_W = 300.0;
+    static const PLAN_GAP = 2;
+    static const PLAN_LEAST = 2.0;
+
     private function drawPlan(p as Program) as Void {
-        var gap = 2, room = 300 - gap * (p.steps.size() - 1), x = 77.0;
+        var room = PLAN_W - PLAN_GAP * (p.steps.size() - 1), x = PLAN_X;
         for (var i = 0; i < p.steps.size(); i++) {
-            var st = p.steps[i];
-            var w = room * st.seconds.toFloat() / p.total;
-            w = w < 2 ? 2.0 : w;
-            _c.box(x, 144, w, 12, st.kind == Kinds.REST ? Palette.faded(_p.kinds[st.kind], 0.45) : _p.kinds[st.kind]);
-            x += w + gap;
+            var st = p.steps[i], w = segment(p, room, i);
+            _c.box(x, 160, w, 12, st.kind == Kinds.REST ? Palette.faded(_p.kinds[st.kind], 0.45) : _p.kinds[st.kind]);
+            x += w + PLAN_GAP;
         }
+    }
+
+    // Where step i's segment lies on a timeline drawn from x, w wide: its left edge and its width, in
+    // units (the simulator's timelineSpan).
+    static function span(p as Program, x as Float, w as Float, i as Number) as [Float, Float] {
+        var room = w - PLAN_GAP * (p.steps.size() - 1), at = x;
+        for (var k = 0; k < i; k++) {
+            at += segment(p, room, k) + PLAN_GAP;
+        }
+        return [at, segment(p, room, i)];
+    }
+
+    private static function segment(p as Program, room as Float, i as Number) as Float {
+        var w = room * p.steps[i].seconds.toFloat() / p.total;
+        return w < PLAN_LEAST ? PLAN_LEAST : w;
     }
 
     private function rate(heart as HeartRate) as String {
