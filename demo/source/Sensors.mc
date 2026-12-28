@@ -2,8 +2,9 @@ import Toybox.Lang;
 
 
 // Sauna Demo's sensors, in the place of source/Sensors.mc, which is (:nodemo): it reads none, and
-// asks for no permission to (manifest-demo.xml). The heart rate and the watch's temperature are
-// Body's, through Inputs, and the zones are the made-up person's, not the wearer's.
+// asks for no permission to (manifest-demo.xml). The heart rate is Body's, through Inputs, and the
+// zones are the made-up person's, not the wearer's. It has no temperature: only the recording and the
+// development build's probe read one, and the demo has neither.
 class Sensors {
 
     function initialize() {
@@ -21,7 +22,7 @@ class Sensors {
     }
 
     function temperature(now as Number) as Float? {
-        return Inputs.load().temperature;
+        return null;
     }
 
     // The person's zones, as Garmin Connect would give them for a maximum of 175, the simulator's.
