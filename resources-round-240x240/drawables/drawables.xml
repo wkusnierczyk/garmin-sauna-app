@@ -1,0 +1,14 @@
+<resources>
+
+    <!-- The Sauuna logo for dark grounds, shown alone when the app starts (design/design.md §5.1):
+         design/logo/sauuna-logo-on-dark.svg at 0.62 of this screen's width, 149 x 70, on black,
+         in the 64-colour MIP palette's text and heat (resources-mip/palette), each channel at the
+         nearest of the screen's four levels, so nothing is left to dither.
+
+         Copyright 2026 Wacław Kuśnierczyk. All rights reserved: the logo is under neither the
+         repository's MIT licence nor the fonts' SIL Open Font License (docs/graphics.md).
+
+         Written by make logo (tools/logo.py); make check-logo holds it to the SVG. -->
+    <bitmap id="Logo" filename="logo-mip.png" dithering="none" compress="true" />
+
+</resources>

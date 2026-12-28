@@ -16,6 +16,7 @@ make export EDITION=lite         # the store bundle, export/SaunaApp-<version>.i
 make beta                        # the development build's store beta, export/SaunaBeta-<X.Y.Z.N>-beta.iq
 make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
+make logo                        # the logo's bitmaps, from design/logo/ (Pillow, rsvg-convert)
 make screens                     # every screen, the store gallery and hero, the site's pictures (Docker, uv)
 make check                       # the consistency checks that need only Python
 make check-store                 # nothing of the development build is in a store build
@@ -64,7 +65,8 @@ Premium-only file.
 
 | File | What it does |
 |:--|:--|
-| `source/App.mc` | the app: the one timer, the sensors, and the buttons handed to the flow |
+| `source/App.mc` | the app: its timer, the sensors, and the buttons handed to the flow |
+| `source/Splash.mc` | the logo when the app starts, before the flow's first screen: its buttons, and a timer of its own, a one-shot of 3 s, stopped when the logo hides |
 | `source/Flow.mc` | which screen is shown, and what each button does there |
 | `source/utils/Session.mc` | a session as it runs: steps or phases, laps, time per kind and zone, the warning |
 | `source/utils/HeartRate.mc` | the heart rate between the sensor and the screen |

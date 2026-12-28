@@ -27,6 +27,9 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 - A Font setting, in both editions: the app's screens in Sauuna, a typeface made for reading a watch
   through fog, by default, or in Barlow (Barlow Semi Condensed and Inconsolata). About and the store
   descriptions credit Sauuna beside the other two.
+- The Sauuna logo when the app starts: alone, on black, its wordmark centred and the steam above it, for
+  3 s, then the mode list. START goes past it at once and BACK leaves the app. On a 64-colour MIP
+  screen it is drawn in the app's MIP colours.
 - Before the first session on the wrist, the temperature Garmin rates the watch for.
 - The launcher icon and the store cover: the three steam waves of the Sauuna logo, in the heat
   orange, on no ground for the icon and on black for the cover. The development build's launcher icon, and so Sauna Beta's, is the inverse: black

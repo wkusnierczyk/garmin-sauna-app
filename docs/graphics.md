@@ -101,6 +101,52 @@ Each supported product is mapped to the icon its device asks for:
 | fr255m              | 40 x 40 |
 | fr955               | 40 x 40 |
 
+## The logo when the app starts
+
+The app opens on the Sauuna logo for dark grounds, alone, on black, for 3 s, then shows the mode list.
+The wordmark is centred on the screen and the steam sits above it, since the steam weighs little and the
+whole logo centred would sit low (`design/design.md` §5.1; `source/Splash.mc`). Its source is
+`design/logo/sauuna-logo-on-dark.svg`, the wordmark stroked in `#efe9e2` and the steam filled in
+`#f2803f`, copied from the typeface project (wkusnierczyk/sauuna, `logo/`). `make logo`
+(`tools/logo.py`) draws the SVG's whole viewBox at 0.62 of each target screen's width
+(`resources/fonts/resolutions.json`), on black, into `resources-round-<W>x<H>/drawables/`, which the
+compiler picks by the product's device family, as it picks the fonts:
+
+| Screen | Bitmap | Drawn |
+|:--|:--|:--|
+| 240 x 240 | `logo-mip.png`, 149 x 70 | for a 64-colour MIP screen |
+| 260 x 260 | `logo-mip.png`, 161 x 75 | for a 64-colour MIP screen |
+| 280 x 280 | `logo-mip.png`, 174 x 81 | for a 64-colour MIP screen |
+| 360 x 360 | `logo.png`, 223 x 104 | in the SVG's colours |
+| 390 x 390 | `logo.png`, 242 x 113 | in the SVG's colours |
+| 416 x 416 | `logo.png`, 258 x 121 | in the SVG's colours |
+| 454 x 454 | `logo.png`, 281 x 131 | in the SVG's colours |
+| 466 x 466 | `logo.png`, 289 x 135 | in the SVG's colours |
+
+A MIP screen's logo is drawn as the rest of the app is drawn there: the ink in the MIP palette's text
+and the steam in its heat (`resources-mip/palette`, white and `#FF5500`), then each channel put to the
+nearest of the screen's four levels, so that the compiler has nothing left to dither. Which drawing a
+size gets is its products' kind of screen, from the device definitions; every product of a family is
+one kind, or `make logo` refuses to write. The file's name says which it is, so that a check without the
+definitions knows what to hold it to. The bitmaps are compressed (`compress="true"`, lossless), which
+takes about 26 KB off the epix Pro (Gen 2) 47 mm's build, and the app loads one only while the logo
+shows.
+
+`make check-logo` (Pillow and `rsvg-convert`, in `GRAPHICS_PYTHON`, as for the icons; CI runs it)
+redraws every bitmap and compares pixels, holds each `drawables.xml` to what `make logo` writes, every
+target to its folder, and the watch simulator's copy of the logo (`LOGO` in
+`design/simulations/watch.html`) to the SVG. `make logo` also writes, and `make check-logo` holds, the
+watch's `TEXT_MIDDLE` (`source/Splash.mc`): the middle of the simulator's `LOGO_TEXT`, the wordmark's ink
+in the viewBox, below the logo's top in widths of the logo, which the watch puts on the screen's centre,
+to the nearest pixel. Where the device definitions are present it also holds
+each size to its products' kind of screen, as `make check-mip` does in CI.
+
+**The logo is not under the repository's licence.** Copyright 2026 Wacław Kuśnierczyk, all rights
+reserved: `design/logo/` and the bitmaps drawn from it are under neither the MIT licence nor the fonts'
+SIL Open Font License. Each `drawables.xml` beside a bitmap says so too.
+
+`make screens` does not capture it: the capture build poses the app's screens, and the logo is not one.
+
 ## Screens
 
 `docs/images/screens-amoled.png` and `screens-mip.png` show every screen on the epix Pro (Gen 2) 47 mm and
