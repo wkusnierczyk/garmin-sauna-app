@@ -2,8 +2,9 @@
 """Check a release tag against the repository, and print that release's notes.
 
 Copied from the watch faces'. It knows the editions that are released: Lite, from
-manifest.xml, and Premium, from manifest-premium.xml, each with its
-store/<edition>/ texts. Premium is released once store/premium/ exists. Every
+manifest.xml, Premium, from manifest-premium.xml, and Sauna Demo, an app of its own
+(#53), from manifest-demo.xml, each with its store/<edition>/ texts. Premium is
+released once store/premium/ exists, the demo once store/demo/ does. Every
 release carries a bundle of each, at its own manifest's version. The development build (manifest-dev.xml) is never released
 and never gets an entry.
 
@@ -78,10 +79,13 @@ import sys
 MANIFESTS = {'lite': 'manifest.xml'}
 if os.path.isdir(os.path.join('store', 'premium')):
     MANIFESTS['premium'] = 'manifest-premium.xml'
+# Sauna Demo, made by make export DEMO=1, released once store/demo exists, as it does from 0.1.0.
+if os.path.isdir(os.path.join('store', 'demo')):
+    MANIFESTS['demo'] = 'manifest-demo.xml'
 # Edition to the name its bundle starts with: APP in the Makefile, which names the
 # bundle <app>-<version>.iq.
-APPS = {'lite': 'SaunaApp', 'premium': 'SaunaAppPremium'}
-NAMES = {'lite': 'Lite', 'premium': 'Premium'}
+APPS = {'lite': 'SaunaApp', 'premium': 'SaunaAppPremium', 'demo': 'SaunaDemo'}
+NAMES = {'lite': 'Lite', 'premium': 'Premium', 'demo': 'Sauna Demo'}
 CHANGELOG = 'CHANGELOG.md'
 # The store's texts, one directory per edition.
 STORE = 'store'

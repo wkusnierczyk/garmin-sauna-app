@@ -337,8 +337,9 @@ class ReleaseNotes(unittest.TestCase):
         # Against the real tree: every edition the script releases has its manifest, the
         # Makefile's app name for it, and is never the development build.
         manifests, apps, names = editions()
-        # Lite first and always, Premium once store/premium exists; never the development build.
-        self.assertIn(list(manifests), (['lite'], ['lite', 'premium']))
+        # Lite first and always, Premium once store/premium exists, Sauna Demo once store/demo
+        # does; never the development build.
+        self.assertIn(list(manifests), (['lite'], ['lite', 'premium'], ['lite', 'premium', 'demo']))
         self.assertLessEqual(set(manifests), set(apps))
         self.assertEqual(set(apps), set(names))
         self.assertNotIn('dev', manifests)
@@ -347,8 +348,9 @@ class ReleaseNotes(unittest.TestCase):
             makefile = handle.read()
         for edition, manifest in manifests.items():
             self.assertTrue(os.path.isfile(os.path.join(ROOT, manifest)), manifest)
-            self.assertIn(f'ifeq ($(EDITION),{edition})\n  MANIFEST := {manifest}\n'
-                          f'  APP := {apps[edition]}\n', makefile)
+            # Sauna Demo is DEMO=1, which makes EDITION demo.
+            opening = ('  override EDITION := demo\n' if edition == 'demo' else f'ifeq ($(EDITION),{edition})\n')
+            self.assertIn(f'{opening}  MANIFEST := {manifest}\n  APP := {apps[edition]}\n', makefile)
 
     def test_the_workflow_carries_every_bundle(self):
         # release.yml uploads and attaches the bundles by a glob: every released
