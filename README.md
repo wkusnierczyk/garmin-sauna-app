@@ -12,9 +12,9 @@ turns the recorded sessions into history, statistics, programs and insights.
 
 ![Sauna on five epix Pro watches: Tracker or Program, a program, a step under way, paused, and the summary](store/lite/graphics/SaunaHero-small.png)
 
-**Status: the watch app is being built.** *Sauna Demo* is uploaded to the Connect IQ store and
-awaits Garmin's approval ([its listing](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50));
-*Sauna* and *Sauna Premium* are not listed yet, and there is no companion.
+**Status: the watch app is being built.** *Sauna Demo* is in the Connect IQ store
+([its listing](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50)); *Sauna* and
+*Sauna Premium* are not listed yet, and there is no companion.
 
 ![The watch app's screens on an epix Pro](docs/images/screens-amoled.png)
 
@@ -40,9 +40,10 @@ The app's page, [`docs/index.html`](docs/index.html), will be served at
 - **Two editions.** *Sauna* is free: four settings, five programs, and nothing recorded, the session
   ending on its summary. *Sauna Premium* opens every setting and all ten programs, and records the
   session as a Garmin activity, with a lap for every phase and the time in heat, cold and rest.
-- **A demo to try at home.** *Sauna Demo*, a free app of its own, shows Sauna Premium's screens,
-  settings and ten programs on a made-up person, 20 times faster than real time, so a program passes
-  in a few minutes. It reads no sensors, asks for no permissions and records nothing.
+- **A demo to try at home.**
+  [*Sauna Demo*](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50), a free app of
+  its own, shows Sauna Premium's screens, settings and ten programs on a made-up person, 20 times
+  faster than real time, so a program passes in a few minutes. It reads no sensors, asks for no permissions and records nothing.
 - **On the wrist or off it.** Worn in the sauna, with a warning about the watch's rated temperature,
   or left outside with a chest strap.
 - **A companion** for session history, a program library and builder, sharing, and AI insights. It is
