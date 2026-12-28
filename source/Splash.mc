@@ -98,8 +98,12 @@ class SplashView extends WatchUi.View {
         }
     }
 
-    // SHOWN ms have gone by.
+    // SHOWN ms have gone by. A turn that comes once the view has hidden, its timer stopped, opens
+    // nothing: the view does not count on the timer never firing late.
     function onTimer() as Void {
+        if (!_timing) {
+            return;
+        }
         stop();
         _launch.open();
     }

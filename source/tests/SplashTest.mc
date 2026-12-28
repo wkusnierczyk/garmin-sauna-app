@@ -170,8 +170,8 @@ module SplashTest {
         return true;
     }
 
-    // Gone before its time, the view stops its timer and lets the bitmap go: the time running out
-    // afterwards opens nothing.
+    // Gone before its time, the view stops its timer and lets the bitmap go: a turn of the timer
+    // afterwards opens nothing, whether the timer keeps it or the view is called anyway.
     (:test)
     function hidingStopsTheTimer(logger as Test.Logger) as Boolean {
         var log = new SplashLog(), timer = new RecordingTimer(), view = new SplashView(log.launch, timer);
@@ -181,6 +181,8 @@ module SplashTest {
         Test.assert(!timer.running);
         Test.assert(!view.loaded() && !view.timing());
         timer.runOut();
+        Test.assertEqual(log.shown, 0);
+        view.onTimer();
         Test.assertEqual(log.shown, 0);
         return true;
     }
