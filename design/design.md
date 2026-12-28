@@ -1,8 +1,8 @@
 # Sauna App. Design
 
 Status: Draft  
-Version: 0.3  
-Date: 2026-12-18  
+Version: 0.4  
+Date: 2026-12-28  
 Owner: Wacek  
 Repository: https://github.com/wkusnierczyk/garmin-sauna-app  
 Process: the Garmin playbook (wkusnierczyk/garmin-playbook), as adapted in [§20](#20-repository-build-and-release)  
@@ -14,6 +14,8 @@ The product's name is "Sauna" for Lite, the free edition, and "Sauna Premium" fo
 Version 0.2 brings the design in line with the playbook, which grew out of the watch faces after 0.1 was written: on-watch settings (§8), storage limits measured on a watch (§12.4), devices and display types (§5.9), fonts (§5.7), testing against the simulator (§19), the privacy statement for the store (§17.5), and a new §20 on the repository, build and release, which renumbers the former §20 to §22 as §21 to §23. It also adds BLE beacons in sauna rooms as a later boundary source (§5.6).
 
 Version 0.3 adds the two editions, as the owner decided them on 2026-12-18 (§20.2, §21): Lite, free, fixes most settings and records no activity; Premium opens the settings and records the session as a Garmin activity (§5.1, §5.5, §8, §13.1).
+
+Version 0.4 makes a large running screen the default, for a fogged glass and eyes without glasses, with the former screen kept as the packed layout (§5.4, the `layout` setting in §8).
 
 ## Contents
 
@@ -160,26 +162,46 @@ START and BACK act only when their key is down or has just been let go. The syst
 |---|---|---|---|---|
 | Lists | Select | Back | Previous (hold: settings) | Next |
 | Program detail | Begin | Programs | Scroll steps | Scroll steps |
-| Running | Pause | Lap: next phase (Tracker), skip step (Program) | Data page | Data page |
+| Running | Pause | Lap: next phase (Tracker), skip step (Program) | Previous page | Next page |
 | Paused | Select | Resume (not after Complete) | Previous | Next |
 | Summary | Done | Done | | |
 
-Lists wrap around at both ends.
+Lists, and the running screen's pages, wrap around at both ends.
 
 ### 5.3 Modes
 
 - **Tracker.** Phases cycle Sauna, Cold, Rest. BACK marks a phase change and records a lap. There is no planned length. A phase left in its first second leaves no lap, so a second press skips one.
-- **Program.** Steps advance automatically at their planned length, with a vibration and a banner naming the next step. BACK skips to the next step early. Plan adaptation (stretching or shortening a step from heart rate) is designed later.
+- **Program.** Steps advance automatically at their planned length, with a vibration and the next step shown: its page in the large layout, a banner in the packed one (§5.4). BACK skips to the next step early. Plan adaptation (stretching or shortening a step from heart rate) is designed later.
 
 ### 5.4 Running screen
 
-From the top: phase label in the phase colour (heat orange, cold blue, rest grey), step detail or lap number, the large timer, round and step counter (Program) or session total (Tracker), the heart rate block, and the next step.
+In the sauna the watch glass fogs, people do not wear glasses, and text the size of a label cannot be read. So the running screen has two layouts, chosen with the `layout` setting (§8):
+
+- **Large**, the default: few things on a page, each of them large, over three pages.
+- **Packed**: everything on one page, plus the session totals, for those who see the small text well or want it all at a glance.
+
+UP and DOWN step through the pages in either layout, and the page dots on the left show where you are. Sizes below are shares of the screen's height.
+
+#### 5.4.1 Large layout
+
+1. **Timer and heart rate**, one above the other at the same size, about 0.26 each, because the heart rate matters as much as the time. Above them the phase label in the phase colour (about 0.07), replaced by the warning pill while a warning is on (§7.1); below the heart rate the zone badge. The heart rate keeps the packed block's rule: a box sized for the heart and three digits is centred once and the digits are right-aligned in it, so they never move.
+2. **The step**: the phase label in the phase colour (about 0.13); the step detail (Program) or lap number (Tracker); the round, "Round 2 of 3" (Program), or the session total (Tracker); and the next step. These lines are about 0.08 and shrink to about 0.066 before they are cut short. The timer sits small at the bottom (about 0.075). While a warning is on, its badge sits above the step (§7.1), so the automatic page never hides it.
+3. **Session totals**, as in the packed layout.
+
+**The step page shows itself.** At the start of a session and at every step or phase change the watch vibrates and page 2 shows for 6 s, framed by a thin ring in the step colour, then the page that was showing comes back. It takes the place of the banner, which says the same in smaller type. A press of UP or DOWN during those seconds takes over: the page stays where the press puts it. The 6 s are counted in real time, also while paused. Nobody has to press a button with wet fingers to learn what comes next.
+
+#### 5.4.2 Packed layout
+
+From the top: phase label in the phase colour (heat orange, cold blue, rest grey), step detail or lap number, the large timer, round and step counter (Program) or session total (Tracker), the heart rate block, and the next step. The second page is the session totals. A step change shows a banner naming the next step.
+
+#### 5.4.3 Both layouts
 
 - **Timer:** remaining time in Program, elapsed phase time in Tracker. Its figures are of one width, so digits never shift.
 - **Ring:** the outer ring is the step's progress, coloured by heart rate zone over time (§6.4). In Program one turn is the planned step. In Tracker one turn is a reference length (heat 15 min, cold 3 min, rest 15 min) until the phase runs over, then the ring rescales to the elapsed time.
-- **Heart rate block:** heart icon, value and zone badge ("Z4"), all in the zone colour. The block is a fixed-width box, sized for three digits and the badge, centred once. Content is right-aligned in it, so only the heart icon moves when the value gains a digit. The badge slot is reserved below zone 1.
-- **Not recording** (Premium): where the watch refuses to start the recording, "NOT RECORDING" replaces the step detail line. Lite starts no recording, so it never shows it.
-- **Second data page (UP or DOWN):** session totals for total time, heat, cold, rest and max heart rate. No zone strip here, because it collides with the ring.
+- **Heart rate block (packed):** heart icon, value and zone badge ("Z4"), all in the zone colour. The block is a fixed-width box, sized for three digits and the badge, centred once. Content is right-aligned in it, so only the heart icon moves when the value gains a digit. The badge slot is reserved below zone 1.
+- **Not recording** (Premium): where the watch refuses to start the recording, "NOT RECORDING" replaces the step detail line; in the large layout it shows on the step page there, and on page 1 in the phase label's place, where a heart rate warning's badge takes precedence. Lite starts no recording, so it never shows it.
+- **Session totals page:** total time, heat, cold, rest and max heart rate. No zone strip here, because it collides with the ring.
+- **Warnings** (§7.1) flash the whole screen on every page; where the badge sits depends on the layout and page.
 
 ### 5.5 Summary
 
@@ -232,6 +254,7 @@ The fonts follow the playbook's pipeline (`reference/fonts.md`): a typeface from
 - **Licence.** Only typefaces under the OFL or similar. The simulator draws Sauuna from its WOFF2, embedded, and stands in for Barlow with Barlow Semi Condensed (OFL) and Ubuntu Mono (Ubuntu Font Licence), whose glyphs are as wide as Inconsolata's (`docs/fonts.md`). A Reserved Font Name means renaming the bitmaps, which are a converted, so modified, version (OFL FAQ 1.21, 5.3). Sauuna's bitmaps keep the name Sauuna: Sauuna's copyright holder, the app's owner, allows it for this app (owner, 2026-12-27, #33), and `docs/fonts.md` says so beside them.
 - **Credit.** An OFL font is credited last in the store description, and on the About page: all three typefaces, whichever is set.
 - **Glyphs.** Every glyph the app draws must be in both sets' charsets: the degree sign, `ö` of löyly and the `·` separator are easy to forget. Sauuna 0.1.0 has 89 characters (`A`–`Z`, `a`–`z`, `Ä Ö Ü ä ö ü`, the figures and 20 marks): no `ß`, `&`, `@` or other accents, so the app's strings keep to them.
+- **Sizes.** The large running screen (§5.4.1) needs larger cuts of the fonts, in both sets: digits at about 0.26 of the screen height, labels at about 0.066, 0.07, 0.08 and 0.13, and the small timer at about 0.075.
 
 ### 5.8 Built-in programs on the watch
 
@@ -301,7 +324,7 @@ Each stretch of the ring takes the colour of the displayed zone at that time. A 
 | Custom (Premium) | A bpm value the user enters |
 
 - **On** when the fast estimate reaches the threshold. **Off** when it falls 2 bpm below.
-- While on: vibration every 2.5 s, the screen flashes red at 2 Hz (under the 3 flashes per second photosensitivity limit), and a "HIGH HEART RATE" badge replaces the step detail line.
+- While on: vibration every 2.5 s, the screen flashes red at 2 Hz (under the 3 flashes per second photosensitivity limit), and a "HIGH HEART RATE" badge shows: in the packed layout in place of the step detail line, in the large layout in place of the phase label on page 1 and above the step on page 2 (§5.4). On the session totals page the flash and the vibration carry it.
 - The summary shows how many times the warning fired and for how long, and Premium records it in the activity.
 
 ### 7.2 Other alerts
@@ -316,11 +339,12 @@ Alerts state what was measured. They do not tell the user what to do medically. 
 
 Edited in the Garmin Connect phone app, defined in `settings.xml` and `properties.xml`, read at start and in `onSettingsChanged()`. These settings work in every deployment mode.
 
-Lite fixes most of them and Premium opens them (owner, 2026-12-18, §20.2). Lite keeps what decides whether the readings are right and whether the watch is safe; every other setting has its default in Lite, fixed, and is in neither Lite's phone settings nor its menu on the watch.
+Lite fixes most of them and Premium opens them (owner, 2026-12-18, §20.2). Lite keeps what decides whether the readings are right and whether the watch is safe, and the two display settings, Running screen (§5.4) and Font (§5.7); every other setting has its default in Lite, fixed, and is in neither Lite's phone settings nor its menu on the watch.
 
 | Key | Values | Default | Lite | Premium |
 |---|---|---|---|---|
 | wear | wrist, strap | wrist | setting | setting |
+| layout | large, packed (the running screen, §5.4) | large | setting | setting |
 | zoneSource | watch zones, custom | watch zones | fixed: watch zones | setting |
 | maxHr | number (custom zones only) | from user profile | fixed: from user profile | setting |
 | warnAt | off, z5, max, custom | z5 | setting: off, z5, max | setting |
@@ -335,11 +359,11 @@ Lite fixes most of them and Premium opens them (owner, 2026-12-18, §20.2). Lite
 
 Programs are not edited here. A program is a list of structured steps, and the settings UI is not built for editing lists of objects.
 
-**Every setting is also changeable on the watch** (the playbook's rule, never optional): a sideloaded app gets no phone settings at all. Holding UP in the app's lists (`onMenu`, §5.2) opens a `Menu2` with one item per setting of the edition, the current value as its sub-label, and select stepping to the next value. Lite's menu is Watch, Warn at, Font and About; Premium's has every setting above, then Programs and About. The menu's value lists sit next to each other in the code and follow `settings.xml`'s order. A new setting extends the menu in the same change. Number settings (`maxHr`, `warnBpm`, `defaultSaunaTemp`) step through a list of values on the watch; `builtins` is a submenu with one toggle per program; `pairingCode` is shown, not edited.
+**Every setting is also changeable on the watch** (the playbook's rule, never optional): a sideloaded app gets no phone settings at all. Holding UP in the app's lists (`onMenu`, §5.2) opens a `Menu2` with one item per setting of the edition, the current value as its sub-label, and select stepping to the next value. Lite's menu is Watch, Running screen, Warn at, Font and About; Premium's has every setting above, then Programs and About. The menu's value lists sit next to each other in the code and follow `settings.xml`'s order. A new setting extends the menu in the same change. Number settings (`maxHr`, `warnBpm`, `defaultSaunaTemp`) step through a list of values on the watch; `builtins` is a submenu with one toggle per program; `pairingCode` is shown, not edited.
 
 - **Read with care.** Every property has a default and is read through `PropertyUtils`. `Properties.getValue` on an undeclared key raises an exception a `catch` handles, but with no property table at all (no `properties.xml`, or one declaring nothing) it ends the app with an error no `catch` stops. The table's `settingsSchema` marker keeps it from ever being empty.
 - **A property set on the watch is saved at `onStop()`**, not at `setValue()`. If a background service (§12.4) must see a setting changed on the watch while the app runs, mirror it into `Application.Storage` at once.
-- `onSettingsChanged()` re-runs everything derived from settings: zone cutoffs, the warning level, the zone strip.
+- `onSettingsChanged()` re-runs everything derived from settings: zone cutoffs, the warning level, the zone strip, and the running screen's layout. A change of layout during a session starts again on page 1, since the layouts' pages differ, and ends an automatic step page.
 - **A program no longer listed is closed.** When a change takes a program off the list (Premium's Programs, from the phone or the watch, or the development build's edition switch) while it is open, its detail, or the rated-temperature notice before it starts (§18), goes back to the program list, at its top: START never begins a program the list does not show. A program still listed stays open, and the list's selection stays on it.
 - **A value Lite does not offer is its default.** The development build switches between the editions on one set of properties, so its Lite can find a `warnAt` of custom: it reads it as zone 5, as it would any value out of range.
 
@@ -529,6 +553,8 @@ One adaptive layout, not separate mobile and desktop sites.
 
 The web app shares the watch's vocabulary: the same zone colours, heat orange and cold blue, monospaced numbers, and the zone strip. A session on the web reads like a larger version of what the watch showed.
 
+**The logo** is the Sauuna wordmark, the default logo of the app's typeface project (wkusnierczyk/sauuna, `logo/`), copied into `design/logo/` as SVG and PNG. It is used by the companion web app, the store listing and, cut down to fit, the launcher icon. Colour variants are made in the typeface project as they are needed and copied here.
+
 ## 15. AI insights and suggestions
 
 ### 15.1 Pipeline
@@ -657,7 +683,7 @@ The playbook lays out Lite and Premium from the first commit, even with Premium 
 | The rated-temperature notice (§18), the heart rate warning (§7.1) | yes | yes |
 | Built-in programs | the first five, fixed | all ten; which are listed, up to eight |
 | Recorded as a Garmin activity (§13.1) | no: the session ends on the summary, on the watch only | yes |
-| Settings (§8) | Watch; Warn at, without a level of your own; Font | all of them |
+| Settings (§8) | Watch; Running screen; Warn at, without a level of your own; Font | all of them |
 | Planned | the temperature guard (§18) | the temperature guard; the companion and sync, insights, sharing programs |
 
 The price is the store listing's, not the app's. Selling needs the owner's Garmin merchant account, which is active.
