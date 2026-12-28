@@ -47,8 +47,9 @@ class Flow {
     static const BANNER = 2200;
     static const BUZZ = 2500;
 
-    // How many steps the program's detail shows at once.
-    static const STEP_ROWS = 4;
+    // How many steps the program's detail shows at once. Its list scrolls until the last step is the
+    // first row (design/design.md §5.1, The program screen).
+    static const STEP_ROWS = 3;
 
     var screen as Number = MODES;
     var settings as Settings;
@@ -300,7 +301,7 @@ class Flow {
         } else if (button == UP) {
             scroll = scroll > 0 ? scroll - 1 : 0;
         } else if (button == DOWN) {
-            scroll = scroll < p.steps.size() - STEP_ROWS ? scroll + 1 : scroll;
+            scroll = scroll < p.steps.size() - 1 ? scroll + 1 : scroll;
         } else {
             start(p, now);
         }

@@ -118,9 +118,33 @@ module FlowTest {
         for (var i = 0; i < 20; i++) {
             press(flow, [Flow.DOWN] as Array<Number>);
         }
-        Test.assertEqual(flow.scroll, 11 - Flow.STEP_ROWS);
+        Test.assertEqual(flow.scroll, 10);
         press(flow, [Flow.UP, Flow.BACK] as Array<Number>);
         Test.assertEqual(flow.screen, Flow.PROGRAMS);
+        return true;
+    }
+
+    // DOWN scrolls a step at a time until the last step is the first row, and no further; UP back
+    // to the first step (design/design.md §5.1, The program screen).
+    (:test)
+    function theLastStepCanBeTheFirstRow(logger as Test.Logger) as Boolean {
+        var flow = made(new Recorder(), new Signals());
+        press(flow, [Flow.DOWN, Flow.START, Flow.START] as Array<Number>);
+        var program = flow.program;
+        Test.assert(program != null);
+        var last = (program as Program).steps.size() - 1;
+        Test.assert(last >= Flow.STEP_ROWS);
+        for (var i = 1; i <= last; i++) {
+            press(flow, [Flow.DOWN] as Array<Number>);
+            Test.assertEqualMessage(flow.scroll, i, "DOWN moves one step");
+        }
+        press(flow, [Flow.DOWN] as Array<Number>);
+        Test.assertEqualMessage(flow.scroll, last, "the last step stays the first row");
+        for (var i = 0; i <= last; i++) {
+            press(flow, [Flow.UP] as Array<Number>);
+        }
+        Test.assertEqualMessage(flow.scroll, 0, "UP stops at the first step");
+        Test.assertEqual(flow.screen, Flow.PROGRAM);
         return true;
     }
 
