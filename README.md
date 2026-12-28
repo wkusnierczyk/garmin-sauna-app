@@ -40,9 +40,10 @@ The app's page, [`docs/index.html`](docs/index.html), will be served at
 - **Two editions.** *Sauna* is free: four settings, five programs, and nothing recorded, the session
   ending on its summary. *Sauna Premium* opens every setting and all ten programs, and records the
   session as a Garmin activity, with a lap for every phase and the time in heat, cold and rest.
-- **A demo to try at home.** *Sauna Demo*, a free app of its own, shows Sauna Premium's screens,
-  settings and ten programs on a made-up person, 20 times faster than real time, so a program passes
-  in a few minutes. It reads no sensors, asks for no permissions and records nothing.
+- **A demo to try at home.**
+  [*Sauna Demo*](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50), a free app of
+  its own, shows Sauna Premium's screens, settings and ten programs on a made-up person, 20 times
+  faster than real time, so a program passes in a few minutes. It reads no sensors, asks for no permissions and records nothing.
 - **On the wrist or off it.** Worn in the sauna, with a warning about the watch's rated temperature,
   or left outside with a chest strap.
 - **A companion** for session history, a program library and builder, sharing, and AI insights. It is
