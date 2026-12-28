@@ -146,6 +146,8 @@ Watch face ─START─► Activity list ─START on Sauna─► Mode list
                                      Watch face
 ```
 
+**The logo when the app starts** (owner, 2026-12-28, #46): the Sauuna logo for dark grounds alone, centred, about 0.62 of the screen wide, for 3 s, then the mode list. START goes past it at once; BACK leaves the app. The logo is the owner's (wkusnierczyk/sauuna, `logo/`, all rights reserved), not under the fonts' licence.
+
 Before the first session with the watch on the wrist, START shows what the watch is rated for (§18) instead of starting; START again begins.
 
 **The program screen** (Program detail; owner, 2026-12-27, #44) shows the program's name, its rounds and length, its timeline, and its steps three at a time, large: each step's name, its detail where there is room (a detail too long keeps its first part whole, "85°C" of "85°C · Finnish", before it is cut short), and its length. The name says the step's kind, so the rows carry no coloured dot and no round number. A red triangle under the timeline points at the centre of the segment of the step in the first row (the owner's pick over a bar). The subtitle is large enough to read, the timeline sits close above the rows, and the rows are spaced tightly. UP and DOWN scroll a step at a time, down until the last step is the first row, just under the timeline. No heart rate on this screen. The timeline gives every step at least 2 units, which a program of many very short steps would push past the timeline's right end: none of the built-in programs comes close (the shortest segment is 3 units), and programs of the user's own come later (§12.2).
