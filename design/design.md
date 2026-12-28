@@ -199,7 +199,7 @@ From the top: phase label in the phase colour (heat orange, cold blue, rest grey
 - **Timer:** remaining time in Program, elapsed phase time in Tracker. Its figures are of one width, so digits never shift.
 - **Ring:** the outer ring is the step's progress, coloured by heart rate zone over time (§6.4). In Program one turn is the planned step. In Tracker one turn is a reference length (heat 15 min, cold 3 min, rest 15 min) until the phase runs over, then the ring rescales to the elapsed time.
 - **Heart rate block (packed):** heart icon, value and zone badge ("Z4"), all in the zone colour. The block is a fixed-width box, sized for three digits and the badge, centred once. Content is right-aligned in it, so only the heart icon moves when the value gains a digit. The badge slot is reserved below zone 1.
-- **Not recording** (Premium): where the watch refuses to start the recording, "NOT RECORDING" replaces the step detail line, on the step page in the large layout. Lite starts no recording, so it never shows it.
+- **Not recording** (Premium): where the watch refuses to start the recording, "NOT RECORDING" replaces the step detail line; in the large layout it shows on the step page there, and on page 1 in the phase label's place, where a heart rate warning's badge takes precedence. Lite starts no recording, so it never shows it.
 - **Session totals page:** total time, heat, cold, rest and max heart rate. No zone strip here, because it collides with the ring.
 - **Warnings** (§7.1) flash the whole screen on every page; where the badge sits depends on the layout and page.
 
@@ -339,17 +339,17 @@ Alerts state what was measured. They do not tell the user what to do medically. 
 
 Edited in the Garmin Connect phone app, defined in `settings.xml` and `properties.xml`, read at start and in `onSettingsChanged()`. These settings work in every deployment mode.
 
-Lite fixes most of them and Premium opens them (owner, 2026-12-18, §20.2). Lite keeps what decides whether the readings are right and whether the watch is safe; every other setting has its default in Lite, fixed, and is in neither Lite's phone settings nor its menu on the watch.
+Lite fixes most of them and Premium opens them (owner, 2026-12-18, §20.2). Lite keeps what decides whether the readings are right and whether the watch is safe, and the two display settings, Running screen (§5.4) and Font (§5.7); every other setting has its default in Lite, fixed, and is in neither Lite's phone settings nor its menu on the watch.
 
 | Key | Values | Default | Lite | Premium |
 |---|---|---|---|---|
 | wear | wrist, strap | wrist | setting | setting |
+| layout | large, packed (the running screen, §5.4) | large | setting | setting |
 | zoneSource | watch zones, custom | watch zones | fixed: watch zones | setting |
 | maxHr | number (custom zones only) | from user profile | fixed: from user profile | setting |
 | warnAt | off, z5, max, custom | z5 | setting: off, z5, max | setting |
 | warnBpm | number | 165 | none: no custom level | setting |
 | zoneStrip | perZone, timeline, both | perZone | fixed: perZone | setting |
-| layout | large, packed (the running screen, §5.4) | large | setting | setting |
 | defaultSaunaType | finnish, finnishLoyly, steam, infrared | finnish | none: nothing is recorded | setting |
 | defaultSaunaTemp | number, °C | 85 | none: nothing is recorded | setting |
 | recordAs | generic, cardio | generic | none: nothing is recorded | setting |
