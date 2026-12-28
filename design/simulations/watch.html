@@ -1598,27 +1598,24 @@ function drawLargeNow(s, st) {
   setFont(tsz, 700, MONO);
   const tw = ctx.measureText(t).width;
   const h = hrText(s), vis = h !== '--', z = vis ? hrZone : -1, hc = vis ? ZONE_TEXT[z] : K.dim;
-  // The zone stands where a heart would: a pill in the zone's colour before the digits, no heart
-  // (owner, 2026-12-28). Below zone 1 the pill is Z0 in grey; with no signal there is no pill.
-  // The time and the heart rate are right-aligned on one edge, the two centred as a block (the owner's
-  // pick, 2026-12-28, over a fixed box, a centred group, and the line right-aligned to a centred time).
+  // The zone, as a pill in its colour, stands to the left of the digits, and there is no heart (owner,
+  // 2026-12-28): below zone 1 a Z0 pill, light text on the ring's dark grey for that zone; with no signal no
+  // pill, "--" and "no signal" under it. The timer and the heart rate line (the pill and the digits) are
+  // right-aligned on one edge, the two centred as a block: the owner's pick over a fixed box, a centred
+  // group, and the line right-aligned to a centred timer. So the block re-centres when the wider line
+  // changes width; between those changes nothing moves.
   setFont(116, 700, MONO);
-  const PILL = 66, GAP = 16, maxW = ctx.measureText('188').width, hw = ctx.measureText(h).width;
-  const lineW = (vis ? PILL + GAP : 0) + hw, align = 'right';
-  let right, tRight = null;
-  if (align === 'group') right = C + lineW / 2;
-  else if (align === 'right') { const w = Math.max(tw, lineW); right = tRight = C + w / 2; }
-  else if (align === 'time') right = C + tw / 2;
-  else right = C + (PILL + GAP + maxW) / 2;
-  if (tRight != null) num(t, tRight, 168, tsz, K.fg, 'right'); else num(t, C, 168, tsz, K.fg);
+  const PILL = 66, GAP = 16, hw = ctx.measureText(h).width;
+  const lineW = (vis ? PILL + GAP : 0) + hw, right = C + Math.max(tw, lineW) / 2;
+  num(t, right, 168, tsz, K.fg, 'right');
   ctx.fillStyle = K.dim2; ctx.fillRect(C - 120, 234, 240, 2);
   if (vis) {
     const px = right - hw - GAP - PILL;
     rrect(px, 280, PILL, 44, 11); ctx.fillStyle = z > 0 ? hc : ZONE_RING[0]; ctx.fill();
-    num('Z' + Math.max(0, z), px + PILL / 2, 302, 32, '#000', 'center');
+    num('Z' + Math.max(0, z), px + PILL / 2, 302, 32, z > 0 ? '#000' : ZONE_TEXT[0], 'center');
   }
   num(h, right, 304, 116, hc, 'right');
-  if (!vis) txt('no signal', C, 380, 24, K.dim, 500);
+  if (!vis) txt('no signal', right, 380, 24, K.dim, 500, 'right');
 }
 // Page 2: what this step is, where in the session, and what comes next, in large type.
 function drawLargeStep(s, st, now) {
