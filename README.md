@@ -12,9 +12,9 @@ turns the recorded sessions into history, statistics, programs and insights.
 
 ![Sauna on five epix Pro watches: Tracker or Program, a program, a step under way, paused, and the summary](store/lite/graphics/SaunaHero-small.png)
 
-**Status: the watch app is being built.** *Sauna Demo* is uploaded to the Connect IQ store and
-awaits Garmin's approval ([its listing](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50));
-*Sauna* and *Sauna Premium* are not listed yet, and there is no companion.
+**Status: the watch app is being built.** *Sauna Demo* is in the Connect IQ store
+([its listing](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50)); *Sauna* and
+*Sauna Premium* are not listed yet, and there is no companion.
 
 ![The watch app's screens on an epix Pro](docs/images/screens-amoled.png)
 
