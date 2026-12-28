@@ -24,7 +24,7 @@ WEARING THE WATCH IN A SAUNA
 Garmin rates most of these watches for use up to 45 degrees C, and some up to 50 or 60. A sauna is hotter, and heat can damage a watch. The app says what your watch is rated for before the first session with the watch on your wrist. You can leave the watch outside and wear a chest strap instead: set Watch to "Off the wrist, chest strap". A strap's signal is lost under water.
 
 SETTINGS
-In Garmin Connect, and on the watch: hold UP before a session. Whether the watch is on your wrist or you wear a chest strap, and the warning level.
+In Garmin Connect, and on the watch: hold UP before a session. Whether the watch is on your wrist or you wear a chest strap, the warning level, and the font.
 
 SAUNA PREMIUM
 Sauna Premium, a paid app of its own, saves the session as a Garmin activity with a lap for every phase, and adds every setting: your own zones and warning level, a timeline of the zones, your usual sauna, all ten programs, and whether to record as other or cardio.
@@ -33,4 +33,4 @@ WATCHES
 Selected round Garmin watches with five buttons and Connect IQ 5 or newer: the store lists which.
 
 FONTS
-Barlow Semi Condensed and Inconsolata, under the SIL Open Font License.
+Sauuna, Barlow Semi Condensed and Inconsolata, under the SIL Open Font License.

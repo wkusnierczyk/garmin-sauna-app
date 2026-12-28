@@ -5,9 +5,10 @@
          app with an error no catch stops (playbook, settings.md). Not a setting. -->
     <property id="settingsSchema" type="number">1</property>
 
-    <!-- Lite's settings (design/design.md §8; source/Settings.mc reads them, and says what each value
-         means). Premium's others are in premium/resources-base. -->
+    <!-- Lite's settings, which Premium has too (design/design.md §8; source/Settings.mc reads them,
+         and says what each value means). Premium's others are in premium/resources-base. -->
     <property id="wear" type="number">0</property>
     <property id="warnAt" type="number">1</property>
+    <property id="font" type="number">0</property>
 
 </properties>

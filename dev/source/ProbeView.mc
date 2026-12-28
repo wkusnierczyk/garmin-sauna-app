@@ -16,7 +16,7 @@ class ProbeView extends WatchUi.View {
     }
 
     function onLayout(dc as Graphics.Dc) as Void {
-        _canvas = new Canvas(dc.getWidth());
+        _canvas = new Canvas(dc.getWidth(), Settings.chosenFont());
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -24,6 +24,7 @@ class ProbeView extends WatchUi.View {
         if (c == null) {
             return;
         }
+        c.use(Settings.chosenFont());
         var stats = System.getSystemStats();
         var labels = ["HR raw", "HR smooth, fast", "Inside watch °C", "Motion mg", "Drawing ms", "Battery %", "Memory used KB", "Least free KB"] as Array<String>;
         var values = [

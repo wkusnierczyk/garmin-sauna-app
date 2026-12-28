@@ -65,6 +65,9 @@
     <string id="WarnOff">Off</string>
     <string id="WarnZone5">Zone 5</string>
     <string id="WarnMax">Max heart rate</string>
+    <string id="SettingFont">Font</string>
+    <string id="FontSauuna">Sauuna</string>
+    <string id="FontBarlow">Barlow</string>
     <string id="SettingsTitle">Settings</string>
 
     <!-- The About page (source/About.mc), and the notice before the watch is first worn in a sauna
@@ -72,7 +75,7 @@
     <string id="AboutTitle">About</string>
     <string id="AboutVersion">Version</string>
     <string id="AboutBuild">Build</string>
-    <string id="AboutFonts">Fonts: Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors. Inconsolata, Copyright 2006 The Inconsolata Project Authors. As bitmaps, under the SIL Open Font License 1.1: openfontlicense.org</string>
+    <string id="AboutFonts">Fonts: Sauuna, Copyright 2026 Wacław Kuśnierczyk. Barlow Semi Condensed, Copyright 2017 The Barlow Project Authors. Inconsolata, Copyright 2006 The Inconsolata Project Authors. As bitmaps, under the SIL Open Font License 1.1: openfontlicense.org</string>
     <string id="NoticeTitle">Watch rated to $1$°C</string>
     <string id="NoticeShort1">A sauna is hotter, and</string>
     <string id="NoticeShort2">heat can harm the watch.</string>

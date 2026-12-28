@@ -55,6 +55,12 @@
             <listEntry value="1">@Strings.RecordCardio</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.font" title="@Strings.SettingFont">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.FontSauuna</listEntry>
+            <listEntry value="1">@Strings.FontBarlow</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.showClassicFinnish" title="@Strings.PhoneClassicFinnish">
         <settingConfig type="boolean"/>
     </setting>

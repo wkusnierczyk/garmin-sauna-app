@@ -160,7 +160,7 @@ class SaunaView extends WatchUi.View {
     }
 
     function onLayout(dc as Graphics.Dc) as Void {
-        _screens = new Screens(dc.getWidth());
+        _screens = new Screens(dc.getWidth(), _flow.settings.font);
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
