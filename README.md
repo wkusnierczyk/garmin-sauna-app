@@ -45,7 +45,8 @@ It is a wellness tool, and in Sauna Premium a logging one too, not a medical dev
   the watch face, press START, and pick Sauna.
 - [`design/simulations/companion.html`](design/simulations/companion.html): the companion web app,
   simulated, with example data. It adapts to phone, tablet and laptop widths.
-- [`design/logo/`](design/logo/): the logo, the Sauuna wordmark, as SVG and PNG.
+- [`design/logo/`](design/logo/): the logo, the Sauuna wordmark, as SVG and PNG, and as SVG for dark
+  grounds, which the app shows when it starts.
 
 Each simulator is one HTML file with no build step: download it and open it in a browser.
 
@@ -70,4 +71,5 @@ Garmin activity on your watch: [`docs/privacy.md`](docs/privacy.md).
 ## Licence
 
 [MIT](LICENSE). The typefaces are under the SIL Open Font License, whose texts are beside
-them in `resources/fonts`.
+them in `resources/fonts`. The Sauuna logo, in `design/logo/` and drawn from there into the app's
+`resources-round-*/drawables/`, is the owner's, all rights reserved: under neither licence.

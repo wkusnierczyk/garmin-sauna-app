@@ -30,7 +30,7 @@ jobs:
         with:
           lfs: true
 
-      # bsdtar reads a store bundle (tools/check-dev-leak.py); rsvg-convert draws the icon.
+      # bsdtar reads a store bundle (tools/check-dev-leak.py); rsvg-convert draws the icon and the logo.
       - name: Install bsdtar and rsvg-convert
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libarchive-tools librsvg2-bin
 
@@ -49,6 +49,9 @@ jobs:
 
       - name: Launcher icons
         run: make check-icons GRAPHICS_PYTHON="$RUNNER_TEMP/tools/bin/python"
+
+      - name: The logo
+        run: make check-logo GRAPHICS_PYTHON="$RUNNER_TEMP/tools/bin/python"
 
   build:
     name: build and export

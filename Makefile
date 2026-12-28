@@ -161,7 +161,7 @@ TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_OPTS  := -e -r -w
 EXPORT_FLAGS := $(EXPORT_OPTS) -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
-.PHONY: all build sim run test sideload export beta fonts font-sources check-fonts icons check-icons \
+.PHONY: all build sim run test sideload export beta fonts font-sources check-fonts icons check-icons logo check-logo \
         screens mip check-mip check-palettes rated check-rated programs check-programs replay golden check-golden \
         check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak test-beta-version check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator check-ghg clean help check-help
@@ -411,9 +411,10 @@ mip:
 check-palettes:
 	@python3 tools/mip-jungle.py --palettes
 
-## Check that mapping, and the palettes (needs the device definitions)
+## Check that mapping, the palettes, and that each size's logo is for its products' kind of screen (needs the device definitions)
 check-mip: check-palettes
 	@python3 tools/mip-jungle.py
+	@python3 tools/logo.py kinds
 
 # What Garmin rates each watch for, shown before it is first worn in a sauna (design/design.md §18).
 ## Rewrite monkey.jungle's mapping and docs/devices.md's table of rated temperatures
@@ -511,6 +512,21 @@ check-icons:
 	@echo "Checking the icons' pixels against the renderer..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
+# The logo the app shows when it starts (design/design.md §5.1): design/logo/sauuna-logo-on-dark.svg
+# drawn at 0.62 of each target resolution's width into resources-round-<W>x<H>/drawables/, which the
+# compiler picks by device family, as it picks the fonts; on a 64-colour MIP screen's sizes in the
+# MIP palette's colours (tools/logo.py). The logo is the owner's, all rights reserved. One Pillow and
+# rsvg-convert draw and check it, as for the icons: the check compares pixels.
+## Redraw the logo's bitmap for every screen size, from design/logo/sauuna-logo-on-dark.svg (needs the device definitions) [GRAPHICS_PYTHON]
+logo:
+	@echo "Drawing the logo..."
+	@"$(GRAPHICS_PYTHON)" tools/logo.py write
+
+## Check the logo's bitmaps against the SVG, the simulator's copy of the logo, and, with the device definitions, each size's kind of screen [GRAPHICS_PYTHON]
+check-logo:
+	@echo "Checking the logo..."
+	@"$(GRAPHICS_PYTHON)" tools/logo.py check
+
 # The hero generator, ghg (wkusnierczyk/garmin-hero-generator), which draws the store heroes. Its
 # version is pinned in tools/make-screens.py, with its Pillow's and numpy's, as all three decide the
 # pixels; uv's uvx runs it, so nothing is installed beforehand. make screens checks it before capturing.
@@ -587,8 +603,8 @@ test-release:
 	@python3 tools/test-release-notes.py
 
 # The checks that need no SDK and nothing but Python, so they run on a bare clone; test-dev-leak
-# also needs libarchive's tar, which macOS has. check-golden needs Node.js and check-icons
-# garmin-graphics-generator: CI runs those beside it.
+# also needs libarchive's tar, which macOS has. check-golden needs Node.js, check-icons
+# garmin-graphics-generator and check-logo Pillow: CI runs those beside it.
 ## Run the consistency checks: the manifests and their check's test, the fonts, the programs, the rated temperatures, the palettes, the leak check and its test, the tests of the tools, and the help
 check: check-manifests test-manifests check-fonts check-programs check-rated check-palettes check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
 
