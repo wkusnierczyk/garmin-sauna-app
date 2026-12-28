@@ -1644,7 +1644,8 @@ function drawLargeNow(s, st) {
   if (vis) {
     const px = right - hw - GAP - PILL;
     rrect(px, 280, PILL, 44, 11); ctx.fillStyle = z > 0 ? hc : ZONE_RING[0]; ctx.fill();
-    num('Z' + Math.max(0, z), px + PILL / 2, 302, 32, z > 0 ? '#000' : ZONE_TEXT[0], 'center');
+    // In the watch's small number cut (31 at 454).
+    num('Z' + Math.max(0, z), px + PILL / 2, 302, 31, z > 0 ? '#000' : ZONE_TEXT[0], 'center');
   }
   num(h, right, 304, 116, hc, 'right');
   if (!vis) txt('no signal', right, 380, 24, K.dim, 500, 'right');
