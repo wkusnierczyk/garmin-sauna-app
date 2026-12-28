@@ -14,7 +14,8 @@ derives what that must be and checks it, never the reverse. It also holds:
   - every character of the strings and the built-in programs to every label font's glyphs, in both
     sets: a glyph a font lacks draws nothing, and nothing else says so. About's credit draws in
     Barlow's LabelSmall whichever set is chosen, so it is held to that font alone;
-  - the number fonts' digits to one advance, so that digits never shift (§5.7);
+  - Barlow's number fonts (Inconsolata) to one advance for every glyph, and Sauuna's to one for the
+    digits, its figures being tabular, so that digits never shift (§5.7);
   - every glyph to its cell: ttf2bmp spills ink left of a glyph's origin into the gap before it;
   - every typeface and licence in resources/fonts to the SHA-256 the Makefile pins it to (FONT_FILES,
     SAUUNA_FILES), and the typefaces and every bitmap to the hashes make fonts records in
@@ -261,7 +262,9 @@ for d, (w, h) in [('resources/fonts', (rw, rw))] + sorted(dirs.items()):
         chars = glyphs(path)
         if set(chars) != set(charsets[i]):
             wrong.append(f'{i} has other glyphs than charsets.json: {sorted(set(chars) ^ set(charsets[i]))}')
-        if i.replace(SAUUNA, '') in NUMBERS and len({chars[c][4] for c in '0123456789' if c in chars}) != 1:
+        if i in NUMBERS and len({c[4] for c in chars.values()}) != 1:
+            wrong.append(f'{i} has more than one advance: Inconsolata is monospaced')
+        if i.startswith(SAUUNA) and i[len(SAUUNA):] in NUMBERS and len({chars[c][4] for c in '0123456789' if c in chars}) != 1:
             wrong.append(f'{i} has digits of more than one advance')
         if spills(path, chars):
             wrong.append(f'{i} spills ink after {spills(path, chars)}')

@@ -68,7 +68,9 @@ The table above and `fonts.md` are generated; never edit them by hand.
 
 A bitmap font holds exactly the characters `charsets.json` lists, and a missing one draws nothing.
 `make check-fonts` holds every string and every built-in program to every label font's glyphs, in
-both sets, and the bitmaps to their configuration and their typeface. It runs on a bare clone, with
+both sets, and the bitmaps to their configuration and their typeface: every glyph of Inconsolata's
+fonts to one width, and the figures of Sauuna's number fonts to one. It holds every typeface and
+licence in `resources/fonts` to the SHA-256 the `Makefile` pins it to. It runs on a bare clone, with
 no SDK.
 
 ## The site's web fonts
