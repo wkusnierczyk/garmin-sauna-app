@@ -84,6 +84,10 @@ class Flow {
     private var _bannerAt as Number? = null;
     private var _buzzedAt as Number? = null;
 
+    // When the warning last came on, in ms: its flash is lit from then (Screens), so that a short one,
+    // as in Sauna Demo, flashes at once.
+    var warnedAt as Number = 0;
+
     function initialize(settings as Settings, zones as Array<Number>, recorder as Recorder, signals as Signals) {
         self.settings = settings;
         premium = Edition.records();
@@ -152,6 +156,7 @@ class Flow {
     private function react(s as Session, events as Number, now as Number) as Void {
         if ((events & Session.WARNING_ON) != 0) {
             _buzzedAt = null;
+            warnedAt = now;
         }
         if ((events & Session.MOVED) != 0) {
             if ((events & Session.LAP) != 0) {
