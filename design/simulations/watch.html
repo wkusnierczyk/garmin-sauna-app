@@ -264,6 +264,14 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
           </div>
         </div>
         <div class="field">
+          <span id="lbl-layout">Running screen</span>
+          <div class="seg" role="radiogroup" aria-labelledby="lbl-layout">
+            <input type="radio" name="layout" id="layout-large" value="large"><label for="layout-large">Large, three pages</label>
+            <input type="radio" name="layout" id="layout-packed" value="packed"><label for="layout-packed">Packed, two pages</label>
+          </div>
+          <p class="hint">Large is the default: in the sauna the glass fogs and nobody wears glasses. Page 1 holds the timer and heart rate at the same size, page 2 the step, round and next step; page 2 shows by itself for a few seconds at each step change. Both editions.</p>
+        </div>
+        <div class="field">
           <span id="lbl-zbar">Zone strip on the summary</span>
           <div class="seg" role="radiogroup" aria-labelledby="lbl-zbar">
             <input type="radio" name="zoneBar" id="zbar-cumulative" value="cumulative"><label for="zbar-cumulative">Time per zone</label>
@@ -374,7 +382,7 @@ const KEYMAP = { q: 'LIGHT', w: 'UP', s: 'DOWN', o: 'START', l: 'BACK', arrowup:
 
 // ---------- settings ----------
 const STORE = 'sauna-watch-sim-v1';
-const cfg = { speed: '10', wear: 'wrist', maxHr: 175, response: 'typical', warnAt: 'z5', warnBpm: 165, zoneBar: 'cumulative', noticed: false,
+const cfg = { speed: '10', wear: 'wrist', maxHr: 175, response: 'typical', warnAt: 'z5', warnBpm: 165, zoneBar: 'cumulative', layout: 'large', noticed: false,
   edition: 'lite', zoneSource: 'watch', ownMax: 0, saunaType: 'finnish', saunaTemp: 85, recordAs: 'generic', listed: [0, 1, 2, 3, 4], font: 'sauuna' };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch (_) {}
 function saveCfg() { try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch (_) {} }
@@ -411,6 +419,7 @@ const SETTINGS = {
   warnAt: { label: 'Warn at', values: { off: 'Off', z5: 'Zone 5', max: 'Max heart rate', custom: 'A level of your own' } },
   warnBpm: { label: 'Your own warning level', step: v => stepAfter(v, 120, 200, 5, false), show: v => `${v} bpm` },
   zoneBar: { label: 'Zones in the summary', values: { cumulative: 'Time in each zone', timeline: 'Timeline', both: 'Both' } },
+  layout: { label: 'Running screen', values: { large: 'Large', packed: 'Packed' } },
   saunaType: { label: 'Your usual sauna', values: { finnish: 'Finnish', loyly: 'Finnish, löyly', steam: 'Steam', infrared: 'Infrared' } },
   saunaTemp: { label: 'Its temperature', step: v => stepAfter(v, 40, 110, 5, false), show: v => `${v}°C` },
   recordAs: { label: 'Record as', values: { generic: 'Other', cardio: 'Cardio' } },
@@ -420,8 +429,8 @@ const SETTINGS = {
 };
 function menuRows() {
   return premium()
-    ? ['wear', 'zoneSource', 'ownMax', 'warnAt', 'warnBpm', 'zoneBar', 'saunaType', 'saunaTemp', 'recordAs', 'font', 'programs', 'about']
-    : ['wear', 'warnAt', 'font', 'about'];
+    ? ['wear', 'layout', 'zoneSource', 'ownMax', 'warnAt', 'warnBpm', 'zoneBar', 'saunaType', 'saunaTemp', 'recordAs', 'font', 'programs', 'about']
+    : ['wear', 'layout', 'warnAt', 'font', 'about'];
 }
 // Lite's Warn at offers no level of your own.
 function choicesOf(key) {
@@ -623,7 +632,7 @@ function fmtMin(sec) { return `${Math.round(sec / 60)} min`; }
 const S = {
   screen: 'face',
   sel: { acts: 0, sauna: 0, progs: 0, pause: 0, confirm: 0, settings: 0, progmenu: 0 }, menuFrom: 'sauna',
-  prog: null, stepScroll: 0, page: 0,
+  prog: null, stepScroll: 0, page: 0, autoPage: null,
   session: null, summary: null,
   toast: null, banner: null,
 };
@@ -702,11 +711,12 @@ function startSession(mode, prog) {
     zkey: null, zseg: [], zoneT: [0, 0, 0, 0, 0, 0], zhist: [], marks: [],
     warn: false, warnN: 0, warnT: 0, lastBuzz: 0,
   };
-  S.page = 0;
+  S.page = 0; S.autoPage = null;
   go('run');
   vibrate();
   const st = curStep(S.session);
-  banner(st);
+  // The first step opens like every later one: its page in the large layout, the banner in the packed one.
+  if (cfg.layout === 'large') { S.autoPage = { back: 0, t: performance.now() }; S.page = 1; } else banner(st);
   return mode === 'program' ? `start program "${prog.name}"` : 'start tracker';
 }
 function closeLap(s) {
@@ -729,7 +739,10 @@ function advance(s, manual) {
   } else {
     s.kind = NEXT_PHASE[s.kind]; s.stepT = 0; s.lap++;
   }
-  banner(curStep(s));
+  // Large layout: the step page shows itself for a while instead of the banner, then the page that
+  // was showing comes back. Packed layout: the banner, as before.
+  if (cfg.layout === 'large') { S.autoPage = { back: S.autoPage ? S.autoPage.back : S.page, t: performance.now() }; S.page = 1; }
+  else banner(curStep(s));
   vibrate();
 }
 // Fast-forward runs the simulation through the skipped time in 1 s ticks, so heart rate, zones,
@@ -896,7 +909,13 @@ function press(btn) {
     case 'run': {
       const s = S.session;
       if (btn === 'START') { S.sel.pause = 0; go('pause'); return 'pause timer'; }
-      if (btn === 'UP' || btn === 'DOWN') { S.page = 1 - S.page; return S.page ? 'session totals page' : 'phase page'; }
+      if (btn === 'UP' || btn === 'DOWN') {
+        // A press takes over from the automatic step page.
+        S.autoPage = null;
+        const n = pageCount();
+        S.page = (S.page + (btn === 'DOWN' ? 1 : -1) + n) % n;
+        return `${PAGE_NAMES[cfg.layout][S.page]} page`;
+      }
       advance(s, true);
       return s.mode === 'program' ? 'lap: skip to next step' : `lap: phase → ${PHASE_LABEL[s.kind]}`;
     }
@@ -1041,7 +1060,7 @@ function help(btn) {
     pre: { START: 'Begin', BACK: 'Modes', UP: 'Hold: settings', DOWN: '–' },
     notice: { START: 'Wear it, begin', BACK: 'Back', UP: '–', DOWN: 'More' },
     noticeMore: { START: 'Wear it, begin', BACK: 'The notice', UP: '–', DOWN: '–' },
-    run: { START: 'Pause', BACK: s && s.mode === 'program' ? 'Lap: skip step' : 'Lap: next phase', UP: 'Data page', DOWN: 'Data page' },
+    run: { START: 'Pause', BACK: s && s.mode === 'program' ? 'Lap: skip step' : 'Lap: next phase', UP: 'Previous page', DOWN: 'Next page' },
     pause: { START: 'Select', BACK: s && s.complete ? '–' : 'Resume', ...list },
     confirm: { START: 'Select', BACK: 'Keep session', ...list },
     summary: { START: 'Done', BACK: 'Done', UP: '–', DOWN: '–' },
@@ -1521,12 +1540,17 @@ function drawRun(now) {
     ctx.fillRect(0, 0, W, W);
   }
   zoneRing(s, st);
+  if (S.autoPage && now - S.autoPage.t > AUTO_PAGE_MS) { S.page = S.autoPage.back; S.autoPage = null; }
   // page dots
-  for (let i = 0; i < 2; i++) {
+  const n = pageCount();
+  if (S.page >= n) S.page = 0;
+  for (let i = 0; i < n; i++) {
     ctx.fillStyle = i === S.page ? K.fg : K.dim2;
-    ctx.beginPath(); ctx.arc(30, C - 9 + i * 18, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(30, C - 9 * (n - 1) + i * 18, 4, 0, Math.PI * 2); ctx.fill();
   }
-  if (S.page === 1) { drawTotals(s); return; }
+  if (S.page === n - 1) { drawTotals(s); return; }
+  if (cfg.layout === 'large') { if (S.page === 0) drawLargeNow(s, st); else drawLargeStep(s, st, now); return; }
+
 
   txt(st.label.toUpperCase(), C, 84, 34, col, 700, 'center', 2);
   if (s.mode === 'program') {
@@ -1553,6 +1577,57 @@ function drawRun(now) {
   } else {
     txt(`Next  ${PHASE_LABEL[NEXT_PHASE[s.kind]]}`, C, 398, 23, K.dim, 500);
   }
+}
+
+// ---------- large layout ----------
+// For a fogged glass and eyes without glasses: few things per page, each large.
+const AUTO_PAGE_MS = 6000;
+const PAGE_NAMES = { large: ['timer and heart rate', 'step', 'session totals'], packed: ['phase', 'session totals'] };
+function pageCount() { return PAGE_NAMES[cfg.layout].length; }
+function nextText(s, st) {
+  if (s.mode === 'program') { const n = s.steps[s.idx + 1]; return n ? `Next: ${n.label} ${fmtShort(n.dur)}` : 'Last step'; }
+  return `Next: ${PHASE_LABEL[NEXT_PHASE[s.kind]]}`;
+}
+// Page 1: the timer and the heart rate, the same size, one above the other.
+function drawLargeNow(s, st) {
+  const col = KIND_COLOR[st.kind];
+  if (s.warn) { rrect(C - 118, 52, 236, 40, 20); ctx.fillStyle = K.bad; ctx.fill(); txt('HIGH HEART RATE', C, 73, 22, '#000', 700, 'center', 1); }
+  else txt(st.label.toUpperCase(), C, 74, 32, col, 700, 'center', 2);
+  const t = fmt(s.mode === 'program' ? st.dur - s.stepT : s.stepT);
+  num(t, C, 168, fitSize(t, 116, 700, 360, MONO), K.fg);
+  ctx.fillStyle = K.dim2; ctx.fillRect(C - 120, 234, 240, 2);
+  const h = hrText(s), vis = h !== '--', z = vis ? hrZone : -1, hc = vis ? ZONE_TEXT[z] : K.dim;
+  // As in the packed heart rate block: a box sized for the heart and three digits is centred once and
+  // the digits are right-aligned in it, so they never move; only the heart steps left for a third digit.
+  setFont(116, 700, MONO);
+  const HEART = 40, GAP = 14, maxW = ctx.measureText('188').width, hw = ctx.measureText(h).width;
+  const right = C + (HEART + GAP + maxW) / 2;
+  heart(right - hw - GAP - HEART / 2, 302, HEART, vis ? (z > 0 ? hc : K.bad) : K.dim2);
+  num(h, right, 304, 116, hc, 'right');
+  if (z > 0) { rrect(C - 30, 362, 60, 38, 10); ctx.fillStyle = hc; ctx.fill(); num('Z' + z, C, 382, 30, '#000', 'center'); }
+  else if (!vis) txt('no signal', C, 380, 24, K.dim, 500);
+}
+// Page 2: what this step is, where in the session, and what comes next, in large type.
+function drawLargeStep(s, st, now) {
+  const col = KIND_COLOR[st.kind], auto = !!S.autoPage;
+  if (auto) {
+    // The page's frame lights in the step colour while it is showing by itself.
+    ctx.beginPath(); ctx.arc(C, C, 188, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+  }
+  // A warning stays in view on this page too: the badge above the step, as on page 1.
+  if (s.warn) { rrect(C - 118, 34, 236, 38, 19); ctx.fillStyle = K.bad; ctx.fill(); txt('HIGH HEART RATE', C, 54, 22, '#000', 700, 'center', 1); }
+  txt(fit(st.label.toUpperCase(), 58, 700, 330), C, 118, 58, col, 700, 'center', 2);
+  const detail = s.mode === 'program' ? (st.detail || '') : `Lap ${s.lap}`;
+  // Long lines shrink to 30 px before they are cut short.
+  const line = (text, y, color, maxW) => { const sz = Math.max(30, fitSize(text, 38, 600, maxW)); txt(fit(text, sz, 600, maxW), C, y, sz, color, 600); };
+  if (detail) line(detail, 186, K.fg, 340);
+  const where = s.mode === 'program'
+    ? `Round ${st.round} of ${s.steps[s.steps.length - 1].round}`
+    : `Total ${fmt(s.total)}`;
+  line(where, 250, K.fg, 340);
+  line(nextText(s, st), 318, K.dim, 340);
+  const t = fmt(s.mode === 'program' ? st.dur - s.stepT : s.stepT);
+  num(t, C, 382, 34, K.dim, 'center');
 }
 
 function drawTotals(s) {
@@ -1761,22 +1836,25 @@ function renderWarn() {
     ? `Starts at ${thr} bpm, stops below ${thr - HR_HYST}. While on, the watch vibrates every few seconds and the screen flashes red.`
     : 'No heart rate warning.';
 }
-for (const name of ['edition', 'speed', 'wear', 'response', 'warnAt', 'zoneBar', 'font']) {
+for (const name of ['edition', 'speed', 'wear', 'response', 'warnAt', 'zoneBar', 'layout', 'font']) {
   for (const inp of document.querySelectorAll(`input[name="${name}"]`)) {
     inp.checked = cfg[name] === inp.value;
     inp.addEventListener('change', () => {
       if (inp.checked && name === 'edition' && S.session) { settingsChanged(); return; }
       if (inp.checked) {
         cfg[name] = inp.value; saveCfg(); settingsChanged();
-        if (name === 'edition') log('sim', '', `${premium() ? 'Premium' : 'Lite'}: ${premium() ? 'every setting, the session recorded' : 'Watch, Warn at and Font, nothing recorded'}`);
+        if (name === 'edition') log('sim', '', `${premium() ? 'Premium' : 'Lite'}: ${premium() ? 'every setting, the session recorded' : 'Watch, Running screen, Warn at and Font, nothing recorded'}`);
       }
       if (lastPointer) inp.blur();
     });
   }
 }
 // Whatever changed a setting, here or in the watch's menu: the side panel and the menu follow.
+// The running screen's pages differ between layouts, so a change of layout starts again on page 1.
+let shownLayout = cfg.layout;
 function settingsChanged() {
-  for (const inp of document.querySelectorAll('input[name="wear"], input[name="edition"], input[name="font"]')) inp.checked = cfg[inp.name] === inp.value;
+  if (cfg.layout !== shownLayout) { shownLayout = cfg.layout; S.page = 0; S.autoPage = null; }
+  for (const inp of document.querySelectorAll('input[name="wear"], input[name="edition"], input[name="layout"], input[name="font"]')) inp.checked = cfg[inp.name] === inp.value;
   applyFont();
   S.sel.settings = Math.min(S.sel.settings, menuRows().length - 1);
   // A program opened before the change may no longer be listed (another edition, or switched off): it
@@ -1810,7 +1888,7 @@ function lockEdition() {
 function renderEdition() {
   document.getElementById('ed-hint').textContent = premium()
     ? 'Sauna Premium. Every setting, all ten programs with up to eight listed, and the session recorded as a Garmin activity: pause offers Resume, Save and Discard. Hold UP before a session for its settings menu.'
-    : 'Sauna, free. Three settings, Watch, Warn at (off, zone 5, the max heart rate) and Font; the rest are fixed at their defaults, the first five programs listed. It records nothing: pause offers Resume and End, and the session ends on the summary, on the watch only. Hold UP before a session for its settings menu.';
+    : 'Sauna, free. Four settings, Watch, Running screen (large or packed), Warn at (off, zone 5, the max heart rate) and Font; the rest are fixed at their defaults, the first five programs listed. It records nothing: pause offers Resume and End, and the session ends on the summary, on the watch only. Hold UP before a session for its settings menu.';
 }
 
 const tel = {

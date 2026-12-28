@@ -45,6 +45,7 @@ It is a wellness tool, and in Sauna Premium a logging one too, not a medical dev
   the watch face, press START, and pick Sauna.
 - [`design/simulations/companion.html`](design/simulations/companion.html): the companion web app,
   simulated, with example data. It adapts to phone, tablet and laptop widths.
+- [`design/logo/`](design/logo/): the logo, the Sauuna wordmark, as SVG and PNG.
 
 Each simulator is one HTML file with no build step: download it and open it in a browser.
 
