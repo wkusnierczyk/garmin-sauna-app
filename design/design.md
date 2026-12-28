@@ -694,6 +694,14 @@ Lite is to be frozen once released, taking defect fixes only, so nothing of Prem
 - **A development build** (`make build EDITION=dev`, the default of a bare `make build`) with a Lite/Premium switch (*Dev: edition* in its settings menu on the watch, before a session) and the instruments the store builds leave out: sensor logs (internal temperature, accelerometer variance for wrist detection, heart rate raw and smoothed), a measurements page, and the replay seam (§19). It is sideloaded, and a check proves none of it reaches a store bundle. M0's probes run on it.
 - A slip never builds Premium: the default is the development build, then Lite.
 
+**Sauna Demo** (owner, 2026-12-28, #53), a third app, free and public in 0.1.0, as Ferrata Demo is to Ferrata: it shows what Sauna Premium shows, on made-up data, so a reader of the listing can see it at home.
+
+- **What it is:** Premium's screens, settings and all ten programs, under its own id, name ("Sauna Demo"), manifest (`manifest-demo.xml`) and jungle (`demo.jungle`, appending a `demo` exclusion as the playbook's *Two apps from one source* says).
+- **Made-up data:** it reads no sensors. The heart rate and the temperature are a model, the simulator's (a person warming in the heat, a cold shock, settling in the rest), so its manifest asks for no permission at all.
+- **Faster than real time:** a session plays 20 times faster, so a 77-minute program passes in about 4 minutes; the step page shows itself and the warning goes off as they would in a session.
+- **Records nothing:** pause offers Resume and End, as Lite's; no activity, no Fit permissions. No notice of what the watch is rated for, since it is not worn in a sauna, and no Watch setting, since it reads no strap. Its settings menu is Premium's less Record as and Watch.
+- **In the store:** its version typed `X.Y.Z-demo`, its own README badge, the inverted launcher icon and a partly inverted cover (playbook `reference/store.md`, `reference/graphics.md`); the store text says it reads no sensors and records nothing.
+
 ### 20.3 Build and CI
 
 - `make build`, `sim`, `run`, `test`, `sideload`, `export`, `check-*`, and `make help` from `##` comments, copied from the playbook's sources and adapted (`copy-kit.md`).
