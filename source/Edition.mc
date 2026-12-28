@@ -32,4 +32,19 @@ module Edition {
     (:dev)
     const DEV_PREMIUM = "devPremium";
 
+    // Sauna Demo (demo.jungle) is Premium in all of the above, and differs in two things more, which
+    // it answers for itself (demo/source/Edition.mc).
+
+    // Whether a session is recorded, and so saved or discarded (Flow.premium): wherever Premium is.
+    (:nodemo)
+    function records() as Boolean {
+        return isPremium();
+    }
+
+    // Whether the watch is worn in a sauna, and so says first what it is rated for (Flow.NOTICE).
+    (:nodemo)
+    function worn() as Boolean {
+        return true;
+    }
+
 }

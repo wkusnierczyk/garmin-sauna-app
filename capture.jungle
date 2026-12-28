@@ -8,4 +8,4 @@
 
 project.manifest = manifest-capture.xml
 base.sourcePath = $(base.sourcePath);capture
-base.excludeAnnotations = $(base.excludeAnnotations);premium;dev
+base.excludeAnnotations = $(base.excludeAnnotations);premium;dev;demo

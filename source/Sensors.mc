@@ -5,7 +5,9 @@ using Toybox.UserProfile;
 import Toybox.Lang;
 
 
-// What the watch measures, and what it knows of the wearer.
+// What the watch measures, and what it knows of the wearer. Sauna Demo, which reads no sensor and asks
+// for no permission to, has a model of its own in this one's place (demo/source/Sensors.mc).
+(:nodemo)
 class Sensors {
 
     // A reading older than this is none, in ms: the events stop while the system has the app

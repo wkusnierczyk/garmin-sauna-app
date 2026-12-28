@@ -6,8 +6,8 @@ project.manifest = manifest.xml
 
 # APPEND the exclusions, never replace the list. A declaration annotated (:premium) exists in
 # Premium's build and the development build's, which has everything Premium has, and one
-# annotated (:dev) in the development build's alone.
-base.excludeAnnotations = $(base.excludeAnnotations);premium;dev
+# annotated (:dev) in the development build's alone, (:demo) in Sauna Demo's (demo.jungle).
+base.excludeAnnotations = $(base.excludeAnnotations);premium;dev;demo
 
 # Lite's own resources: its phone settings, which no other build has (Premium's are in
 # premium/resources-base, and Warn at differs between the two).

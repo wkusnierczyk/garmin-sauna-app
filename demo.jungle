@@ -1,0 +1,33 @@
+# Sauna Demo (#53, design/design.md §20.2): Premium's screens, settings and programs on made-up data,
+# a free app of its own with its own id and name. Layered over monkey.jungle, and always last:
+#
+#   monkeyc -f "monkey.jungle;demo.jungle" ...    (make build DEMO=1)
+#
+# It reads no sensor: (:live), source/Inputs.mc, which the replay leaves out too, and (:nodemo), the
+# watch's Sensors class among them, are left out, and demo/source has the model of a body in their
+# place, played 20 times as fast. It records nothing: (:nodemo) leaves out the activity. So its
+# manifest asks for no permission. Never with replay.jungle: both stand in for the sensors.
+
+project.manifest = manifest-demo.xml
+
+# Premium's code (premium/source: the programs' menu; the recording is (:nodemo)) and the demo's own.
+base.sourcePath = $(base.sourcePath);premium/source;demo/source
+
+# Appended, and this jungle last, for the reason lite.jungle gives. Premium's (:premium) and (:store)
+# declarations stay, (:demo) ones too; every other build excludes (:demo).
+base.excludeAnnotations = $(base.excludeAnnotations);lite;dev;live;nodemo
+
+# Premium's resources but its phone settings and FIT field names, which have no place here: the
+# programs Lite does not have, the properties, the strings. Then the demo's own, its name and its phone
+# settings (Premium's less Watch and Record as, make check-manifests), then the build stamp, as in
+# lite.jungle.
+base.resourcePath = $(base.resourcePath);premium/resources-base/programs;premium/resources-base/properties;premium/resources-base/strings
+base.resourcePath = $(base.resourcePath);demo/resources-base;demo/resources-stamp
+
+# Sauna Demo's launcher icons: the public icon inverted, black waves on an orange disc, as the
+# development build's (playbook, reference/graphics.md, Each build's launcher icon and cover), drawn
+# by tools/launcher_icon.py's render_demo into demo/resources-icon-<size>/. One entry per product,
+# appended after the one monkey.jungle gives it, so this build's resources-icon-<size> is the later
+# directory and its LauncherIcon wins, as in dev.jungle. Regenerate with make icons.
+# BEGIN generated launcher icon mapping -- garmin-graphics-generator
+# END generated launcher icon mapping

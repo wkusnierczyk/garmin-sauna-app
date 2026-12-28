@@ -24,7 +24,7 @@ module Inputs {
     }
 
     // The recording starts with the session, however long the menus took.
-    function restart() as Void {
+    function restart(session as Session?) as Void {
         load().restart();
     }
 

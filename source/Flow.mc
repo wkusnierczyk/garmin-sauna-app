@@ -69,7 +69,8 @@ class Flow {
     var saved as Boolean = true;
     var recording as Boolean = true;
 
-    // Whether the session is recorded, saved or discarded, as in Premium; or ended, as in Lite.
+    // Whether the session is recorded, saved or discarded, as in Premium; or ended, as in Lite and
+    // Sauna Demo.
     var premium as Boolean = false;
 
     // The wearer has seen what the watch is rated for, and chose to wear it (§18).
@@ -85,7 +86,7 @@ class Flow {
 
     function initialize(settings as Settings, zones as Array<Number>, recorder as Recorder, signals as Signals) {
         self.settings = settings;
-        premium = Edition.isPremium();
+        premium = Edition.records();
         heart = new HeartRate(zones);
         _recorder = recorder;
         _signals = signals;
@@ -307,10 +308,11 @@ class Flow {
         }
     }
 
-    // Says first what the watch is rated for, until the wearer has chosen to wear it.
+    // Says first what the watch is rated for, until the wearer has chosen to wear it; Sauna Demo,
+    // which is not worn in a sauna, never does.
     private function start(p as Program?, now as Number) as Void {
         program = p;
-        if (settings.wear == Settings.WRIST && !noticed) {
+        if (Edition.worn() && settings.wear == Settings.WRIST && !noticed) {
             screen = NOTICE;
         } else {
             begin(p, now);

@@ -47,9 +47,15 @@ class App extends Application.AppBase {
         return new Recorder();
     }
 
-    (:premium)
+    (:premium :nodemo)
     private function recorder() as Recorder {
         return Edition.isPremium() ? new ActivityRecorder(_sensors) : new Recorder();
+    }
+
+    // Sauna Demo has Premium's screens and records nothing, as Lite: it asks for no permission to.
+    (:demo)
+    private function recorder() as Recorder {
+        return new Recorder();
     }
 
     // The development build's switch moved, before a session: the flow is the other edition's from
@@ -137,7 +143,7 @@ class App extends Application.AppBase {
         } else if (flow.screen == Flow.RUNNING && was != Flow.RUNNING) {
             // The session's seconds start here, not at the timer's next turn.
             _ticker.restart(now);
-            Inputs.restart();
+            Inputs.restart(flow.session);
         } else if (was == Flow.RUNNING && flow.screen != Flow.RUNNING) {
             _ticker.pause();
             Inputs.hold(true);
