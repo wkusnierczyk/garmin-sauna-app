@@ -148,7 +148,7 @@ Watch face ─START─► Activity list ─START on Sauna─► Logo, 3 s (START
                                      Watch face
 ```
 
-**The logo when the app starts** (owner, 2026-12-28, #46): the Sauuna logo for dark grounds alone, centred, about 0.62 of the screen wide, for 3 s, then the mode list. START goes past it at once; BACK leaves the app, by the button or a swipe, as on the mode list. The logo is the owner's (wkusnierczyk/sauuna, `logo/`, all rights reserved), not under the fonts' licence.
+**The logo when the app starts** (owner, 2026-12-28, #46): the Sauuna logo for dark grounds alone, about 0.62 of the screen wide, its wordmark centred on the screen and the steam above it (the steam weighs little; centring the whole logo makes it sit low), for 3 s, then the mode list. START goes past it at once; BACK leaves the app, by the button or a swipe, as on the mode list. The logo is the owner's (wkusnierczyk/sauuna, `logo/`, all rights reserved), not under the fonts' licence.
 
 Before the first session with the watch on the wrist, START shows what the watch is rated for (§18) instead of starting; START again begins.
 
