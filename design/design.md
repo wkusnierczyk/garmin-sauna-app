@@ -184,7 +184,7 @@ UP and DOWN step through the pages in either layout, and the page dots on the le
 
 #### 5.4.1 Large layout
 
-1. **Timer and heart rate**, one above the other at the same size, about 0.26 each, because the heart rate matters as much as the time. Above them the phase label in the phase colour (about 0.07), replaced by the warning pill while a warning is on (§7.1); below the heart rate the zone badge. The heart rate keeps the packed block's rule: a box sized for the heart and three digits is centred once and the digits are right-aligned in it, so they never move.
+1. **Timer and heart rate**, one above the other at the same size, about 0.26 each, because the heart rate matters as much as the time. Above them the phase label in the phase colour (about 0.07), replaced by the warning pill while a warning is on (§7.1); before the heart rate's digits, where a heart would be, the zone as a pill in the zone's colour ("Z3"; "Z0" in grey below zone 1; none with no signal), and no heart (owner, 2026-12-28, #47). The timer and the heart rate line are right-aligned on one edge and centred together as a block: the wider of the two is centred, the other aligned to its right edge (the owner's pick over a fixed box, a centred group, and the line right-aligned to a centred timer).
 2. **The step**: the phase label in the phase colour (about 0.13); the step detail (Program) or lap number (Tracker); the round, "Round 2 of 3" (Program), or the session total (Tracker); and the next step. These lines are about 0.08 and shrink to about 0.066 before they are cut short. The timer sits small at the bottom (about 0.075). While a warning is on, its badge sits above the step (§7.1), so the automatic page never hides it.
 3. **Session totals**, as in the packed layout.
 
