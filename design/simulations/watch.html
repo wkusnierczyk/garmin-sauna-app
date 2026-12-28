@@ -1594,18 +1594,28 @@ function drawLargeNow(s, st) {
   if (s.warn) { rrect(C - 118, 52, 236, 40, 20); ctx.fillStyle = K.bad; ctx.fill(); txt('HIGH HEART RATE', C, 73, 22, '#000', 700, 'center', 1); }
   else txt(st.label.toUpperCase(), C, 74, 32, col, 700, 'center', 2);
   const t = fmt(s.mode === 'program' ? st.dur - s.stepT : s.stepT);
-  num(t, C, 168, fitSize(t, 116, 700, 360, MONO), K.fg);
-  ctx.fillStyle = K.dim2; ctx.fillRect(C - 120, 234, 240, 2);
+  const tsz = fitSize(t, 116, 700, 360, MONO);
+  setFont(tsz, 700, MONO);
+  const tw = ctx.measureText(t).width;
   const h = hrText(s), vis = h !== '--', z = vis ? hrZone : -1, hc = vis ? ZONE_TEXT[z] : K.dim;
-  // As in the packed heart rate block: a box sized for the heart and three digits is centred once and
-  // the digits are right-aligned in it, so they never move; only the heart steps left for a third digit.
+  // The zone, as a pill in its colour, stands to the left of the digits, and there is no heart (owner,
+  // 2026-12-28): below zone 1 a Z0 pill, light text on the ring's dark grey for that zone; with no signal no
+  // pill, "--" and "no signal" under it. The timer and the heart rate line (the pill and the digits) are
+  // right-aligned on one edge, the two centred as a block: the owner's pick over a fixed box, a centred
+  // group, and the line right-aligned to a centred timer. So the block re-centres when the wider line
+  // changes width; between those changes nothing moves.
   setFont(116, 700, MONO);
-  const HEART = 40, GAP = 14, maxW = ctx.measureText('188').width, hw = ctx.measureText(h).width;
-  const right = C + (HEART + GAP + maxW) / 2;
-  heart(right - hw - GAP - HEART / 2, 302, HEART, vis ? (z > 0 ? hc : K.bad) : K.dim2);
+  const PILL = 66, GAP = 16, hw = ctx.measureText(h).width;
+  const lineW = (vis ? PILL + GAP : 0) + hw, right = C + Math.max(tw, lineW) / 2;
+  num(t, right, 168, tsz, K.fg, 'right');
+  ctx.fillStyle = K.dim2; ctx.fillRect(C - 120, 234, 240, 2);
+  if (vis) {
+    const px = right - hw - GAP - PILL;
+    rrect(px, 280, PILL, 44, 11); ctx.fillStyle = z > 0 ? hc : ZONE_RING[0]; ctx.fill();
+    num('Z' + Math.max(0, z), px + PILL / 2, 302, 32, z > 0 ? '#000' : ZONE_TEXT[0], 'center');
+  }
   num(h, right, 304, 116, hc, 'right');
-  if (z > 0) { rrect(C - 30, 362, 60, 38, 10); ctx.fillStyle = hc; ctx.fill(); num('Z' + z, C, 382, 30, '#000', 'center'); }
-  else if (!vis) txt('no signal', C, 380, 24, K.dim, 500);
+  if (!vis) txt('no signal', right, 380, 24, K.dim, 500, 'right');
 }
 // Page 2: what this step is, where in the session, and what comes next, in large type.
 function drawLargeStep(s, st, now) {
