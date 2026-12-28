@@ -5,6 +5,31 @@ import Toybox.Lang;
 
 // Sauna Demo (design/design.md §20.2): the made-up person, the faster clock, and what it does not
 // do. On the demo's sourcePath alone, so they run in make test DEMO=1.
+// A sensor that reads what it is told, one reading a second, then the last.
+(:test)
+class ScriptedSensors extends Sensors {
+
+    private var _rates as Array<Number>;
+    private var _at as Number = 0;
+
+    function initialize(rates as Array<Number>) {
+        Sensors.initialize();
+        _rates = rates;
+    }
+
+    function heartRate(now as Number) as Number? {
+        var rate = _rates[_at < _rates.size() ? _at : _rates.size() - 1];
+        _at++;
+        return rate;
+    }
+
+    function done() as Boolean {
+        return _at >= _rates.size();
+    }
+
+}
+
+
 (:test)
 module DemoTest {
 
@@ -20,10 +45,9 @@ module DemoTest {
         var sauna = new Body(), infrared = new Body();
         lived(sauna, Kinds.HEAT, 0, 900, "Sauna");
         lived(infrared, Kinds.HEAT, 0, 900, "Infrared");
-        // The simulator's plateau after 15 minutes: 62 + 113 x 0.65 x (1 - e^(-900/420)), about 126.
-        Test.assertMessage(sauna.rate > 120 && sauna.rate < 128, "15 minutes of heat: " + sauna.rate);
-        Test.assertMessage(infrared.rate > 90 && infrared.rate < sauna.rate - 20, "infrared warms less: " + infrared.rate);
-        Test.assertMessage(sauna.temperature > 40, "the watch warms too: " + sauna.temperature);
+        // The simulator's strong response after 15 minutes: 62 + 113 x 1.08 x (1 - e^(-900/300)), about 178.
+        Test.assertMessage(sauna.rate > 170 && sauna.rate < 180, "15 minutes of heat: " + sauna.rate);
+        Test.assertMessage(infrared.rate > 115 && infrared.rate < sauna.rate - 20, "infrared warms less: " + infrared.rate);
         return true;
     }
 
@@ -82,7 +106,7 @@ module DemoTest {
         }
         Test.assertMessage(Inputs.load().rate > before + 20, "five minutes of the first phase, heat");
         Inputs.hold(true);
-        Test.assert(sensors.temperature(0) != null);
+        Test.assertMessage(sensors.temperature(0) == null, "nothing in the demo reads a temperature");
         Inputs.restart(null);
         Test.assertEqual((Sensors.profileZones() as Array<Number>).toString(), Zones.fromMax(175).toString());
         return true;
@@ -126,8 +150,9 @@ module DemoTest {
         return true;
     }
 
-    // A warning that comes and goes within one real second, 20 of the session's, is still felt: App.pass
-    // asks for its vibration after each second, as here.
+    // A warning that comes and goes within one real second, 20 of the session's, is still felt, as the
+    // app plays them (Ticker.play, from App.pass): once when the timer comes a whole second late, and
+    // once more at the timer's usual pace of one of the session's seconds at a time.
     (:test)
     function aWarningWithinOneRealSecondIsFelt(logger as Test.Logger) as Boolean {
         var signals = new CountingSignals(), settings = new Settings();
@@ -136,15 +161,45 @@ module DemoTest {
         settings.warnBpm = 110;
         var flow = new Flow(settings, Zones.fromMax(Body.MOST), new Recorder(), signals);
         FlowTest.press(flow, [Flow.START, Flow.START] as Array<Number>);
-        var rates = [100, 100, 100, 140, 140, 140, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90] as Array<Number>;
-        var on = false;
-        for (var i = 0; i < rates.size(); i++) {
-            flow.second(rates[i], 5000);
-            flow.pulse(5000);
-            on = on || flow.warning();
+        var spike = [100, 100, 100, 140, 140, 140, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90] as Array<Number>;
+        var sensors = new ScriptedSensors(spike), ticker = new Ticker();
+        ticker.pace = Inputs.pace();
+        ticker.restart(0);
+        var count = ticker.due(1000);
+        Test.assertEqual(count, spike.size());
+        Ticker.play(flow, sensors, count, 1000);
+        Test.assertMessage(sensors.done() && !flow.warning(), "it came and went within the real second");
+        Test.assertEqualMessage(signals.warnings, 1, "and was felt");
+        sensors = new ScriptedSensors(spike);
+        ticker.restart(3500);
+        for (var t = 3550; t <= 4500; t += 50) {
+            Ticker.play(flow, sensors, ticker.due(t), t);
         }
-        Test.assertMessage(on && !flow.warning(), "it came and went within the twenty seconds");
+        Test.assert(sensors.done() && !flow.warning());
+        Test.assertEqualMessage(signals.warnings, 2, "felt again, a second at a time");
+        return true;
+    }
+
+    // The demo person's heart responds strongly to heat: with the settings as they are at first, the
+    // first program listed warns at zone 5 in its first heat step (design/design.md §20.2).
+    (:test)
+    function aDefaultProgramWarnsAtZone5(logger as Test.Logger) as Boolean {
+        var settings = new Settings(), signals = new CountingSignals();
+        Test.assertEqual(settings.warnAt, Zones.WARN_ZONE_5);
+        var flow = new Flow(settings, settings.zones(Sensors.profileZones()), new Recorder(), signals);
+        FlowTest.press(flow, [Flow.DOWN, Flow.START, Flow.START, Flow.START] as Array<Number>);
+        var session = flow.session as Session;
+        Inputs.restart(session);
+        var sensors = Inputs.sensors(), ticker = new Ticker();
+        ticker.pace = Inputs.pace();
+        ticker.restart(0);
+        for (var t = 50; t <= 60000 && session.warnings == 0; t += 50) {
+            Ticker.play(flow, sensors, ticker.due(t), t);
+        }
+        Test.assertMessage(session.warnings >= 1, "no warning in a real minute, " + session.total + " s of the session");
+        Test.assertEqual(session.kind, Kinds.HEAT);
         Test.assertEqual(signals.warnings, 1);
+        Inputs.restart(null);
         return true;
     }
 
