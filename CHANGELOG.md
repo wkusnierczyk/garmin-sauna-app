@@ -9,9 +9,9 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 - The project: Lite, Premium and a development build from one source tree, for every round
   five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.
-- Two editions: Sauna, free, with the settings Watch, Warn at and Font and the first five programs, which
-  records nothing and ends a session on its summary; and Sauna Premium, with every setting and all ten
-  programs, which records the session as a Garmin activity.
+- Two editions: Sauna, free, with the settings Watch, Running screen, Warn at and Font and the first
+  five programs, which records nothing and ends a session on its summary; and Sauna Premium, with
+  every setting and all ten programs, which records the session as a Garmin activity.
 - Two ways to run a session: Tracker, which times sauna, cold and rest phases as BACK marks them, and
   Program, which follows a plan step by step.
 - Ten built-in programs, five of them in Lite.
@@ -24,6 +24,10 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 - In Premium, the session is recorded as a Garmin activity, with a lap for every step or phase, and
   with the zone, the watch's temperature, the stated temperature and the time in heat, cold and rest.
 - Settings in Garmin Connect and on the watch, and an About page.
+- A large running screen, the default, for a fogged glass and eyes without glasses: the timer and
+  the heart rate one above the other at the same size, the step on a page of its own that shows by
+  itself for 6 s at every step, and the session's totals. The Running screen setting, in both
+  editions, keeps the packed screen instead, everything on one page.
 - A Font setting, in both editions: the app's screens in Sauuna, a typeface made for reading a watch
   through fog, by default, or in Barlow (Barlow Semi Condensed and Inconsolata). About and the store
   descriptions credit Sauuna beside the other two.

@@ -1,0 +1,34 @@
+info face="BarlowSemiCondensed-SemiBold.ttf" size=45 bold=0 italic=0 charset="" unicode=0 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=6,1
+common lineHeight=54 base=45 scaleW=908 scaleH=54 pages=1 packed=0
+page id=0 file="BarlowSemiCondensed-SemiBold-45.png"
+chars count=30
+char id=65 x=0 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=66 x=31 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=67 x=62 y=0 width=24 height=54 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=68 x=92 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=69 x=123 y=0 width=24 height=54 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=70 x=153 y=0 width=22 height=54 xoffset=0 yoffset=0 xadvance=22 page=0 chnl=15
+char id=71 x=181 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=72 x=212 y=0 width=26 height=54 xoffset=0 yoffset=0 xadvance=26 page=0 chnl=15
+char id=73 x=244 y=0 width=11 height=54 xoffset=0 yoffset=0 xadvance=11 page=0 chnl=15
+char id=74 x=261 y=0 width=24 height=54 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=75 x=291 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=76 x=322 y=0 width=23 height=54 xoffset=0 yoffset=0 xadvance=23 page=0 chnl=15
+char id=77 x=351 y=0 width=29 height=54 xoffset=0 yoffset=0 xadvance=29 page=0 chnl=15
+char id=78 x=386 y=0 width=27 height=54 xoffset=0 yoffset=0 xadvance=27 page=0 chnl=15
+char id=79 x=419 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=80 x=450 y=0 width=24 height=54 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=81 x=480 y=0 width=24 height=54 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=82 x=510 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=83 x=541 y=0 width=24 height=54 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=84 x=571 y=0 width=24 height=54 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=85 x=601 y=0 width=26 height=54 xoffset=0 yoffset=0 xadvance=26 page=0 chnl=15
+char id=86 x=633 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=87 x=664 y=0 width=35 height=54 xoffset=0 yoffset=0 xadvance=35 page=0 chnl=15
+char id=88 x=705 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=89 x=736 y=0 width=24 height=54 xoffset=0 yoffset=0 xadvance=24 page=0 chnl=15
+char id=90 x=766 y=0 width=22 height=54 xoffset=0 yoffset=0 xadvance=22 page=0 chnl=15
+char id=32 x=794 y=0 width=9 height=54 xoffset=0 yoffset=0 xadvance=9 page=0 chnl=15
+char id=214 x=809 y=0 width=25 height=54 xoffset=0 yoffset=0 xadvance=25 page=0 chnl=15
+char id=246 x=840 y=0 width=22 height=54 xoffset=0 yoffset=0 xadvance=22 page=0 chnl=15
+char id=8230 x=868 y=0 width=34 height=54 xoffset=0 yoffset=0 xadvance=34 page=0 chnl=15

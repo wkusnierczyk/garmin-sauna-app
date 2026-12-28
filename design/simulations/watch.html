@@ -1622,9 +1622,11 @@ function nextText(s, st) {
 function drawLargeNow(s, st) {
   const col = KIND_COLOR[st.kind];
   if (s.warn) { rrect(C - 118, 52, 236, 40, 20); ctx.fillStyle = K.bad; ctx.fill(); txt('HIGH HEART RATE', C, 73, 22, '#000', 700, 'center', 1); }
-  else txt(st.label.toUpperCase(), C, 74, 32, col, 700, 'center', 2);
+  else txt(st.label.toUpperCase(), C, 74, 36, col, 700, 'center', 2);
   const t = fmt(s.mode === 'program' ? st.dur - s.stepT : s.stepT);
-  const tsz = fitSize(t, 116, 700, 360, MONO);
+  // The watch's fixed cuts (§5.7): the timer at 116, or at the long timer's 94 when it does not fit (an hour on).
+  setFont(116, 700, MONO);
+  const tsz = ctx.measureText(t).width <= 360 ? 116 : 94;
   setFont(tsz, 700, MONO);
   const tw = ctx.measureText(t).width;
   const h = hrText(s), vis = h !== '--', z = vis ? hrZone : -1, hc = vis ? ZONE_TEXT[z] : K.dim;
@@ -1642,7 +1644,8 @@ function drawLargeNow(s, st) {
   if (vis) {
     const px = right - hw - GAP - PILL;
     rrect(px, 280, PILL, 44, 11); ctx.fillStyle = z > 0 ? hc : ZONE_RING[0]; ctx.fill();
-    num('Z' + Math.max(0, z), px + PILL / 2, 302, 32, z > 0 ? '#000' : ZONE_TEXT[0], 'center');
+    // In the watch's small number cut (31 at 454).
+    num('Z' + Math.max(0, z), px + PILL / 2, 302, 31, z > 0 ? '#000' : ZONE_TEXT[0], 'center');
   }
   num(h, right, 304, 116, hc, 'right');
   if (!vis) txt('no signal', right, 380, 24, K.dim, 500, 'right');
@@ -1652,14 +1655,19 @@ function drawLargeStep(s, st, now) {
   const col = KIND_COLOR[st.kind], auto = !!S.autoPage;
   if (auto) {
     // The page's frame lights in the step colour while it is showing by itself.
-    ctx.beginPath(); ctx.arc(C, C, 188, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+    // At 203, just inside the zone ring (its inner edge at 209), so it crosses none of the page's lines.
+    ctx.beginPath(); ctx.arc(C, C, 203, 0, Math.PI * 2); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
   }
   // A warning stays in view on this page too: the badge above the step, as on page 1.
   if (s.warn) { rrect(C - 118, 34, 236, 38, 19); ctx.fillStyle = K.bad; ctx.fill(); txt('HIGH HEART RATE', C, 54, 22, '#000', 700, 'center', 1); }
-  txt(fit(st.label.toUpperCase(), 58, 700, 330), C, 118, 58, col, 700, 'center', 2);
+  // The watch's fixed cuts (§5.7): the step's name at 57, or at the lines' 38 when it does not fit in 300 (inside
+  // the frame at that height), cut short only then; each line at 38, or at the medium label's 28, then cut.
+  const name = st.label.toUpperCase();
+  setFont(57, 700);
+  const nsz = ctx.measureText(name).width <= 300 ? 57 : 38;
+  txt(fit(name, nsz, 700, 300), C, 118, nsz, col, 700, 'center', nsz === 57 ? 2 : 1);
   const detail = s.mode === 'program' ? (st.detail || '') : `Lap ${s.lap}`;
-  // Long lines shrink to 30 px before they are cut short.
-  const line = (text, y, color, maxW) => { const sz = Math.max(30, fitSize(text, 38, 600, maxW)); txt(fit(text, sz, 600, maxW), C, y, sz, color, 600); };
+  const line = (text, y, color, maxW) => { setFont(38, 600); const sz = ctx.measureText(text).width <= maxW ? 38 : 28; txt(fit(text, sz, 600, maxW), C, y, sz, color, 600); };
   if (detail) line(detail, 186, K.fg, 340);
   const where = s.mode === 'program'
     ? `Round ${st.round} of ${s.steps[s.steps.length - 1].round}`
@@ -1667,7 +1675,7 @@ function drawLargeStep(s, st, now) {
   line(where, 250, K.fg, 340);
   line(nextText(s, st), 318, K.dim, 340);
   const t = fmt(s.mode === 'program' ? st.dur - s.stepT : s.stepT);
-  num(t, C, 382, 34, K.dim, 'center');
+  num(t, C, 382, 33, K.dim, 'center');
 }
 
 function drawTotals(s) {
@@ -1894,7 +1902,7 @@ for (const name of ['edition', 'speed', 'wear', 'response', 'warnAt', 'zoneBar',
 // The running screen's pages differ between layouts, so a change of layout starts again on page 1.
 let shownLayout = cfg.layout;
 function settingsChanged() {
-  if (cfg.layout !== shownLayout) { shownLayout = cfg.layout; S.page = 0; S.autoPage = null; }
+  if (cfg.layout !== shownLayout) { shownLayout = cfg.layout; S.page = 0; S.autoPage = null; S.banner = null; }
   for (const inp of document.querySelectorAll('input[name="wear"], input[name="edition"], input[name="layout"], input[name="font"]')) inp.checked = cfg[inp.name] === inp.value;
   applyFont();
   S.sel.settings = Math.min(S.sel.settings, menuRows().length - 1);

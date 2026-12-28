@@ -11,6 +11,12 @@
             <listEntry value="1">@Strings.WearStrap</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.layout" title="@Strings.SettingLayout">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LayoutLarge</listEntry>
+            <listEntry value="1">@Strings.LayoutPacked</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.zoneSource" title="@Strings.SettingZoneSource">
         <settingConfig type="list">
             <listEntry value="0">@Strings.ZonesWatch</listEntry>

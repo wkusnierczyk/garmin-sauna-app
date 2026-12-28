@@ -12,12 +12,16 @@ module CanvasTest {
     (:test)
     function eachSetHasItsOwnFonts(logger as Test.Logger) as Boolean {
         var sauuna = Canvas.ids(Settings.SAUUNA), barlow = Canvas.ids(Settings.BARLOW);
-        Test.assertEqual(sauuna.size(), Canvas.NUMBER_LARGE + 1);
-        Test.assertEqual(barlow.size(), Canvas.NUMBER_LARGE + 1);
+        Test.assertEqual(sauuna.size(), Canvas.FONTS);
+        Test.assertEqual(barlow.size(), Canvas.FONTS);
         Test.assertEqual(sauuna[Canvas.SMALL], Rez.Fonts.SauunaLabelSmall);
         Test.assertEqual(sauuna[Canvas.NUMBER_LARGE], Rez.Fonts.SauunaNumberLarge);
         Test.assertEqual(barlow[Canvas.SMALL], Rez.Fonts.LabelSmall);
         Test.assertEqual(barlow[Canvas.NUMBER_LARGE], Rez.Fonts.NumberLarge);
+        Test.assertEqual(sauuna[Canvas.STEP], Rez.Fonts.SauunaLabelStep);
+        Test.assertEqual(barlow[Canvas.NUMBER_HUGE], Rez.Fonts.NumberHuge);
+        Test.assert(Canvas.label(Canvas.STEP) && Canvas.label(Canvas.LINE) && Canvas.label(Canvas.CREDIT));
+        Test.assert(!Canvas.label(Canvas.NUMBER_LINE) && !Canvas.label(Canvas.NUMBER_HUGE) && !Canvas.label(Canvas.NUMBER));
         return true;
     }
 
@@ -47,8 +51,8 @@ module CanvasTest {
         Test.assert(Typefaces.credit != null);
         Typefaces.use(Settings.BARLOW);
         Test.assertEqual(Typefaces.set, Settings.BARLOW);
-        Test.assertEqual(Typefaces.fonts.size(), Canvas.NUMBER_LARGE + 1);
-        Test.assertEqual(Typefaces.ups.size(), Canvas.NUMBER_LARGE + 1);
+        Test.assertEqual(Typefaces.fonts.size(), Canvas.FONTS);
+        Test.assertEqual(Typefaces.ups.size(), Canvas.FONTS);
         Test.assert(Typefaces.credit == null);
         return true;
     }
@@ -63,7 +67,7 @@ module CanvasTest {
         Test.assertEqual(Typefaces.set, Settings.BARLOW);
         behind.use(Settings.BARLOW);
         Test.assertEqual(Typefaces.set, Settings.BARLOW);
-        Test.assertEqual(Typefaces.fonts.size(), Canvas.NUMBER_LARGE + 1);
+        Test.assertEqual(Typefaces.fonts.size(), Canvas.FONTS);
         return about != null;
     }
 

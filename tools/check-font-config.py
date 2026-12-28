@@ -11,12 +11,17 @@ derives what that must be and checks it, never the reverse. It also holds:
 
   - the two sets, Barlow and Sauuna (design/design.md §5.7): each Sauuna font's glyphs are its Barlow
     twin's less those Sauuna lacks, and every font's glyphs are in its typeface;
-  - every character of the strings and the built-in programs to every label font's glyphs, in both
+  - LabelStep, the large running screen's step name, to capitals alone (STEP_GLYPHS), and every step
+    name it can draw, the built-in programs' and the tracker's phases, upper-cased, to them;
+  - every character of the strings and the built-in programs to every other label font's glyphs, in both
     sets: a glyph a font lacks draws nothing, and nothing else says so. About's credit draws in
     Barlow's LabelSmall whichever set is chosen, so it is held to that font alone;
   - Barlow's number fonts (Inconsolata) to one advance for every glyph, and Sauuna's to one for the
     digits, its figures being tabular, so that digits never shift (§5.7);
   - every glyph to its cell: ttf2bmp spills ink left of a glyph's origin into the gap before it;
+  - no two fonts of one typeface to one size, at any target, unless their glyphs are the same:
+    garmin-font-scaler names a bitmap by its typeface and size alone, so one would overwrite the
+    other (in Sauuna's set, where a label and a number share the typeface);
   - every typeface and licence in resources/fonts to the SHA-256 the Makefile pins it to (FONT_FILES,
     SAUUNA_FILES), and the typefaces and every bitmap to the hashes make fonts records in
     fonts.sha256;
@@ -38,7 +43,13 @@ LICENCES = {'BarlowSemiCondensed-SemiBold': 'OFL-BarlowSemiCondensed.txt', 'Inco
             'Sauuna-Regular': 'OFL-Sauuna.txt'}
 # The two sets: Barlow's font ids, and Sauuna's, which are Barlow's with a prefix.
 SAUUNA = 'Sauuna'
-BARLOW_LABELS, NUMBERS = ['LabelSmall', 'LabelMedium', 'LabelLarge'], ['NumberSmall', 'NumberMedium', 'NumberLong', 'NumberLarge']
+# The large running screen's (design/design.md §5.4.1) follow the others'.
+BARLOW_LABELS = ['LabelSmall', 'LabelMedium', 'LabelLarge', 'LabelLine', 'LabelStep']
+# The step page's name (Screens.drawLargeStep) is a step's label or a phase's name in capitals, cut with
+# an ellipsis where it is too wide: its font has those glyphs alone, as Sauuna has them too, and ö as well as
+# Ö, in case the watch's toUpper leaves it lower case.
+STEP, STEP_GLYPHS, STEP_PHASES = 'LabelStep', set('ABCDEFGHIJKLMNOPQRSTUVWXYZ Öö…'), ('UpperHeat', 'UpperCold', 'UpperRest')
+NUMBERS = ['NumberSmall', 'NumberMedium', 'NumberLong', 'NumberLarge', 'NumberLine', 'NumberHuge']
 FACES = {'barlow': {**{i: 'BarlowSemiCondensed-SemiBold' for i in BARLOW_LABELS}, **{i: 'Inconsolata-Bold' for i in NUMBERS}},
          'sauuna': {SAUUNA + i: 'Sauuna-Regular' for i in BARLOW_LABELS + NUMBERS}}
 # The glyphs Barlow's fonts have and Sauuna 0.1.0 does not; and the credit's font, with its own glyphs.
@@ -203,9 +214,10 @@ ok(all(fonts[SAUUNA + i][1] == fonts[i][1] for i in BARLOW_LABELS + NUMBERS if i
 ok(all(set(charsets[SAUUNA + i]) == set(charsets[i]) - SAUUNA_LACKS for i in BARLOW_LABELS + NUMBERS
        if i in charsets and SAUUNA + i in charsets),
    "each Sauuna font's glyphs are its Barlow twin's less those Sauuna lacks, " + ' '.join(sorted(SAUUNA_LACKS)))
-ok(all(set(charsets[i]) - CREDIT_ONLY == set(charsets['LabelMedium']) for i in BARLOW_LABELS if i in charsets)
+ok(all(set(charsets[i]) - CREDIT_ONLY == set(charsets['LabelMedium']) for i in BARLOW_LABELS if i in charsets and i != STEP)
    and CREDIT_ONLY <= set(charsets.get(CREDIT, '')),
-   f"Barlow's label fonts have one set of glyphs, and {CREDIT}, About's credit, has {' '.join(sorted(CREDIT_ONLY))} too")
+   f"Barlow's label fonts but {STEP} have one set of glyphs, and {CREDIT}, About's credit, has {' '.join(sorted(CREDIT_ONLY))} too")
+ok(set(charsets.get(STEP, '')) == STEP_GLYPHS, f"{STEP}, the step page's name, has the capitals alone: {''.join(sorted(STEP_GLYPHS))}")
 mapped = {}
 for i, (face, _) in fonts.items():
     ttf = f'resources/fonts/{face}.ttf'
@@ -214,14 +226,27 @@ for i, (face, _) in fonts.items():
         lacking = set(charsets.get(i, '')) - mapped[ttf] - {' '}
         ok(not lacking, f"{i}'s glyphs are all in {ttf[len('resources/fonts/'):]}" + (f": not {sorted(lacking)}" if lacking else ''))
 
+shared = []
+# As garmin-font-scaler sizes a font for a target: Python's round, half to even.
+for w, h, _ in targets:
+    sizes = {}
+    for i, (face, size) in sorted(fonts.items()):
+        sizes.setdefault((face, round(size * min(w / rw, h / ref['resolution'][1]))), []).append(i)
+    shared += [f'{" and ".join(ids)}: {face} {px} at {w}x{h}' for (face, px), ids in sorted(sizes.items())
+               if len({frozenset(charsets.get(i, '')) for i in ids}) > 1]
+ok(not shared, "no two fonts of one typeface come to one size at any target with other glyphs, where one bitmap would overwrite the other"
+   + ''.join(f'\n          {x}' for x in shared))
+
 print("\nTEXT")
-labels = [i for i in BARLOW_LABELS + [SAUUNA + j for j in BARLOW_LABELS] if i in charsets]
+labels = [i for i in BARLOW_LABELS + [SAUUNA + j for j in BARLOW_LABELS] if i in charsets and not i.endswith(STEP)]
 have = set.intersection(*(set(charsets[i]) for i in labels))
-used, credit = set(), set()
+used, credit, named = set(), set(), set('…')
 for path in glob.glob('resources/strings/*.xml') + glob.glob('*/resources-base/strings/*.xml'):
     body = re.sub(r'<!--.*?-->', '', read(path), flags=re.S)
     for key, s in re.findall(r'<string\s+id="([^"]*)"\s*>([^<]*)</string>', body):
         chars = set(re.sub(r'\$\d\$', '', s).replace('\\n', '').replace('&amp;', '&'))
+        if key in STEP_PHASES:
+            named |= set(s.upper())
         if key == CREDIT_STRING:
             credit |= chars
         else:
@@ -229,7 +254,12 @@ for path in glob.glob('resources/strings/*.xml') + glob.glob('*/resources-base/s
 for path in glob.glob('programs/*.json'):
     program = json.loads(read(path))
     used |= set(program['name']) | {c for s in program['steps'] for c in s['label']}
+    named |= {c for s in program['steps'] for c in s['label'].upper()}
 used |= set('0123456789°C ·′:')
+steps = [i for i in (STEP, SAUUNA + STEP) if i in charsets]
+lacks = named - set.intersection(*(set(charsets[i]) for i in steps)) if steps else named
+ok(steps != [] and not lacks, f"{STEP}, in both sets, has every step name it can draw, in capitals, and the ellipsis"
+   + ('' if not lacks else f": missing {sorted(lacks)}"))
 ok(used <= have, "every label font, in both sets, has every character of the strings and the programs"
    + ('' if used <= have else f": missing {sorted(used - have)}"))
 ok(credit != set() and credit <= set(charsets.get(CREDIT, '')),

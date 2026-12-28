@@ -2,12 +2,18 @@
     xsi:noNamespaceSchemaLocation="http://developer.garmin.com/downloads/connect-iq/resources.xsd">
 
     <!-- Lite's settings in Garmin Connect (design/design.md §8), in the order of the watch's own menu
-         (source/SettingsMenu.mc): Watch, Warn at without a level of your own, and Font. Lite's alone, on
-         no other build's resource path: Premium's are in premium/resources-base. -->
+         (source/SettingsMenu.mc): Watch, Running screen, Warn at without a level of your own, and
+         Font. Lite's alone, on no other build's resource path: Premium's are in premium/resources-base. -->
     <setting propertyKey="@Properties.wear" title="@Strings.SettingWear">
         <settingConfig type="list">
             <listEntry value="0">@Strings.WearWrist</listEntry>
             <listEntry value="1">@Strings.WearStrap</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.layout" title="@Strings.SettingLayout">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LayoutLarge</listEntry>
+            <listEntry value="1">@Strings.LayoutPacked</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.warnAt" title="@Strings.SettingWarnAt">

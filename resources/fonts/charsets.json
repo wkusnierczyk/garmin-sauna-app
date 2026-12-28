@@ -28,6 +28,22 @@
         "fontCharset": "0123456789:"
     },
     {
+        "fontId": "LabelLine",
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?@©°·×öÖäåøé–′…"
+    },
+    {
+        "fontId": "LabelStep",
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ Öö…"
+    },
+    {
+        "fontId": "NumberLine",
+        "fontCharset": "0123456789:"
+    },
+    {
+        "fontId": "NumberHuge",
+        "fontCharset": "0123456789:-"
+    },
+    {
         "fontId": "SauunaLabelSmall",
         "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?°·×öÖä–′…"
     },
@@ -54,5 +70,21 @@
     {
         "fontId": "SauunaNumberLarge",
         "fontCharset": "0123456789:"
+    },
+    {
+        "fontId": "SauunaLabelLine",
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 %'()+,-./:?°·×öÖä–′…"
+    },
+    {
+        "fontId": "SauunaLabelStep",
+        "fontCharset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ Öö…"
+    },
+    {
+        "fontId": "SauunaNumberLine",
+        "fontCharset": "0123456789:"
+    },
+    {
+        "fontId": "SauunaNumberHuge",
+        "fontCharset": "0123456789:-"
     }
 ]
