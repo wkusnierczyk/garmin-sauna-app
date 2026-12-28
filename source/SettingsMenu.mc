@@ -10,7 +10,7 @@ import Toybox.Lang;
 // Premium's programs have a menu of their own (premium/source/ProgramsMenu.mc); About comes last.
 // A setting added to one goes to the other in the same change (design/design.md §8).
 //
-// Lite's rows are Watch, Warn at and Font. Premium's (:premium) declarations add the others; in the
+// Lite's rows are Watch, Running screen, Warn at and Font. Premium's (:premium) declarations add the others; in the
 // development build they do so when its switch is on Premium. Sauna Demo's are Premium's but two.
 module SettingsMenu {
 
@@ -19,6 +19,7 @@ module SettingsMenu {
     function liteRows() as Array<[String, ResourceId]> {
         return [
             ["wear", Rez.Strings.SettingWear],
+            ["layout", Rez.Strings.SettingLayout],
             ["warnAt", Rez.Strings.SettingWarnAt],
             ["font", Rez.Strings.SettingFont]
         ] as Array<[String, ResourceId]>;
@@ -34,6 +35,8 @@ module SettingsMenu {
         switch (key) {
             case "wear":
                 return [Rez.Strings.WearWrist, Rez.Strings.WearStrap] as Array<ResourceId>;
+            case "layout":
+                return [Rez.Strings.LayoutLarge, Rez.Strings.LayoutPacked] as Array<ResourceId>;
             case "warnAt":
                 return [Rez.Strings.WarnOff, Rez.Strings.WarnZone5, Rez.Strings.WarnMax] as Array<ResourceId>;
             case "font":
@@ -50,7 +53,13 @@ module SettingsMenu {
 
     (:lite)
     function value(key as String, s as Settings) as Number {
-        return key.equals("wear") ? s.wear : (key.equals("font") ? s.font : s.warnAt);
+        if (key.equals("wear")) {
+            return s.wear;
+        }
+        if (key.equals("layout")) {
+            return s.layout;
+        }
+        return key.equals("font") ? s.font : s.warnAt;
     }
 
     // What select sets the row to.
@@ -107,6 +116,7 @@ module SettingsMenu {
     function premiumRows() as Array<[String, ResourceId]> {
         return [
             ["wear", Rez.Strings.SettingWear],
+            ["layout", Rez.Strings.SettingLayout],
             ["zoneSource", Rez.Strings.SettingZoneSource],
             ["maxHr", Rez.Strings.SettingMaxHr],
             ["warnAt", Rez.Strings.SettingWarnAt],
@@ -144,6 +154,8 @@ module SettingsMenu {
         switch (key) {
             case "wear":
                 return s.wear;
+            case "layout":
+                return s.layout;
             case "zoneSource":
                 return s.zoneSource;
             case "maxHr":

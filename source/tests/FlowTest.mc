@@ -355,6 +355,132 @@ module FlowTest {
         return true;
     }
 
+    // ---- the running screen's pages (design/design.md §5.4)
+
+    function running(layout as Number, signals as Signals) as Flow {
+        var flow = made(new Recorder(), signals);
+        flow.settings.layout = layout;
+        flow.press(Flow.START, 0);
+        flow.press(Flow.START, 0);
+        Test.assertEqual(flow.screen, Flow.RUNNING);
+        return flow;
+    }
+
+    // The large layout's first step opens on its page, by itself, for AUTO_PAGE ms; then page 1.
+    (:test)
+    function theLargeLayoutOpensOnTheStepPage(logger as Test.Logger) as Boolean {
+        var flow = running(Settings.LARGE, new Signals());
+        Test.assertEqual(flow.pages(), 3);
+        Test.assertEqual(flow.showing(0), Flow.STEP_PAGE);
+        Test.assert(flow.shownByItself(Flow.AUTO_PAGE));
+        Test.assertMessage(!flow.banner(0), "no banner: the step page says it");
+        Test.assertEqual(flow.showing(Flow.AUTO_PAGE + 1), Flow.NOW_PAGE);
+        Test.assert(!flow.shownByItself(Flow.AUTO_PAGE + 1));
+        Test.assert(!flow.totals());
+        return true;
+    }
+
+    // A program's step that ends by itself shows the next one's page, and goes back to the page that
+    // was showing.
+    (:test)
+    function aStepThatEndsShowsTheNextStepsPage(logger as Test.Logger) as Boolean {
+        var signals = new CountingSignals(), flow = made(new Recorder(), signals);
+        flow.settings.layout = Settings.LARGE;
+        flow.program = GoldenTest.made([Kinds.HEAT, 3, 1, Kinds.COLD, 60, 1] as Array<Number>);
+        flow.screen = Flow.PROGRAM;
+        flow.press(Flow.START, 0);
+        flow.press(Flow.DOWN, 3000);
+        Test.assertEqualMessage(flow.showing(7000), 2, "DOWN from the step page");
+        for (var t = 1; t <= 3; t++) {
+            flow.second(90, 7000 + t * 1000);
+        }
+        var session = flow.session;
+        Test.assert(session != null && session.index == 1);
+        Test.assertEqual(flow.showing(10000), Flow.STEP_PAGE);
+        Test.assert(flow.shownByItself(10000 + Flow.AUTO_PAGE));
+        Test.assertEqualMessage(flow.showing(10001 + Flow.AUTO_PAGE), 2, "back to the totals");
+        Test.assertEqual(signals.moves, 2);
+        return true;
+    }
+
+    // UP and DOWN step through the three pages, both ways round.
+    (:test)
+    function theLargeLayoutsPagesWrapRound(logger as Test.Logger) as Boolean {
+        var flow = running(Settings.LARGE, new Signals());
+        flow.press(Flow.UP, 1000);
+        Test.assertMessage(!flow.shownByItself(1000), "a press takes over");
+        Test.assertEqual(flow.showing(1000), Flow.NOW_PAGE);
+        flow.press(Flow.UP, 2000);
+        Test.assertEqual(flow.showing(2000), 2);
+        Test.assert(flow.totals());
+        flow.press(Flow.DOWN, 3000);
+        Test.assertEqual(flow.showing(3000), Flow.NOW_PAGE);
+        Test.assertEqualMessage(flow.showing(100000), Flow.NOW_PAGE, "the page stays where the press put it");
+        return true;
+    }
+
+    // The packed layout has two pages and the banner, as before the large one.
+    (:test)
+    function thePackedLayoutHasTwoPagesAndTheBanner(logger as Test.Logger) as Boolean {
+        var flow = running(Settings.PACKED, new Signals());
+        Test.assertEqual(flow.pages(), 2);
+        Test.assertEqual(flow.showing(0), 0);
+        Test.assert(flow.banner(0) && !flow.shownByItself(0));
+        Test.assert(!flow.banner(Flow.BANNER));
+        flow.press(Flow.DOWN, 5000);
+        Test.assert(flow.totals());
+        flow.press(Flow.DOWN, 6000);
+        Test.assertEqual(flow.showing(6000), 0);
+        flow.press(Flow.BACK, 7000);
+        Test.assert(flow.banner(7000));
+        Test.assertEqualMessage(flow.showing(7000), 0, "a phase change stays on the page");
+        return true;
+    }
+
+    // A change of layout during a session starts again on page 1 and ends the step page showing by
+    // itself; a change of anything else leaves the page alone (design/design.md §8).
+    (:test)
+    function aChangeOfLayoutStartsAgainOnPageOne(logger as Test.Logger) as Boolean {
+        var flow = running(Settings.LARGE, new Signals());
+        var same = new Settings();
+        same.layout = Settings.LARGE;
+        flow.apply(same, Zones.fromMax(175));
+        Test.assertMessage(flow.shownByItself(1000), "the same layout keeps the step page");
+        var packed = new Settings();
+        packed.layout = Settings.PACKED;
+        flow.apply(packed, Zones.fromMax(175));
+        Test.assertEqual(flow.showing(1000), 0);
+        Test.assert(!flow.shownByItself(1000));
+        flow.press(Flow.DOWN, 2000);
+        Test.assert(flow.totals());
+        var warning = new Settings();
+        warning.layout = Settings.PACKED;
+        warning.warnAt = Zones.WARN_OFF;
+        flow.apply(warning, Zones.fromMax(175));
+        Test.assertMessage(flow.totals(), "another setting changed: the page stays");
+        var large = new Settings();
+        large.layout = Settings.LARGE;
+        flow.apply(large, Zones.fromMax(175));
+        Test.assertEqual(flow.showing(3000), Flow.NOW_PAGE);
+        Test.assertEqual(flow.pages(), 3);
+        return true;
+    }
+
+    // The packed layout's banner goes with it: switched to large while it is up, nothing draws it over
+    // the large layout's page.
+    (:test)
+    function aChangeOfLayoutEndsTheBanner(logger as Test.Logger) as Boolean {
+        var flow = running(Settings.PACKED, new Signals());
+        Test.assert(flow.banner(1000));
+        var large = new Settings();
+        large.layout = Settings.LARGE;
+        flow.apply(large, Zones.fromMax(175));
+        Test.assertMessage(!flow.banner(1000), "no banner over the large layout");
+        Test.assert(!flow.lively(1000));
+        Test.assertEqual(flow.showing(1000), Flow.NOW_PAGE);
+        return true;
+    }
+
     (:test)
     function aPauseKeepsThePartOfASecondBeforeIt(logger as Test.Logger) as Boolean {
         var ticker = new Ticker();

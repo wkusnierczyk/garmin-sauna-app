@@ -122,17 +122,20 @@ class Silence extends Signals {
 
 module Poses {
 
-    const COUNT = 15;
+    const COUNT = 19;
 
-    // When a pose is looked at, on the flow's clock: in the first banner's time, or long after it;
-    // even quarters of a second, where the warning's flash is lit.
+    // When a pose is looked at, on the flow's clock: while the first step's page shows by itself, or
+    // its banner is up, or long after; even quarters of a second, where the warning's flash is lit.
     function now(pose as Number) as Number {
-        return pose == 4 ? 1000 : 100000;
+        return pose == 4 || pose == 18 ? 1000 : 100000;
     }
 
+    // The running screen in the large layout (design/design.md §5.4.1), the default, but for 17 and
+    // 18, in the packed one.
     function flow(pose as Number) as Flow {
         var settings = new Settings();
-        if (pose >= 1 && pose <= 2 || pose >= 4 && pose <= 7) {
+        settings.layout = pose == 17 || pose == 18 ? Settings.PACKED : Settings.LARGE;
+        if (pose >= 1 && pose <= 2 || pose >= 4 && pose <= 7 || pose >= 16) {
             settings.programs = [0, 1, 2, 3, 4] as Array<Number>;
         }
         var flow = new Flow(settings, Zones.fromMax(175), new Recorder(), new Silence());
@@ -170,6 +173,14 @@ module Poses {
         switch (pose) {
             case 14:        // what the watch is rated for, before the first session on the wrist
                 return [rest, start, start] as Array<Act>;
+            case 15:        // a tracker's heat, below zone 1
+                return [rest, start, start, heart(71, 80, 120)] as Array<Act>;
+            case 16:        // the step page, chosen, with the warning
+                return program.addAll([start, heart(71, 162, 560), press(Flow.UP), down] as Array<Act>);
+            case 17:        // the packed layout, some way in
+                return program.addAll([start, heart(71, 128, 400)] as Array<Act>);
+            case 18:        // and its first step's banner
+                return program.add(start);
             case 0:         // the modes
                 return [rest] as Array<Act>;
             case 1:         // the programs
@@ -178,7 +189,7 @@ module Poses {
                 return program;
             case 3:         // the tracker, ready
                 return [rest, start] as Array<Act>;
-            case 4:         // a program's first step, with its banner
+            case 4:         // a program's first step, its page showing by itself
                 return program.add(start);
             case 5:         // and some way in
                 return program.addAll([start, heart(71, 128, 400)] as Array<Act>);

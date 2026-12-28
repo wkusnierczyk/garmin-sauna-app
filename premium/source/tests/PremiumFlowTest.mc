@@ -21,6 +21,7 @@ module PremiumFlowTest {
     function aTrackerSessionIsRecordedLapByLap(logger as Test.Logger) as Boolean {
         var recorder = new LoggingRecorder(), signals = new CountingSignals(), flow = made(recorder, signals);
         flow.premium = true;
+        flow.settings.layout = Settings.PACKED;
         press(flow, [Flow.START, Flow.START] as Array<Number>);
         Test.assertEqual(flow.screen, Flow.RUNNING);
         flow.second(90, 1000);

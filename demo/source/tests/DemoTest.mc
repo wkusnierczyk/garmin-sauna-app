@@ -210,7 +210,7 @@ module DemoTest {
         for (var i = 0; i < rows.size(); i++) {
             keys.add(rows[i][0]);
         }
-        Test.assertEqual(keys.toString(), ["zoneSource", "maxHr", "warnAt", "warnBpm", "zoneStrip", "defaultSaunaType",
+        Test.assertEqual(keys.toString(), ["layout", "zoneSource", "maxHr", "warnAt", "warnBpm", "zoneStrip", "defaultSaunaType",
             "defaultSaunaTemp", "font", SettingsMenu.PROGRAMS].toString());
         Test.assertEqual(SettingsMenu.premiumRows().size(), rows.size() + 2);
         Test.assertEqualMessage((SettingsMenu.names("warnAt") as Array<ResourceId>).size(), 4, "Premium's Warn at, with a level of your own");

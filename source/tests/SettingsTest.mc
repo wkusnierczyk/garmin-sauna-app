@@ -32,11 +32,12 @@ module SettingsTest {
         return true;
     }
 
-    // Lite's settings are Watch, Warn at and Font; the others keep their defaults (design/design.md §8).
+    // Lite's settings are Watch, Running screen, Warn at and Font; the others keep their defaults
+    // (design/design.md §8).
     // Lite's build declares no property for them; where they are declared, PremiumSettingsTest
     // stores other values first and reads as Lite.
     (:test)
-    function liteFixesAllButThree(logger as Test.Logger) as Boolean {
+    function liteFixesAllButFour(logger as Test.Logger) as Boolean {
         var settings = new Settings();
         settings.read(false);
         Test.assertEqual(settings.zoneSource, Settings.WATCH_ZONES);
@@ -62,13 +63,15 @@ module SettingsTest {
         return true;
     }
 
-    // Each edition's menu has its own rows: Lite's three, or Premium's ten and the programs. Font is
-    // the last setting, before the programs (design/design.md §8). Sauna Demo's has two fewer (DemoTest).
+    // Each edition's menu has its own rows: Lite's four, or Premium's eleven and the programs. Running
+    // screen comes right after Watch, and Font is the last setting, before the programs (design/design.md §8).
+    // Sauna Demo's has two fewer (DemoTest).
     (:test :nodemo)
     function theMenuIsTheEditions(logger as Test.Logger) as Boolean {
         var rows = SettingsMenu.rows();
-        Test.assertEqual(rows.size(), Edition.isPremium() ? 11 : 3);
+        Test.assertEqual(rows.size(), Edition.isPremium() ? 12 : 4);
         Test.assertEqual(rows[0][0], "wear");
+        Test.assertEqual(rows[1][0], "layout");
         Test.assertEqual(rows[rows.size() - (Edition.isPremium() ? 2 : 1)][0], "font");
         var warn = SettingsMenu.names("warnAt");
         Test.assertEqual(warn != null ? warn.size() : 0, Edition.isPremium() ? 4 : 3);
@@ -92,6 +95,41 @@ module SettingsTest {
         Test.assertEqualMessage(wrong.font, Settings.SAUUNA, "a value out of range is the default, Sauuna");
         Test.assertEqual(SettingsMenu.shown("font", lite), "Barlow");
         Test.assertEqual(SettingsMenu.next("font", lite), Settings.SAUUNA);
+        return true;
+    }
+
+    // Running screen is a setting in both editions, the large layout by default; Lite reads it as
+    // Premium does (design/design.md §5.4, §8).
+    (:test)
+    function theLayoutIsASettingInBothEditions(logger as Test.Logger) as Boolean {
+        var was = Properties.getValue("layout") as Number;
+        Test.assertEqualMessage(new Settings().layout, was, "read from its property");
+        Properties.setValue("layout", Settings.PACKED);
+        var lite = new Settings(), premium = new Settings();
+        lite.read(false);
+        premium.read(true);
+        Properties.setValue("layout", 5);
+        var wrong = new Settings();
+        Properties.setValue("layout", was);
+        Test.assertEqual(lite.layout, Settings.PACKED);
+        Test.assertEqual(premium.layout, Settings.PACKED);
+        Test.assertEqualMessage(wrong.layout, Settings.LARGE, "a value out of range is the default, large");
+        Test.assertEqual(SettingsMenu.shown("layout", lite), "Packed");
+        Test.assertEqual(SettingsMenu.next("layout", lite), Settings.LARGE);
+        return true;
+    }
+
+    // The large layout is the default. Its property is declared at 0, which the watch cannot read back,
+    // only the value now: make check-settings holds the declaration to it. Here, 0 is the large layout,
+    // and a value the setting does not have reads as it.
+    (:test)
+    function theLargeLayoutIsTheDefault(logger as Test.Logger) as Boolean {
+        Test.assertEqual(Settings.LARGE, 0);
+        var was = Properties.getValue("layout") as Number;
+        Properties.setValue("layout", -1);
+        var wrong = new Settings();
+        Properties.setValue("layout", was);
+        Test.assertEqual(wrong.layout, Settings.LARGE);
         return true;
     }
 

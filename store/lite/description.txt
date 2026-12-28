@@ -9,10 +9,12 @@ Tracker: press BACK to move on, from sauna to cold to rest and round again, and 
 Program: pick one of five plans, and the watch takes you through it, with a vibration at each step.
 
 ON THE SCREEN
-- The time left in the step, or spent in the phase, in large digits
-- Your heart rate, with its zone in colour and as a number
+- The time left in the step, or spent in the phase, and your heart rate, in large digits, one above the other
+- Your heart rate's zone, in colour and as a number
 - A ring that shows your zone over the step
-- The session's totals, on a second page
+- At every step or phase, a page of its own for a few seconds: what it is, where you are in the session, and what comes next, in large type
+- The session's totals, on a third page
+- Or all of it on one page, in smaller type, and the totals on a second: the Running screen setting
 
 HEART RATE WARNING
 Choose a level: zone 5 at first, your maximum heart rate, or off. When your heart rate reaches it, the watch vibrates and the screen flashes, until it falls again. The warning can be late or fail. Do not rely on it for your safety.
@@ -24,7 +26,7 @@ WEARING THE WATCH IN A SAUNA
 Garmin rates most of these watches for use up to 45 degrees C, and some up to 50 or 60. A sauna is hotter, and heat can damage a watch. The app says what your watch is rated for before the first session with the watch on your wrist. You can leave the watch outside and wear a chest strap instead: set Watch to "Off the wrist, chest strap". A strap's signal is lost under water.
 
 SETTINGS
-In Garmin Connect, and on the watch: hold UP before a session. Whether the watch is on your wrist or you wear a chest strap, the warning level, and the font.
+In Garmin Connect, and on the watch: hold UP before a session. Whether the watch is on your wrist or you wear a chest strap, the running screen, large or packed, the warning level, and the font.
 
 SAUNA PREMIUM
 Sauna Premium, a paid app of its own, saves the session as a Garmin activity with a lap for every phase, and adds every setting: your own zones and warning level, a timeline of the zones, your usual sauna, all ten programs, and whether to record as other or cardio.

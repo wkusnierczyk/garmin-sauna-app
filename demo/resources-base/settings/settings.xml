@@ -4,6 +4,12 @@
     <!-- Sauna Demo's settings in Garmin Connect: Premium's (premium/resources-base/settings), in the
          order of the watch's own menu (demo/source/SettingsMenu.mc), less Watch, since the demo reads
          no strap, and Record as, since it records nothing. make check-manifests holds it to Premium's. -->
+    <setting propertyKey="@Properties.layout" title="@Strings.SettingLayout">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LayoutLarge</listEntry>
+            <listEntry value="1">@Strings.LayoutPacked</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.zoneSource" title="@Strings.SettingZoneSource">
         <settingConfig type="list">
             <listEntry value="0">@Strings.ZonesWatch</listEntry>

@@ -3,8 +3,8 @@ import Toybox.Lang;
 
 // The settings (design/design.md §8), read from the app's properties, each held to its range.
 //
-// Lite has three of them, wear, warnAt, without a level of the wearer's own, and font; the others
-// keep their defaults, fixed. Premium reads them all (readPremium), and declares their properties in
+// Lite has four of them, wear, layout, warnAt, without a level of the wearer's own, and font; the
+// others keep their defaults, fixed. Premium reads them all (readPremium), and declares their properties in
 // premium/resources-base.
 class Settings {
 
@@ -12,6 +12,12 @@ class Settings {
     enum {
         WRIST,
         STRAP
+    }
+
+    // The running screen (§5.4): few things large over three pages, or everything on one.
+    enum {
+        LARGE,
+        PACKED
     }
 
     enum {
@@ -42,6 +48,7 @@ class Settings {
     static const LITE_PROGRAMS = [0, 1, 2, 3, 4] as Array<Number>;
 
     var wear as Number = WRIST;
+    var layout as Number = LARGE;
     var zoneSource as Number = WATCH_ZONES;
     var maxHr as Number = 0;            // 0: the profile's
     var warnAt as Number = Zones.WARN_ZONE_5;
@@ -57,11 +64,12 @@ class Settings {
         read(Edition.isPremium());
     }
 
-    // Lite's three settings, and Lite's fixed values for the others; with premium, Premium's read in
+    // Lite's four settings, and Lite's fixed values for the others; with premium, Premium's read in
     // their place. Lite's Warn at offers off, zone 5 and the max heart rate: a level of the wearer's
     // own reads as the default, as any value out of range does.
     function read(premium as Boolean) as Void {
         wear = PropertyUtils.getChoice("wear", WRIST, 2);
+        layout = PropertyUtils.getChoice("layout", LARGE, 2);
         warnAt = PropertyUtils.getChoice("warnAt", Zones.WARN_ZONE_5, 3);
         font = chosenFont();
         zoneSource = WATCH_ZONES;

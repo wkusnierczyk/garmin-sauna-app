@@ -42,7 +42,7 @@ four can sit on one watch.
 | Records an activity | with its switch on Premium | no | yes | no |
 | In the store | as its beta, *Sauna Beta*, alone | yes | yes | yes, free |
 
-Lite has three settings, Watch, Warn at and Font, and the first five programs, and records nothing: a session
+Lite has four settings, Watch, Running screen, Warn at and Font, and the first five programs, and records nothing: a session
 ends on its summary. Premium has every setting and all ten programs, and records the session as a
 Garmin activity ([`design/design.md`](../design/design.md) §20.2). The development build has
 everything Premium has, and a switch between the two: *Dev: edition* in its settings menu on the

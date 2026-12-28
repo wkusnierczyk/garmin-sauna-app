@@ -11,10 +11,12 @@ Tracker: press BACK to move on, from sauna to cold to rest and round again, and 
 Program: list up to eight of the ten plans in the settings, pick one, and the demo takes you through it, with a vibration at each step.
 
 ON THE SCREEN
-- The time left in the step, or spent in the phase, in large digits
-- The heart rate, with its zone in colour and as a number
+- The time left in the step, or spent in the phase, and the heart rate, in large digits, one above the other
+- The heart rate's zone, in colour and as a number
 - A ring that shows the zone over the step
-- The session's totals, on a second page
+- At every step or phase, a page of its own for a few seconds of real time: what it is, where you are in the session, and what comes next, in large type
+- The session's totals, on a third page
+- Or all of it on one page, in smaller type, and the totals on a second: the Running screen setting
 
 HEART RATE WARNING
 Choose a level: zone 5 at first, the maximum heart rate, a level of your own, or off. When the made-up heart rate reaches it, the watch vibrates and the screen flashes, until it falls again.
@@ -23,7 +25,7 @@ AFTERWARDS
 Pause, choose End, and a summary shows the times, the heart rate and the time in each zone, a timeline of them, or both, as you choose. It is the session's last screen: Sauna Demo saves no activity.
 
 SETTINGS
-In Garmin Connect, and on the watch: hold UP before a session. Sauna Premium's settings but two: heart rate zones, the demo person's or from a maximum of your own, the warning level, the zones in the summary, your usual sauna and its temperature, which programs are listed, and the font. Sauna Premium also has Watch, on the wrist or a chest strap, and Record as, which a demo that reads no sensors and records nothing leaves out.
+In Garmin Connect, and on the watch: hold UP before a session. Sauna Premium's settings but two: the running screen, large or packed, heart rate zones, the demo person's or from a maximum of your own, the warning level, the zones in the summary, your usual sauna and its temperature, which programs are listed, and the font. Sauna Premium also has Watch, on the wrist or a chest strap, and Record as, which a demo that reads no sensors and records nothing leaves out.
 
 WATCHES
 Selected round Garmin watches with five buttons and Connect IQ 5 or newer: the store lists which.

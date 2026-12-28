@@ -160,6 +160,90 @@ module GoldenTest {
         return true;
     }
 
+    // The large layout's first page: the block's right edge and the zone's pill, for the simulator's cases
+    // of timers and heart rates of each width, with a signal and without, to a hundredth of a unit.
+    (:test)
+    function theLargeBlockStandsWhereTheSimulatorPutsIt(logger as Test.Logger) as Boolean {
+        Test.assertEqualMessage(Screens.LARGE_TIMER_Y, Golden.LARGE_TIMER_Y, "the timer's line");
+        Test.assertEqualMessage(Screens.LARGE_RATE_Y, Golden.LARGE_RATE_Y, "the heart rate's line");
+        Test.assertEqualMessage(Screens.LARGE_QUIET_Y, Golden.LARGE_QUIET_Y, "no signal's line");
+        same(Golden.LARGE_PILL, [Screens.LARGE_PILL_Y, Screens.LARGE_PILL_W, Screens.LARGE_PILL_H, Screens.LARGE_PILL_R] as Array<Number>,
+            "the pill's top, width, height and corner");
+        var cases = Golden.LARGE_BLOCKS;
+        for (var i = 0; i < cases.size(); i += 5) {
+            var signal = cases[i + 2] == 1, at = Screens.block(cases[i] / 100.0, cases[i + 1] / 100.0, signal);
+            Test.assertEqualMessage(Math.round(at[0] * 100).toNumber(), cases[i + 3], "the block's right edge, case " + i / 5);
+            if (signal) {
+                Test.assertEqualMessage(Math.round(at[1] * 100).toNumber(), cases[i + 4], "the pill's left edge, case " + i / 5);
+            }
+        }
+        return true;
+    }
+
+    // The large layout's pages through a tracker session, by the simulator's script: the step page shows
+    // itself at the start and at every phase change, for its time, paused or not, and UP or DOWN take over.
+    (:test)
+    function theLargePagesTurnAsInTheSimulator(logger as Test.Logger) as Boolean {
+        Test.assertEqual(Flow.AUTO_PAGE, Golden.AUTO_PAGE);
+        var flow = FlowTest.made(new Recorder(), new Signals());
+        flow.settings.layout = Settings.LARGE;
+        flow.press(Flow.START, 0);
+        flow.press(Flow.START, 0);
+        var rows = Golden.PAGING;
+        for (var i = 0; i < rows.size(); i += 4) {
+            var t = rows[i], button = rows[i + 1];
+            if (button >= 0) {
+                flow.press(button, t);
+            }
+            var what = "at " + t + " ms";
+            if (rows[i + 2] < 0) {
+                Test.assertEqualMessage(flow.screen, Flow.PAUSED, what + ", paused");
+                continue;
+            }
+            Test.assertEqualMessage(flow.screen, Flow.RUNNING, what);
+            Test.assertEqualMessage(flow.showing(t), rows[i + 2], "the page " + what);
+            Test.assertEqualMessage(flow.shownByItself(t), rows[i + 3] == 1, "by itself or not " + what);
+        }
+        return true;
+    }
+
+    // A font of the Barlow set, as its resource: what Golden names the simulator's sizes by.
+    function font(id as Number) as ResourceId {
+        return Canvas.ids(Settings.BARLOW)[id];
+    }
+
+    function sameFonts(want as Array<ResourceId>, ids as Array<Number>, what as String) as Void {
+        Test.assertEqualMessage(ids.size(), want.size(), what);
+        for (var i = 0; i < ids.size(); i++) {
+            Test.assertMessage(font(ids[i]) == want[i], what + ", " + i);
+        }
+    }
+
+    // The large layout's other drawing, as the simulator's drawLargeNow and drawLargeStep draw it: the
+    // phase label, the badges, the step page's lines and frame, and each text's two cuts, the widest the
+    // larger may be and the fonts the simulator's sizes are.
+    (:test)
+    function theLargePagesAreDrawnAsInTheSimulator(logger as Test.Logger) as Boolean {
+        Test.assertEqualMessage(Screens.LARGE_PHASE_Y, Golden.LARGE_PHASE_Y, "the phase label's line");
+        Test.assertMessage(font(Screens.LARGE_PHASE_FONT) == Golden.LARGE_PHASE_FONT, "the phase label's font");
+        same(Golden.LARGE_NOW_BADGE, Screens.LARGE_NOW_BADGE, "page 1's badge");
+        same(Golden.LARGE_STEP_LINES, Screens.LARGE_STEP_LINES, "the step page's lines");
+        same(Golden.LARGE_FRAME, Screens.LARGE_FRAME, "the step page's frame");
+        same(Golden.LARGE_STEP_BADGE, Screens.LARGE_STEP_BADGE, "the step page's badge");
+        Test.assertMessage(font(Screens.LARGE_STEP_TIMER_FONT) == Golden.LARGE_STEP_TIMER_FONT, "the step page's timer");
+        var mosts = [[Screens.LARGE_TIMER_MOST, Golden.LARGE_TIMER_MOST], [Screens.LARGE_NAME_MOST, Golden.LARGE_NAME_MOST],
+            [Screens.LARGE_LINE_MOST, Golden.LARGE_LINE_MOST]] as Array<[Number, Number]>;
+        for (var i = 0; i < mosts.size(); i++) {
+            Test.assertEqualMessage(mosts[i][0], mosts[i][1], "the widest in the larger cut, " + i);
+            Test.assert(Screens.larger(mosts[i][1].toFloat(), mosts[i][0]));
+            Test.assert(!Screens.larger(mosts[i][1] + 0.5, mosts[i][0]));
+        }
+        sameFonts(Golden.LARGE_TIMER_FONTS, Screens.LARGE_TIMER_FONTS, "the timer's cuts");
+        sameFonts(Golden.LARGE_NAME_FONTS, Screens.LARGE_NAME_FONTS, "the name's cuts");
+        sameFonts(Golden.LARGE_LINE_FONTS, Screens.LARGE_LINE_FONTS, "the lines' cuts");
+        return true;
+    }
+
     (:test)
     function theHeatIconIsTheSimulators(logger as Test.Logger) as Boolean {
         same(Golden.HEAT_SIGN, Icons.HEAT_SIGN, "the heat icon's sign");

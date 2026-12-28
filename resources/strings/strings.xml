@@ -36,6 +36,10 @@
     <string id="Total">Total</string>
     <string id="RoundStep">Round $1$/$2$ · step $3$/$4$</string>
     <string id="Next">Next  $1$</string>
+    <!-- The large layout's step page (design/design.md §5.4.1). -->
+    <string id="RoundOf">Round $1$ of $2$</string>
+    <string id="TotalOf">Total $1$</string>
+    <string id="NextOf">Next: $1$</string>
     <string id="LastStep">Last step</string>
     <string id="NoSignal">no signal</string>
     <string id="HighHeartRate">HIGH HEART RATE</string>
@@ -59,6 +63,9 @@
     <string id="SettingWear">Watch</string>
     <string id="WearWrist">On the wrist</string>
     <string id="WearStrap">Off the wrist, chest strap</string>
+    <string id="SettingLayout">Running screen</string>
+    <string id="LayoutLarge">Large</string>
+    <string id="LayoutPacked">Packed</string>
     <string id="SettingWarnAt">Warn at</string>
     <string id="WarnOff">Off</string>
     <string id="WarnZone5">Zone 5</string>
