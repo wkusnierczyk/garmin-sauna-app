@@ -40,7 +40,9 @@ ifneq ($(findstring environment,$(origin DEMO)),)
 endif
 ifeq ($(DEMO),1)
   ifeq ($(origin EDITION),command line)
-    $(error DEMO=1 builds Sauna Demo, an app of its own: drop EDITION=$(EDITION))
+    ifneq ($(EDITION),)
+      $(error DEMO=1 builds Sauna Demo, an app of its own: drop EDITION=$(EDITION))
+    endif
   endif
   override EDITION := demo
   MANIFEST := manifest-demo.xml
@@ -596,7 +598,7 @@ check-dev-leak:
 ## Build all four and check the store builds, Sauna Demo's among them, for anything of the development build [DEVICE DEV_KEY]
 check-store:
 	@for e in lite premium dev; do $(SUBMAKE) --no-print-directory build EDITION=$$e DEMO= || exit 1; done
-	@$(SUBMAKE) --no-print-directory build DEMO=1
+	@$(SUBMAKE) --no-print-directory build DEMO=1 EDITION=
 	@python3 tools/check-dev-leak.py --require --beta-id "$(BETA_ID)"
 
 # Made-up bundles, 7-zip archives as monkeyc writes them, so it needs libarchive's tar: macOS's tar,

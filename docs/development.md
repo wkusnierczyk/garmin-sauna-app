@@ -266,4 +266,8 @@ repository needs read access on that package.
    draft release, signed with the key in the environment `release`: the secret `DEVELOPER_KEY`, base64 of
    the DER file. The environment exists and admits only `v*` tags; the secret is still to be set:
    `base64 < ../garmin-keys/developer_key | gh secret set DEVELOPER_KEY --env release`.
-3. The owner reads the draft, publishes it, and uploads the bundles. An upload publishes at once.
+3. The owner reads the draft, publishes it, and uploads the bundles. An upload publishes at once. The
+   store reads no version from a bundle: type Lite's and Premium's exactly as their manifests have
+   them, `X.Y.Z`, and Sauna Demo's as `X.Y.Z-demo` (`0.1.0-demo` first), so that it is never taken
+   for an edition's (playbook, `reference/store.md`). Sauna Demo's first upload creates its listing,
+   with its cover, `store/demo/graphics/SaunaDemoCover.png`.
