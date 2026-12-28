@@ -15,6 +15,8 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 - Two ways to run a session: Tracker, which times sauna, cold and rest phases as BACK marks them, and
   Program, which follows a plan step by step.
 - Ten built-in programs, five of them in Lite.
+- A program's screen before it starts: its timeline, with a red triangle at the step in the first row,
+  and its steps three at a time, large, scrolling until the last step is the first row.
 - The heart rate, smoothed, with its zone in colour and as a number, and a ring that shows the zone
   over the step.
 - A heart rate warning: the watch vibrates and the screen flashes.
