@@ -433,7 +433,7 @@ function stepAfter(v, lo, hi, by, zero) {
 const SETTINGS = {
   wear: { label: 'Watch', values: { wrist: 'On the wrist', strap: 'Off the wrist, chest strap' } },
   zoneSource: { label: 'Heart rate zones', values: { watch: 'From Garmin Connect', max: 'From the max heart rate' } },
-  ownMax: { label: 'Max heart rate', step: v => stepAfter(v, 140, 210, 5, true), show: v => (v ? `${v} bpm` : 'From Garmin Connect') },
+  ownMax: { label: 'Max heart rate', step: v => stepAfter(v, 140, 210, 5, true), show: v => (v ? `${v} bpm` : demo() ? "The demo person's" : 'From Garmin Connect') },
   warnAt: { label: 'Warn at', values: { off: 'Off', z5: 'Zone 5', max: 'Max heart rate', custom: 'A level of your own' } },
   warnBpm: { label: 'Your own warning level', step: v => stepAfter(v, 120, 200, 5, false), show: v => `${v} bpm` },
   zoneBar: { label: 'Zones in the summary', values: { cumulative: 'Time in each zone', timeline: 'Timeline', both: 'Both' } },
@@ -461,6 +461,8 @@ function choicesOf(key) {
 }
 function shownOf(key) {
   const d = SETTINGS[key];
+  // The demo's zones are its made-up person's, not Garmin Connect's.
+  if (demo() && key === 'zoneSource' && cfg.zoneSource === 'watch') return "The demo person's";
   if (d.values) return d.values[key === 'warnAt' ? warnAt() : cfg[key]];
   return d.show ? d.show(cfg[key]) : null;
 }
@@ -814,7 +816,8 @@ function tickHR(h, s) {
   if (s) {
     const st = curStep(s), t = s.stepT;
     if (st.kind === 'heat') {
-      const r = RESPONSE[cfg.response], kind = st.label === 'Infrared' ? 0.55 : st.label === 'Steam' ? 0.76 : 1;
+      // The demo's person responds strongly, so that a program shows zones 4 and 5 and the warning (#53).
+      const r = RESPONSE[demo() ? 'strong' : cfg.response], kind = st.label === 'Infrared' ? 0.55 : st.label === 'Steam' ? 0.76 : 1;
       target = REST_HR + (cfg.maxHr - REST_HR) * r.gain * kind * (1 - Math.exp(-t / r.tau)); tau = 30;
     }
     else if (st.kind === 'cold') { target = t < 25 ? REST_HR + 46 : REST_HR + 8; tau = t < 25 ? 6 : 15; }
@@ -1458,9 +1461,9 @@ function drawPre() {
   txt('BACK marks the next phase', C, 252, 22, K.dim2, 500);
   heart(C - 46, 310, 26, K.bad);
   num(hrText(null), C - 24, 312, 40, ZONE_TEXT[hrZone], 'left');
-  const wrist = cfg.wear === 'wrist';
+  const wrist = demo() || cfg.wear === 'wrist';
   ctx.fillStyle = K.ok; ctx.beginPath(); ctx.arc(C - 92, 356, 6, 0, Math.PI * 2); ctx.fill();
-  txt(wrist ? 'Wrist HR ready' : 'Chest strap ready', C - 78, 357, 23, K.dim, 500, 'left');
+  txt(demo() ? 'Demo HR ready' : wrist ? 'Wrist HR ready' : 'Chest strap ready', C - 78, 357, 23, K.dim, 500, 'left');
   txt('START to begin', C, 400, 22, K.heat, 600);
   bezelArc(START_ANGLE, 16, K.heat);
 }
