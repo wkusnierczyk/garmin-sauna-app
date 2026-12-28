@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check the three manifests against each other and against their pinned ids.
+"""Check the four manifests against each other and against their pinned ids.
 
-manifest.xml is Lite's, manifest-premium.xml is Premium's and manifest-dev.xml is the
-development build's. Each edition's jungle names
+manifest.xml is Lite's, manifest-premium.xml is Premium's, manifest-dev.xml is the
+development build's and manifest-demo.xml Sauna Demo's (#53). Each build's jungle names
 one, because monkeyc will not set project.manifest twice in one build, so the product list,
-the API level and the rest exist three times. This is the check that the copies have not drifted:
+the API level and the rest exist four times. This is the check that the copies have not drifted:
 
   - each manifest carries the application id PINNED here. The store and the watch know an app
     by that id alone, so an id swapped between the editions would publish the paid edition
@@ -13,10 +13,17 @@ the API level and the rest exist three times. This is the check that the copies 
     (wkusnierczyk/garmin-heartrate-time#127);
   - the versions may differ: each edition gets a new version on its own terms;
   - nothing else may, but the permissions: Lite records no activity (design/design.md §13.1), so
-    it does not ask for the two that recording needs. The name is @Strings.AppName in all three,
-    and Premium's and the development build's come from their own resources-base;
+    it does not ask for the two that recording needs, and Sauna Demo reads no sensor and records
+    nothing, so it asks for none. The name is @Strings.AppName in all four, and Premium's, the
+    development build's and the demo's come from their own resources-base;
+  - no two manifests carry the same id, so that no build can be exported as another: Sauna Demo
+    under a store edition's id would publish the demo to that edition's listing;
   - each asks for exactly its PERMISSIONS below. Every permission is listed in the store and
     answered for in docs/privacy.md, so adding one is a decision, never a side effect.
+
+Sauna Demo's phone settings (demo/resources-base/settings) are Premium's less Watch and Record as,
+the two its menu on the watch leaves out (design/design.md §20.2): a setting added to Premium's
+must reach the demo's too.
 
 And no manifest*.xml may carry the application id of the development build's store beta, Sauna
 Beta (#35), which the Makefile keeps as BETA_ID and passes in as --beta-id: a bundle under it is the
@@ -35,10 +42,12 @@ from manifest_id import application_id, normal
 LITE = 'manifest.xml'
 PREMIUM = 'manifest-premium.xml'
 DEV = 'manifest-dev.xml'
+DEMO = 'manifest-demo.xml'
 PINNED = {
     LITE: 'd3db555c-6af8-465c-ba53-743b6abcb315',
     PREMIUM: '3acb72bc-e85b-4273-9fae-ba12927eaa34',
     DEV: '9f9332f1-3760-48dd-b508-e697d3c5c79a',
+    DEMO: 'ecd0d729-af08-4928-81e5-8420d09a2924',
 }
 # Recording a Garmin activity, which Lite does not.
 RECORDING = ['Fit', 'FitContributor']
@@ -46,8 +55,13 @@ PERMISSIONS = {
     LITE: ['Sensor', 'UserProfile'],
     PREMIUM: RECORDING + ['Sensor', 'UserProfile'],
     DEV: RECORDING + ['Sensor', 'UserProfile'],
+    DEMO: [],
 }
-JUNGLES = {'lite.jungle': LITE, 'premium.jungle': PREMIUM, 'dev.jungle': DEV}
+JUNGLES = {'lite.jungle': LITE, 'premium.jungle': PREMIUM, 'dev.jungle': DEV, 'demo.jungle': DEMO}
+# Sauna Demo's phone settings, and the two of Premium's it has not.
+PREMIUM_SETTINGS = 'premium/resources-base/settings/settings.xml'
+DEMO_SETTINGS = 'demo/resources-base/settings/settings.xml'
+NOT_IN_DEMO = ['wear', 'recordAs']
 
 fail = []
 
@@ -68,6 +82,18 @@ def shared(text):
         sys.exit('no <iq:application> element')
     blanked = re.sub(r'''(\s(?:id|version)\s*=\s*)(?:"[^"]*"|'[^']*')''', r'\g<1>""', tag.group(0))
     return text.replace(tag.group(0), blanked)
+
+
+def bare(text):
+    """The text without its comments and its permissions, whichever way the element is written."""
+    text = re.sub(r'<!--.*?-->\s*', '', text, flags=re.S)
+    return re.sub(r'\s*<iq:permissions\s*(?:/>|>.*?</iq:permissions>)', '', text, flags=re.S)
+
+
+def settings(text):
+    """The <setting> elements of a settings.xml, comments dropped, keyed by property."""
+    text = re.sub(r'<!--.*?-->', '', text, flags=re.S)
+    return [(m.group(1), m.group(0)) for m in re.finditer(r'<setting\s+propertyKey="@Properties\.(\w+)".*?</setting>', text, re.S)]
 
 
 def valid_uuid(value):
@@ -99,6 +125,12 @@ for jungle, manifest in JUNGLES.items():
     named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open(jungle, encoding='utf-8').read(), re.M)
     ok(named == [manifest], f"{jungle} must name {manifest}" + ('' if named == [manifest] else f", not {named}"))
 
+ids = {}
+for path in PINNED:
+    ids.setdefault(normal(application_id(texts[path])), []).append(path)
+shared_ids = [paths for paths in ids.values() if len(paths) > 1]
+ok(not shared_ids, 'no two manifests may carry the same application id' + (f': {shared_ids}' if shared_ids else ''))
+
 lite = shared(texts[LITE])
 for path in (PREMIUM, DEV):
     other = shared(texts[path])
@@ -106,6 +138,17 @@ for path in (PREMIUM, DEV):
     if lite != other:
         sys.stdout.writelines(difflib.unified_diff(
             lite.splitlines(keepends=True), other.splitlines(keepends=True), fromfile=LITE, tofile=path))
+
+# Sauna Demo's asks for no permission at all (above), and has a comment of its own.
+demo = bare(shared(texts[DEMO]))
+ok(bare(lite) == demo, f"{DEMO} must match {LITE} in everything but id, version, comments and permissions")
+if bare(lite) != demo:
+    sys.stdout.writelines(difflib.unified_diff(
+        bare(lite).splitlines(keepends=True), demo.splitlines(keepends=True), fromfile=LITE, tofile=DEMO))
+
+premium_settings = [s for key, s in settings(open(PREMIUM_SETTINGS, encoding='utf-8').read()) if key not in NOT_IN_DEMO]
+demo_settings = [s for _, s in settings(open(DEMO_SETTINGS, encoding='utf-8').read())]
+ok(premium_settings == demo_settings, f"{DEMO_SETTINGS} must be {PREMIUM_SETTINGS} less {' and '.join(NOT_IN_DEMO)}")
 
 # The capture build's (capture.jungle) has an entry and an id of its own, and is in no store. It is
 # a Lite build, so it asks for exactly Lite's permissions: checked before shared() drops the

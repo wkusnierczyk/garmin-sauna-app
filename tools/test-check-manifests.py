@@ -6,7 +6,9 @@ runs the check there: the tree as it is must pass, and each change must fail. Th
 ones the check exists for, among them the one it once missed: the capture build's manifest asking
 for the recording's permissions, which its comparison with Lite's drops (PR #25's review). The
 check runs as make runs it, with the Makefile's BETA_ID as --beta-id, and a manifest carrying the
-store beta's id, however it is spelt, or a new manifest carrying it, must fail it (#35).
+store beta's id, however it is spelt, or a new manifest carrying it, must fail it (#35). So must
+Sauna Demo's (#53) asking for any permission, carrying a store edition's id, or a phone setting that
+is not Premium's less Watch and Record as.
 
 Pure Python, no SDK.
 """
@@ -25,6 +27,18 @@ SENSOR = '            <iq:uses-permission id="Sensor"/>\n'
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from manifest_id import replace_id  # noqa: E402
 
+# The phone settings the check holds Sauna Demo's to.
+SETTINGS = {'premium': 'premium/resources-base/settings/settings.xml', 'demo': 'demo/resources-base/settings/settings.xml'}
+
+
+def copy_tree(tree):
+    for f in glob.glob(os.path.join(ROOT, 'manifest*.xml')) + glob.glob(os.path.join(ROOT, '*.jungle')):
+        shutil.copy(f, tree)
+    for path in SETTINGS.values():
+        os.makedirs(os.path.join(tree, os.path.dirname(path)), exist_ok=True)
+        shutil.copy(os.path.join(ROOT, path), os.path.join(tree, path))
+
+
 # The store beta's id, read from the Makefile, as make check-manifests passes it.
 FOUND = re.search(r'^(?:override\s+)?BETA_ID\s*:=\s*(\S+)\s*$', open(os.path.join(ROOT, 'Makefile'), encoding='utf-8').read(), re.M)
 if not FOUND:
@@ -42,6 +56,28 @@ def loses_recording(text):
 
 def gains_product(text):
     return text.replace('<iq:products>\n', '<iq:products>\n            <iq:product id="venu3"/>\n', 1)
+
+
+def asks_for_sensor(text):
+    return text.replace('<iq:permissions/>', '<iq:permissions>\n' + SENSOR + '        </iq:permissions>', 1)
+
+
+def lite_id(text):
+    return replace_id(text, 'd3db555c-6af8-465c-ba53-743b6abcb315')
+
+
+def gains_watch(text):
+    return text.replace('    <setting propertyKey="@Properties.zoneSource"', '''    <setting propertyKey="@Properties.wear" title="@Strings.SettingWear">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.WearWrist</listEntry>
+            <listEntry value="1">@Strings.WearStrap</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.zoneSource"''', 1)
+
+
+def loses_font(text):
+    return re.sub(r'    <setting propertyKey="@Properties.font".*?</setting>\n', '', text, count=1, flags=re.S)
 
 
 def beta_id(text):
@@ -68,14 +104,18 @@ CASES = [
     ("the development build's does not ask for them", 'manifest-dev.xml', loses_recording, False),
     ('the capture manifest gains a product', 'manifest-capture.xml', gains_product, False),
     ("Premium's manifest gains a product", 'manifest-premium.xml', gains_product, False),
+    ("Sauna Demo's manifest asks for Sensor", 'manifest-demo.xml', asks_for_sensor, False),
+    ("Sauna Demo's manifest carries Lite's id", 'manifest-demo.xml', lite_id, False),
+    ("Sauna Demo's manifest gains a product", 'manifest-demo.xml', gains_product, False),
+    ("Sauna Demo's phone settings gain Watch", SETTINGS['demo'], gains_watch, False),
+    ("Sauna Demo's phone settings lose Font", SETTINGS['demo'], loses_font, False),
 ]
 
 failed = 0
 BETA_FAILURE = "FAIL  {path} must not carry the store beta's id"
 for what, path, change, passes in CASES:
     with tempfile.TemporaryDirectory() as tree:
-        for f in glob.glob(os.path.join(ROOT, 'manifest*.xml')) + glob.glob(os.path.join(ROOT, '*.jungle')):
-            shutil.copy(f, tree)
+        copy_tree(tree)
         if change:
             target = os.path.join(tree, path)
             source = target if os.path.exists(target) else os.path.join(tree, 'manifest-dev.xml')
@@ -95,8 +135,7 @@ for what, path, change, passes in CASES:
 
 # And the beta id itself must be one.
 with tempfile.TemporaryDirectory() as tree:
-    for f in glob.glob(os.path.join(ROOT, 'manifest*.xml')) + glob.glob(os.path.join(ROOT, '*.jungle')):
-        shutil.copy(f, tree)
+    copy_tree(tree)
     run = subprocess.run([sys.executable, CHECK, '--beta-id', 'not-a-uuid'], cwd=tree, capture_output=True, text=True)
     good = run.returncode != 0
     failed += not good
