@@ -303,23 +303,30 @@ class Screens {
 
     // ---- a session
 
+    // The running screen in its layout (§5.4): the large one's three pages, or the packed one's two. The
+    // flash, the ring and the page dots are on every page, and the last page is the session's totals.
     private function drawRunning(flow as Flow, now as Number) as Void {
         var s = flow.session;
         if (s == null) {
             return;
         }
+        var page = flow.showing(now), pages = flow.pages();
         // 2 Hz, under the limit of 3 flashes a second for photosensitive wearers (§7.1).
         if (s.warning && now / 250 % 2 == 0) {
             _c.fill(_p.flash);
         }
         drawRing(s);
-        for (var i = 0; i < 2; i++) {
-            _c.disc(30, 218 + i * 18, 4, i == flow.page ? _p.text : _p.faint);
+        for (var i = 0; i < pages; i++) {
+            _c.disc(30, Canvas.MIDDLE - 9 * (pages - 1) + i * 18, 4, i == page ? _p.text : _p.faint);
         }
-        if (flow.page == 1) {
+        if (flow.totals()) {
             drawTotals(s);
-        } else {
+        } else if (!flow.large()) {
             drawStep(s, flow.heart, flow.recording);
+        } else if (page == Flow.NOW_PAGE) {
+            drawLargeNow(s, flow.heart, flow.recording);
+        } else {
+            drawLargeStep(s, flow.recording, flow.shownByItself(now));
         }
         if (flow.banner(now)) {
             drawBanner(s);
@@ -352,7 +359,7 @@ class Screens {
             _c.pill(109, 102, 236, 38, 19, _p.bad);
             _c.centred(say(Rez.Strings.HighHeartRate), 122, Canvas.SMALL, Graphics.COLOR_BLACK);
         } else if (!recording) {
-            drawNotRecording();
+            drawNotRecording(120);
         } else {
             _c.centred(st != null ? _c.fit(st.detail, Canvas.SMALL, 280) : format(Rez.Strings.Lap, [s.lap]), 120, Canvas.SMALL, _p.dim);
         }
@@ -396,6 +403,98 @@ class Screens {
         }
     }
 
+    // ---- the large layout (§5.4.1): few things on a page, each of them large
+
+    // Its first page's block, in units: the timer above the heart rate, the zone's pill left of its digits,
+    // GAP from them; and "no signal" under them without a signal.
+    static const LARGE_TIMER_Y = 168;
+    static const LARGE_RATE_Y = 304;
+    static const LARGE_PILL_Y = 280;
+    static const LARGE_PILL_W = 66;
+    static const LARGE_PILL_H = 44;
+    static const LARGE_PILL_R = 11;
+    static const LARGE_GAP = 16;
+    static const LARGE_QUIET_Y = 380;
+    // The widest the timer is drawn in its large digits, and the step page's lines, before they shrink.
+    static const LARGE_TIMER_MOST = 360;
+    static const LARGE_LINE_MOST = 340;
+
+    // Where the block stands, the timer's width and the heart rate's given: the right edge the two lines
+    // are aligned on, the wider of them centred, and the pill's left edge (the simulator's drawLargeNow).
+    static function block(timerWide as Float, rateWide as Float, signal as Boolean) as [Float, Float] {
+        var line = (signal ? LARGE_PILL_W + LARGE_GAP : 0) + rateWide;
+        var right = Canvas.MIDDLE + (timerWide > line ? timerWide : line) / 2;
+        return [right, right - rateWide - LARGE_GAP - LARGE_PILL_W];
+    }
+
+    // Page 1: the timer and the heart rate, the same size, one above the other, under the phase label,
+    // which the warning's badge or NOT RECORDING (Premium) replaces, the badge first (§5.4.3, §7.1).
+    private function drawLargeNow(s as Session, heart as HeartRate, recording as Boolean) as Void {
+        var st = s.step(), zone = heart.zoneNow(), signal = zone >= 0;
+        if (s.warning) {
+            _c.pill(109, 52, 236, 40, 20, _p.bad);
+            _c.centred(say(Rez.Strings.HighHeartRate), 73, Canvas.SMALL, Graphics.COLOR_BLACK);
+        } else if (!recording) {
+            drawNotRecording(74);
+        } else {
+            _c.centred(st != null ? st.label.toUpper() : upper(s.kind), 74, Canvas.PHASE, _p.kinds[s.kind]);
+        }
+        // An hour and more is too wide for the large digits.
+        var time = Clock.full(st != null ? st.seconds - s.stepTime : s.stepTime);
+        var timerFont = _c.wide(time, Canvas.NUMBER_HUGE) > LARGE_TIMER_MOST ? Canvas.NUMBER_LONG : Canvas.NUMBER_HUGE;
+        var text = rate(heart), rateWide = _c.wide(text, Canvas.NUMBER_HUGE);
+        var at = block(_c.wide(time, timerFont), rateWide, signal), right = at[0];
+        _c.right(time, right, LARGE_TIMER_Y, timerFont, _p.text);
+        _c.box(Canvas.MIDDLE - 120, 234, 240, 2, _p.faint);
+        if (signal) {
+            // Below zone 1 the pill reads Z0, in light text on the ring's grey for it.
+            _c.pill(at[1], LARGE_PILL_Y, LARGE_PILL_W, LARGE_PILL_H, LARGE_PILL_R, zone > 0 ? _p.rate(zone) : _p.ring(0));
+            _c.text("Z" + zone, at[1] + LARGE_PILL_W / 2, LARGE_PILL_Y + 22, Canvas.NUMBER,
+                zone > 0 ? Graphics.COLOR_BLACK : _p.rate(0), Graphics.TEXT_JUSTIFY_CENTER);
+        }
+        _c.right(text, right, LARGE_RATE_Y, Canvas.NUMBER_HUGE, _p.rate(zone));
+        if (!signal) {
+            _c.right(say(Rez.Strings.NoSignal), right, LARGE_QUIET_Y, Canvas.SMALL, _p.dim);
+        }
+    }
+
+    // Page 2: what the step is, where in the session, and what comes next, framed in the step's colour
+    // while it shows by itself. A warning's badge stays above the step, so that the page never hides it.
+    private function drawLargeStep(s as Session, recording as Boolean, byItself as Boolean) as Void {
+        var st = s.step(), p = s.program, colour = _p.kinds[s.kind];
+        if (byItself) {
+            _c.arc(188, 3, 0, 360, colour);
+        }
+        if (s.warning) {
+            _c.pill(109, 34, 236, 38, 19, _p.bad);
+            _c.centred(say(Rez.Strings.HighHeartRate), 54, Canvas.SMALL, Graphics.COLOR_BLACK);
+        }
+        _c.centred(_c.fit(st != null ? st.label.toUpper() : upper(s.kind), Canvas.STEP, 330), 118, Canvas.STEP, colour);
+        if (!recording) {
+            drawLargeLine(notRecording(), 186, _p.bad);
+        } else if (st == null) {
+            drawLargeLine(format(Rez.Strings.Lap, [s.lap]), 186, _p.text);
+        } else if (st.detail.length() > 0) {
+            drawLargeLine(st.detail, 186, _p.text);
+        }
+        drawLargeLine(st != null && p != null ? format(Rez.Strings.RoundOf, [st.round, p.rounds])
+            : format(Rez.Strings.TotalOf, [Clock.full(s.total)]), 250, _p.text);
+        var next = s.nextStep(), then = say(Rez.Strings.LastStep);
+        if (next != null) {
+            then = format(Rez.Strings.NextOf, [next.label + " " + Clock.brief(next.seconds)]);
+        } else if (p == null) {
+            then = format(Rez.Strings.NextOf, [phase(Kinds.next(s.kind))]);
+        }
+        drawLargeLine(then, 318, _p.dim);
+        _c.centred(Clock.full(st != null ? st.seconds - s.stepTime : s.stepTime), 382, Canvas.NUMBER_LINE, _p.dim);
+    }
+
+    // A line of the step page: large, smaller where it does not fit, and cut short where it still does not.
+    private function drawLargeLine(text as String, y as Number, colour as Number) as Void {
+        var font = _c.wide(text, Canvas.LINE) > LARGE_LINE_MOST ? Canvas.MEDIUM : Canvas.LINE;
+        _c.centred(_c.fit(text, font, LARGE_LINE_MOST), y, font, colour);
+    }
+
     private function drawBanner(s as Session) as Void {
         var st = s.step(), colour = _p.kinds[s.kind];
         _c.pill(72, 158, 310, 144, 24, _p.panel);
@@ -423,12 +522,24 @@ class Screens {
 
     // Lite starts no recording, so it is never refused one.
     (:lite)
-    private function drawNotRecording() as Void {
+    private function drawNotRecording(y as Number) as Void {
+    }
+
+    (:lite)
+    private function notRecording() as String {
+        return "";
+    }
+
+    // In the step detail's place (packed, at 120), or the phase label's (large, page 1), in the small
+    // labels the warning's badge has.
+    (:premium)
+    private function drawNotRecording(y as Number) as Void {
+        _c.centred(notRecording(), y, Canvas.SMALL, _p.bad);
     }
 
     (:premium)
-    private function drawNotRecording() as Void {
-        _c.centred(say(Rez.Strings.NotRecording), 120, Canvas.SMALL, _p.bad);
+    private function notRecording() as String {
+        return say(Rez.Strings.NotRecording);
     }
 
     // ---- the summary (§5.5)

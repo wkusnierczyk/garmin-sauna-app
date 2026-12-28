@@ -160,6 +160,53 @@ module GoldenTest {
         return true;
     }
 
+    // The large layout's first page: the block's right edge and the zone's pill, for the simulator's cases
+    // of timers and heart rates of each width, with a signal and without, to a hundredth of a unit.
+    (:test)
+    function theLargeBlockStandsWhereTheSimulatorPutsIt(logger as Test.Logger) as Boolean {
+        Test.assertEqualMessage(Screens.LARGE_TIMER_Y, Golden.LARGE_TIMER_Y, "the timer's line");
+        Test.assertEqualMessage(Screens.LARGE_RATE_Y, Golden.LARGE_RATE_Y, "the heart rate's line");
+        Test.assertEqualMessage(Screens.LARGE_QUIET_Y, Golden.LARGE_QUIET_Y, "no signal's line");
+        same(Golden.LARGE_PILL, [Screens.LARGE_PILL_Y, Screens.LARGE_PILL_W, Screens.LARGE_PILL_H, Screens.LARGE_PILL_R] as Array<Number>,
+            "the pill's top, width, height and corner");
+        var cases = Golden.LARGE_BLOCKS;
+        for (var i = 0; i < cases.size(); i += 5) {
+            var signal = cases[i + 2] == 1, at = Screens.block(cases[i] / 100.0, cases[i + 1] / 100.0, signal);
+            Test.assertEqualMessage(Math.round(at[0] * 100).toNumber(), cases[i + 3], "the block's right edge, case " + i / 5);
+            if (signal) {
+                Test.assertEqualMessage(Math.round(at[1] * 100).toNumber(), cases[i + 4], "the pill's left edge, case " + i / 5);
+            }
+        }
+        return true;
+    }
+
+    // The large layout's pages through a tracker session, by the simulator's script: the step page shows
+    // itself at the start and at every phase change, for its time, paused or not, and UP or DOWN take over.
+    (:test)
+    function theLargePagesTurnAsInTheSimulator(logger as Test.Logger) as Boolean {
+        Test.assertEqual(Flow.AUTO_PAGE, Golden.AUTO_PAGE);
+        var flow = FlowTest.made(new Recorder(), new Signals());
+        flow.settings.layout = Settings.LARGE;
+        flow.press(Flow.START, 0);
+        flow.press(Flow.START, 0);
+        var rows = Golden.PAGING;
+        for (var i = 0; i < rows.size(); i += 4) {
+            var t = rows[i], button = rows[i + 1];
+            if (button >= 0) {
+                flow.press(button, t);
+            }
+            var what = "at " + t + " ms";
+            if (rows[i + 2] < 0) {
+                Test.assertEqualMessage(flow.screen, Flow.PAUSED, what + ", paused");
+                continue;
+            }
+            Test.assertEqualMessage(flow.screen, Flow.RUNNING, what);
+            Test.assertEqualMessage(flow.showing(t), rows[i + 2], "the page " + what);
+            Test.assertEqualMessage(flow.shownByItself(t), rows[i + 3] == 1, "by itself or not " + what);
+        }
+        return true;
+    }
+
     (:test)
     function theHeatIconIsTheSimulators(logger as Test.Logger) as Boolean {
         same(Golden.HEAT_SIGN, Icons.HEAT_SIGN, "the heat icon's sign");

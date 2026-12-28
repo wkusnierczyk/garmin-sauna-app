@@ -36,6 +36,10 @@
     <string id="Total">Total</string>
     <string id="RoundStep">Round $1$/$2$ · step $3$/$4$</string>
     <string id="Next">Next  $1$</string>
+    <!-- The large layout's step page (design/design.md §5.4.1). -->
+    <string id="RoundOf">Round $1$ of $2$</string>
+    <string id="TotalOf">Total $1$</string>
+    <string id="NextOf">Next: $1$</string>
     <string id="LastStep">Last step</string>
     <string id="NoSignal">no signal</string>
     <string id="HighHeartRate">HIGH HEART RATE</string>

@@ -47,6 +47,17 @@ class Flow {
     static const BANNER = 2200;
     static const BUZZ = 2500;
 
+    // How long the large layout's step page shows by itself, at the start and at every step or phase
+    // change, in ms: real time, paused or not (design/design.md §5.4.1).
+    static const AUTO_PAGE = 6000;
+
+    // The large layout's pages: the timer and the heart rate, the step, and the session's totals. The
+    // packed layout's are everything, and the totals.
+    enum {
+        NOW_PAGE,
+        STEP_PAGE
+    }
+
     // How many steps the program's detail shows at once. Its list scrolls until the last step is the
     // first row (design/design.md §5.1, The program screen).
     static const STEP_ROWS = 3;
@@ -65,6 +76,7 @@ class Flow {
     private var _opened as Number = -1;     // the built-in program open, by index; -1 for none
     var scroll as Number = 0;
     var session as Session? = null;
+    // The running screen's page, from 0; showing() settles it first.
     var page as Number = 0;
     var saved as Boolean = true;
     var recording as Boolean = true;
@@ -82,6 +94,10 @@ class Flow {
     private var _signals as Signals;
     private var _bannerAt as Number? = null;
     private var _buzzedAt as Number? = null;
+    // Since when the step page has been showing by itself, null when it is not; and the page it goes
+    // back to.
+    private var _autoAt as Number? = null;
+    private var _autoBack as Number = 0;
 
     function initialize(settings as Settings, zones as Array<Number>, recorder as Recorder, signals as Signals) {
         self.settings = settings;
@@ -102,7 +118,13 @@ class Flow {
     }
 
     // The settings as they are now, at the start and after a change.
+    // A change of layout starts again on page 1, since the layouts' pages differ, and ends a step page
+    // showing by itself (design/design.md §8).
     function apply(settings as Settings, zones as Array<Number>) as Void {
+        if (settings.layout != self.settings.layout) {
+            page = 0;
+            _autoAt = null;
+        }
         self.settings = settings;
         heart.setZones(zones);
         warnAt = Zones.warning(settings.warnAt, zones, settings.warnBpm);
@@ -158,7 +180,7 @@ class Flow {
             } else {
                 _recorder.describe(s, settings);
             }
-            _bannerAt = now;
+            announce(now);
             _signals.moved();
         }
         if ((events & Session.COMPLETED) != 0) {
@@ -184,6 +206,52 @@ class Flow {
     function warning() as Boolean {
         var s = session;
         return s != null && screen == RUNNING && s.warning;
+    }
+
+    // ---- the running screen's pages (design/design.md §5.4)
+
+    function large() as Boolean {
+        return settings.layout == Settings.LARGE;
+    }
+
+    function pages() as Number {
+        return large() ? 3 : 2;
+    }
+
+    // Whether the page is the session's totals, the last in either layout.
+    function totals() as Boolean {
+        return page == pages() - 1;
+    }
+
+    // The page to draw now: the step page that showed by itself goes back once its time is up.
+    function showing(now as Number) as Number {
+        var at = _autoAt;
+        if (at != null && now - at > AUTO_PAGE) {
+            page = _autoBack;
+            _autoAt = null;
+        }
+        return page;
+    }
+
+    // Whether the step page is showing by itself, framed in the step's colour.
+    function shownByItself(now as Number) as Boolean {
+        showing(now);
+        return _autoAt != null;
+    }
+
+    // At the start and at every step or phase change: the large layout shows the step page by itself,
+    // the packed one the banner. A change while the page shows keeps the page it goes back to.
+    private function announce(now as Number) as Void {
+        if (!large()) {
+            _bannerAt = now;
+            return;
+        }
+        showing(now);
+        if (_autoAt == null) {
+            _autoBack = page;
+        }
+        _autoAt = now;
+        page = STEP_PAGE;
     }
 
     // Whether the next step's banner is up.
@@ -323,7 +391,9 @@ class Flow {
         page = 0;
         screen = RUNNING;
         _buzzedAt = null;
-        _bannerAt = now;
+        _bannerAt = null;
+        _autoAt = null;
+        announce(now);
         recording = _recorder.begin(s, settings);
         _signals.moved();
     }
@@ -340,7 +410,10 @@ class Flow {
         } else if (button == BACK) {
             react(s, s.advance(), now);
         } else {
-            page = 1 - page;
+            // A press takes over from the step page showing by itself; the pages wrap round.
+            showing(now);
+            _autoAt = null;
+            page = moved(page, pages(), button);
         }
     }
 

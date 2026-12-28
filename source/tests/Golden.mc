@@ -143,4 +143,31 @@ module Golden {
         46, 30, 58, 22, 13, 58, 22, 62, 14, 12, 62, 14, 56, 6, 10, 56, 6, 44, -2, 9,
         44, -2, 34, -10, 8, 34, -10, 31, -18, 7, 31, -18, 39, -26, 6, 39, -26, 51, -34, 5
     ] as Array<Number>;
+
+    // The large layout's first page (drawLargeNow), in units: the timer's and the heart rate's line, the zone's
+    // pill (its top, width, height and corner), and "no signal". BLOCKS are its cases, each the timer's width and
+    // the heart rate's, 1 for a signal, then the block's right edge and the pill's left, -1 for none, all in
+    // hundredths of a unit.
+    const LARGE_TIMER_Y = 168;
+    const LARGE_RATE_Y = 304;
+    const LARGE_PILL = [
+        280, 66, 44, 11
+    ] as Array<Number>;
+    const LARGE_QUIET_Y = 380;
+    const LARGE_BLOCKS = [
+        23200, 11600, 1, 34300, 14500, 29000, 17400, 1, 37200, 11600, 29000, 17400, 1, 37200, 11600, 23200, 11600, 1, 34300, 14500,
+        35700, 17400, 1, 40550, 14950, 23200, 11600, 0, 34300, -1, 23200, 11600, 0, 34300, -1
+    ] as Array<Number>;
+
+    // How long the step page shows by itself, in ms, and the pages of a tracker session in the large layout:
+    // each row the time in ms, the button pressed (0 START, 1 BACK, 2 UP, 3 DOWN; -1 none), the page and 1
+    // when it shows by itself, or -1 and -1 while paused.
+    const AUTO_PAGE = 6000;
+    const PAGING = [
+        0, -1, 1, 1, 6000, -1, 1, 1, 6001, -1, 0, 0, 7000, 3, 1, 0, 8000, 1, 1, 1,
+        9000, 3, 2, 0, 10000, 3, 0, 0, 11000, 1, 1, 1, 14000, 1, 1, 1, 20000, -1, 1, 1,
+        20001, -1, 0, 0, 21000, 2, 2, 0, 22000, 2, 1, 0, 23000, 2, 0, 0, 24000, 1, 1, 1,
+        24500, 3, 2, 0, 26000, 1, 1, 1, 27000, 0, -1, -1, 34000, 1, 2, 0, 35000, 1, 1, 1,
+        36000, 0, -1, -1, 37000, 1, 1, 1, 41000, -1, 1, 1, 41001, -1, 2, 0
+    ] as Array<Number>;
 }
