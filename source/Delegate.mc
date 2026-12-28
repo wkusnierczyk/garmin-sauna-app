@@ -4,52 +4,73 @@ using Toybox.WatchUi;
 import Toybox.Lang;
 
 
-// The buttons, for the flow. START and BACK arrive as the behaviours a tap and a swipe send too, and
+// Which key sent a behaviour. START and BACK arrive as the behaviours a tap and a swipe send too, and
 // a wet screen taps and swipes by itself in a sauna. So they count only when their key is down, or
 // has just been let go: the system may take its time between the two, the more so when it is busy.
-// Where UP and DOWN choose between keeping and ending a session they are held to the same; elsewhere
-// a swipe serves for them.
-class SaunaDelegate extends WatchUi.BehaviorDelegate {
+// The flow's delegate and the logo's both ask it.
+class KeyDelegate extends WatchUi.BehaviorDelegate {
 
     // How long after its key was let go a behaviour is still that key's, and how long a key can be
     // down: one whose release the system kept to itself is not down for ever. In ms.
     private const AFTER = 1000;
     private const LONGEST = 10000;
 
-    private var _flow as Flow;
-    private var _app as App;
     private var _key as WatchUi.Key? = null;
     private var _downAt as Number = 0;
     private var _upAt as Number? = null;
 
-    function initialize(flow as Flow, app as App) {
+    function initialize() {
         BehaviorDelegate.initialize();
-        _flow = flow;
-        _app = app;
     }
 
     function onKeyPressed(event as WatchUi.KeyEvent) as Boolean {
         Probe.event("onKeyPressed", event.getKey());
-        _key = event.getKey();
-        _downAt = System.getTimer();
-        _upAt = null;
+        down(event.getKey());
         return false;
     }
 
     function onKeyReleased(event as WatchUi.KeyEvent) as Boolean {
         Probe.event("onKeyReleased", event.getKey());
-        if (event.getKey() == _key) {
-            _upAt = System.getTimer();
-        }
+        up(event.getKey());
         return false;
     }
 
+    // A key went down, or up: the events' keys, apart so that a test can press one (it cannot make
+    // a KeyEvent).
+    function down(key as WatchUi.Key) as Void {
+        _key = key;
+        _downAt = System.getTimer();
+        _upAt = null;
+    }
+
+    function up(key as WatchUi.Key) as Void {
+        if (key == _key) {
+            _upAt = System.getTimer();
+        }
+    }
+
     // Whether this key is what sent the behaviour; asked once for each press.
-    private function pressed(key as WatchUi.Key) as Boolean {
+    protected function pressed(key as WatchUi.Key) as Boolean {
         var up = _upAt, now = System.getTimer();
         var mine = _key == key && (up != null ? now - up < AFTER : now - _downAt < LONGEST);
         _key = null;
         return mine;
+    }
+
+}
+
+
+// The buttons, for the flow. Where UP and DOWN choose between keeping and ending a session they are
+// held to their keys, as START and BACK are (KeyDelegate); elsewhere a swipe serves for them.
+class SaunaDelegate extends KeyDelegate {
+
+    private var _flow as Flow;
+    private var _app as App;
+
+    function initialize(flow as Flow, app as App) {
+        KeyDelegate.initialize();
+        _flow = flow;
+        _app = app;
     }
 
     // Whether a swipe here could end a session by itself.
