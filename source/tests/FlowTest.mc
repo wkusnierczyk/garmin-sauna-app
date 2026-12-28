@@ -148,6 +148,26 @@ module FlowTest {
         return true;
     }
 
+    // Where DOWN stops on a program of the given steps (kind, seconds and round
+    // in turn), pressed more often than there are steps.
+    function lastScroll(rows as Array<Number>) as Number {
+        var flow = made(new Recorder(), new Signals());
+        flow.program = GoldenTest.made(rows);
+        flow.screen = Flow.PROGRAM;
+        flow.scroll = 0;
+        press(flow, [Flow.DOWN, Flow.DOWN, Flow.DOWN] as Array<Number>);
+        Test.assertEqual(flow.screen, Flow.PROGRAM);
+        return flow.scroll;
+    }
+
+    // Short programs: one step does not scroll, two scroll to the second.
+    (:test)
+    function aShortProgramScrollsToItsLastStep(logger as Test.Logger) as Boolean {
+        Test.assertEqualMessage(lastScroll([Kinds.HEAT, 600, 1] as Array<Number>), 0, "one step");
+        Test.assertEqualMessage(lastScroll([Kinds.HEAT, 600, 1, Kinds.COLD, 60, 1] as Array<Number>), 1, "two steps");
+        return true;
+    }
+
     (:test)
     function theRatedTemperatureIsShownBeforeTheFirstSessionOnTheWrist(logger as Test.Logger) as Boolean {
         var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
