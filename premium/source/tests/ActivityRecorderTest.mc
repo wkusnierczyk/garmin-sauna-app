@@ -4,8 +4,9 @@ import Toybox.Lang;
 
 
 // The recording through the system's own calls, which refuse a field that does not fit. What the
-// file then holds is read back by tools/read-fit.py (docs/development.md).
-(:test)
+// file then holds is read back by tools/read-fit.py (docs/development.md). Not in Sauna Demo, which
+// records nothing.
+(:test :nodemo)
 module ActivityRecorderTest {
 
     function seconds(recorder as Recorder, session as Session, heart as HeartRate, rate as Number, count as Number) as Void {

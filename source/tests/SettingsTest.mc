@@ -63,8 +63,8 @@ module SettingsTest {
     }
 
     // Each edition's menu has its own rows: Lite's three, or Premium's ten and the programs. Font is
-    // the last setting, before the programs (design/design.md §8).
-    (:test)
+    // the last setting, before the programs (design/design.md §8). Sauna Demo's has two fewer (DemoTest).
+    (:test :nodemo)
     function theMenuIsTheEditions(logger as Test.Logger) as Boolean {
         var rows = SettingsMenu.rows();
         Test.assertEqual(rows.size(), Edition.isPremium() ? 11 : 3);

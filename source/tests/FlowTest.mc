@@ -168,7 +168,8 @@ module FlowTest {
         return true;
     }
 
-    (:test)
+    // Not in Sauna Demo, which is not worn in a sauna (DemoTest).
+    (:test :nodemo)
     function theRatedTemperatureIsShownBeforeTheFirstSessionOnTheWrist(logger as Test.Logger) as Boolean {
         var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
         flow.noticed = false;
@@ -201,8 +202,9 @@ module FlowTest {
         return true;
     }
 
-    // Switched off while open (design/design.md §8): closed, from its detail or the notice before it.
-    (:test)
+    // Switched off while open (design/design.md §8): closed, from its detail or the notice before it,
+    // which Sauna Demo does not show.
+    (:test :nodemo)
     function aProgramNoLongerListedIsClosed(logger as Test.Logger) as Boolean {
         var recorder = new LoggingRecorder(), flow = made(recorder, new Signals());
         press(flow, [Flow.DOWN, Flow.START, Flow.DOWN, Flow.START] as Array<Number>);
@@ -366,7 +368,8 @@ module FlowTest {
         return true;
     }
 
-    (:test)
+    // The watch's sensors, which Sauna Demo does not read.
+    (:test :nodemo)
     function aReadingThatNoLongerComesIsNone(logger as Test.Logger) as Boolean {
         var sensors = new Sensors();
         Test.assert(sensors.heartRate(0) == null);
