@@ -35,6 +35,11 @@ class AboutView extends WatchUi.View {
         c.end();
     }
 
+    // Barlow's small label font, loaded for the credit while Sauuna is the set, goes with About.
+    function onHide() as Void {
+        Typefaces.dropCredit();
+    }
+
 }
 
 

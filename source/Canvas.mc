@@ -12,6 +12,56 @@ import Toybox.Lang;
 // The fonts are one of two sets, by the Font setting (design/design.md §5.7): Sauuna's, or Barlow's
 // (Barlow Semi Condensed and Inconsolata). Only the chosen set is loaded; use() swaps it. CREDIT is
 // Barlow's small label font whichever set is chosen, for About's credit: Sauuna has no ł or ś.
+//
+// The loaded fonts are the app's, not a canvas's: every view's canvas draws with the ones in Typefaces,
+// so a view left hidden under another (the app's view under About, opened from the settings) holds no
+// set of its own, and a change of the setting releases the old set wherever it was loaded.
+module Typefaces {
+
+    var set as Number = -1;
+    var fonts as Array<Graphics.FontType> = [] as Array<Graphics.FontType>;
+    var ups as Array<Number> = [] as Array<Number>;
+    // Barlow's small label font while Sauuna is the set, loaded by About and released when it closes.
+    var credit as Graphics.FontType? = null;
+
+    // Loads the set's fonts, if they are not the ones loaded: the setting changed. The old ones go
+    // first, so that the two sets are never held at once.
+    function use(chosen as Number) as Void {
+        chosen = chosen == Settings.BARLOW ? Settings.BARLOW : Settings.SAUUNA;
+        if (chosen == set) {
+            return;
+        }
+        fonts = [] as Array<Graphics.FontType>;
+        ups = [] as Array<Number>;
+        credit = null;
+        set = chosen;
+        var ids = Canvas.ids(chosen);
+        for (var i = 0; i < ids.size(); i++) {
+            var font = Application.loadResource(ids[i]) as Graphics.FontType;
+            fonts.add(font);
+            ups.add(Canvas.up(chosen, i, font));
+        }
+    }
+
+    // About's credit font, the set's own small label font when the set is Barlow's.
+    function creditFont() as Graphics.FontType {
+        if (set == Settings.BARLOW) {
+            return fonts[Canvas.SMALL];
+        }
+        var font = credit;
+        if (font == null) {
+            font = Application.loadResource(Rez.Fonts.LabelSmall) as Graphics.FontType;
+            credit = font;
+        }
+        return font;
+    }
+
+    function dropCredit() as Void {
+        credit = null;
+    }
+
+}
+
 class Canvas {
 
     static const UNITS = 454;
@@ -40,10 +90,6 @@ class Canvas {
     var palette as Palette;
     var width as Number;
     private var _dc as Graphics.Dc?;
-    private var _set as Number = -1;
-    private var _fonts as Array<Graphics.FontType> = [] as Array<Graphics.FontType>;
-    private var _ups as Array<Number> = [] as Array<Number>;
-    private var _credit as Graphics.FontType? = null;
 
     // set: Settings.SAUUNA or Settings.BARLOW.
     function initialize(width as Number, set as Number) {
@@ -62,23 +108,9 @@ class Canvas {
             Rez.Fonts.SauunaNumberMedium, Rez.Fonts.SauunaNumberLong, Rez.Fonts.SauunaNumberLarge] as Array<ResourceId>;
     }
 
-    // Loads the set's fonts, if they are not the ones loaded: the setting changed. The old ones go
-    // first, so that the two sets are never held at once.
+    // The set to draw with: Typefaces loads it, if it is not the one loaded.
     function use(set as Number) as Void {
-        set = set == Settings.BARLOW ? Settings.BARLOW : Settings.SAUUNA;
-        if (set == _set) {
-            return;
-        }
-        _fonts = [] as Array<Graphics.FontType>;
-        _ups = [] as Array<Number>;
-        _credit = null;
-        _set = set;
-        var ids = ids(set);
-        for (var i = 0; i < ids.size(); i++) {
-            var font = Application.loadResource(ids[i]) as Graphics.FontType;
-            _fonts.add(font);
-            _ups.add(up(set, i, font));
-        }
+        Typefaces.use(set);
     }
 
     // How far up a text in the font is moved from the line box's centre, in pixels (BARLOW_UP,
@@ -93,22 +125,11 @@ class Canvas {
 
     // The font a text is drawn in, and how far up it is moved.
     private function face(font as Number) as Graphics.FontType {
-        if (font != CREDIT) {
-            return _fonts[font];
-        }
-        if (_set == Settings.BARLOW) {
-            return _fonts[SMALL];
-        }
-        var credit = _credit;
-        if (credit == null) {
-            credit = Application.loadResource(Rez.Fonts.LabelSmall) as Graphics.FontType;
-            _credit = credit;
-        }
-        return credit;
+        return font == CREDIT ? Typefaces.creditFont() : Typefaces.fonts[font];
     }
 
     private function lift(font as Number) as Number {
-        return font == CREDIT ? up(Settings.BARLOW, CREDIT, face(CREDIT)) : _ups[font];
+        return font == CREDIT ? up(Settings.BARLOW, CREDIT, face(CREDIT)) : Typefaces.ups[font];
     }
 
     // Everything below draws on dc, from the top of an update to its end.

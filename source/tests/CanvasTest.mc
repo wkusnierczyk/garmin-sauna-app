@@ -39,6 +39,51 @@ module CanvasTest {
         return true;
     }
 
+    // A change of the setting releases the old set and the credit font, and loads the new set whole.
+    (:test)
+    function aChangeReleasesTheOldSet(logger as Test.Logger) as Boolean {
+        Typefaces.use(Settings.SAUUNA);
+        Typefaces.creditFont();
+        Test.assert(Typefaces.credit != null);
+        Typefaces.use(Settings.BARLOW);
+        Test.assertEqual(Typefaces.set, Settings.BARLOW);
+        Test.assertEqual(Typefaces.fonts.size(), Canvas.NUMBER_LARGE + 1);
+        Test.assertEqual(Typefaces.ups.size(), Canvas.NUMBER_LARGE + 1);
+        Test.assert(Typefaces.credit == null);
+        return true;
+    }
+
+    // Every view's canvas draws with the one set loaded: a canvas made later for another set (About,
+    // opened from the settings after a change) replaces it for all, and no view keeps its own.
+    (:test)
+    function canvasesShareOneSet(logger as Test.Logger) as Boolean {
+        var behind = new Canvas(416, Settings.SAUUNA);
+        Test.assertEqual(Typefaces.set, Settings.SAUUNA);
+        var about = new Canvas(416, Settings.BARLOW);
+        Test.assertEqual(Typefaces.set, Settings.BARLOW);
+        behind.use(Settings.BARLOW);
+        Test.assertEqual(Typefaces.set, Settings.BARLOW);
+        Test.assertEqual(Typefaces.fonts.size(), Canvas.NUMBER_LARGE + 1);
+        return about != null;
+    }
+
+    // The credit font is loaded only when About asks for it while Sauuna is the set, and goes when About
+    // closes; with Barlow's set it is that set's own small label font.
+    (:test)
+    function theCreditFontIsLoadedOnlyForAbout(logger as Test.Logger) as Boolean {
+        Typefaces.use(Settings.BARLOW);
+        Typefaces.use(Settings.SAUUNA);
+        Test.assert(Typefaces.credit == null);
+        Test.assert(Typefaces.creditFont() != null);
+        Test.assert(Typefaces.credit != null);
+        Typefaces.dropCredit();
+        Test.assert(Typefaces.credit == null);
+        Typefaces.use(Settings.BARLOW);
+        Test.assertEqual(Typefaces.creditFont(), Typefaces.fonts[Canvas.SMALL]);
+        Test.assert(Typefaces.credit == null);
+        return true;
+    }
+
     // A wrong value draws in the default set, Sauuna.
     (:test)
     function aWrongSetIsSauuna(logger as Test.Logger) as Boolean {
