@@ -260,6 +260,13 @@ class Canvas {
         dc().fillCircle(px(x), px(y), px(radius));
     }
 
+    // A triangle pointing up: its apex at x, y apex, its base at y base, half wide either side.
+    function triangle(x as Numeric, apex as Numeric, base as Numeric, half as Numeric, colour as Number) as Void {
+        var u = width.toFloat() / UNITS, cx = x.toFloat() * u, top = apex.toFloat() * u, bottom = base.toFloat() * u, h = half.toFloat() * u;
+        ink(colour);
+        dc().fillPolygon([[cx, top], [cx + h, bottom], [cx - h, bottom]] as Array<Graphics.Point2D>);
+    }
+
     // The whole screen: the warning's flash.
     function fill(colour as Number) as Void {
         ink(colour);

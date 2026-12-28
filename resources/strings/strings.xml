@@ -26,8 +26,6 @@
     <string id="StrapReady">Chest strap ready</string>
     <string id="WristWaiting">Looking for wrist HR</string>
     <string id="StrapWaiting">Looking for the strap</string>
-    <string id="ByWrist">wrist HR</string>
-    <string id="ByStrap">chest strap</string>
     <string id="PhaseHeat">Sauna</string>
     <string id="PhaseCold">Cold</string>
     <string id="PhaseRest">Rest</string>

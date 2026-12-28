@@ -874,7 +874,8 @@ function press(btn) {
       go('prog'); return `open "${S.prog.name}"`;
     case 'prog': {
       if (btn === 'BACK') { S.prog = null; go('progs'); return 'back to programs'; }
-      const max = Math.max(0, S.prog.steps.length - 4);
+      // The list scrolls until the last step is the first row, just under the timeline.
+      const max = S.prog.steps.length - 1;
       if (btn === 'UP') { S.stepScroll = Math.max(0, S.stepScroll - 1); return 'scroll steps'; }
       if (btn === 'DOWN') { S.stepScroll = Math.min(max, S.stepScroll + 1); return 'scroll steps'; }
       return begin('program', S.prog);
@@ -1325,6 +1326,15 @@ function timeline(steps, x, y, w, h, upto) {
   ctx.globalAlpha = 1;
 }
 
+// Where step i's segment lies on a timeline drawn by timeline(steps, x, y, w, h): its left edge and width.
+function timelineSpan(steps, x, w, i) {
+  const total = steps.reduce((a, s) => a + s.dur, 0), gap = 2;
+  const avail = w - gap * (steps.length - 1);
+  let cx = x;
+  for (let k = 0; k < i; k++) cx += Math.max(2, avail * steps[k].dur / total) + gap;
+  return { x: cx, w: Math.max(2, avail * steps[i].dur / total) };
+}
+
 function hrText(s) {
   return hrVisible(s) ? String(hrShown) : '--';
 }
@@ -1340,31 +1350,43 @@ function drawFace() {
   txt('82%', C, 392, 24, K.dim, 500);
 }
 
+// The program before it begins: its name, its timeline, and its steps three at a time, large. A red triangle
+// under the timeline points at the segment of the step in the first row; the list scrolls until the last step
+// is that row (owner, 2026-12-27, #44). The step's name says its kind, so the rows carry no dot or round.
 function drawProgDetail() {
   const p = S.prog;
   txt(fit(p.name, 34, 600, 300), C, 80, 34, K.fg, 600);
-  txt(`${p.rounds} rounds · ${fmtMin(p.total)}`, C, 116, 24, K.dim, 500);
-  timeline(p.steps, 77, 144, 300, 12);
-  const rows = 4, y0 = 196, dy = 46;
+  txt(`${p.rounds} rounds · ${fmtMin(p.total)}`, C, 118, 28, K.dim, 500);
+  timeline(p.steps, 77, 160, 300, 12);
+  // The marker: a red triangle pointing up at the centre of the first row's segment (the owner's pick).
+  const seg = timelineSpan(p.steps, 77, 300, S.stepScroll), mid = seg.x + seg.w / 2;
+  ctx.fillStyle = K.bad;
+  ctx.beginPath(); ctx.moveTo(mid, 176); ctx.lineTo(mid + 8, 189); ctx.lineTo(mid - 8, 189); ctx.closePath(); ctx.fill();
+  const rows = 3, y0 = 226, dy = 54, left = 80, right = 374;
   for (let k = 0; k < rows; k++) {
     const i = S.stepScroll + k, st = p.steps[i];
     if (!st) break;
     const y = y0 + k * dy;
-    txt(String(st.round), 84, y, 20, K.dim2, 600);
-    ctx.fillStyle = KIND_COLOR[st.kind];
-    ctx.beginPath(); ctx.arc(104, y, 7, 0, Math.PI * 2); ctx.fill();
-    txt(st.label, 120, y, 28, K.fg, 600, 'left');
-    setFont(28, 600);
-    const lw = ctx.measureText(st.label).width;
-    txt(fit(st.detail, 21, 500, 300 - 120 - lw - 70), 128 + lw, y + 2, 21, K.dim, 500, 'left');
-    txt(fmtShort(st.dur), 366, y, 28, K.fg, 600, 'right');
+    const dur = fmtShort(st.dur);
+    setFont(36, 600);
+    const dw = ctx.measureText(dur).width;
+    const label = fit(st.label, 36, 600, right - left - dw - 16);
+    txt(label, left, y, 36, K.fg, 600, 'left');
+    setFont(36, 600);
+    const lw = ctx.measureText(label).width;
+    // The detail only where it can show more than its first letters.
+    const room = right - left - lw - dw - 28;
+    // A detail too long for its room keeps its first part whole ("85°C" of "85°C · Finnish") before it
+    // is cut short.
+    if (room >= 60) {
+      setFont(24, 500);
+      const cut = st.detail.indexOf(' · ');
+      const detail = cut > 0 && ctx.measureText(st.detail).width > room ? st.detail.slice(0, cut) : st.detail;
+      txt(fit(detail, 24, 500, room), left + lw + 10, y + 3, 24, K.dim, 500, 'left');
+    }
+    txt(dur, right, y, 36, K.fg, 600, 'right');
   }
-  if (p.steps.length > rows) {
-    const n = p.steps.length - rows + 1;
-    scrollbar(n, S.stepScroll);
-  }
-  heart(C - 70, 396, 20, K.bad);
-  txt(`${hrText(null)} · ${cfg.wear === 'wrist' ? 'wrist HR' : 'chest strap'}`, C - 52, 397, 22, K.dim, 500, 'left');
+  scrollbar(p.steps.length, S.stepScroll);
   bezelArc(START_ANGLE, 16, K.heat);
 }
 
