@@ -1,4 +1,5 @@
 using Toybox.Graphics;
+using Toybox.Math;
 using Toybox.System;
 using Toybox.Test;
 using Toybox.WatchUi;
@@ -86,6 +87,19 @@ module SplashTest {
         var width = (screen * 0.62 + 0.5).toNumber();
         Test.assertEqual(logo.getWidth(), width);
         Test.assertEqual(logo.getHeight(), (width * 347.2 / 742.2 + 0.5).toNumber());
+        return true;
+    }
+
+    // The wordmark's middle, 274.83 in the viewBox (169.43 to 380.23), 233.83 below its top of 41.0,
+    // on the screen's: the logo's top that many 742.2ths of its width above the centre.
+    (:test)
+    function theWordmarkIsCentred(logger as Test.Logger) as Boolean {
+        var logo = WatchUi.loadResource(Rez.Drawables.Logo) as WatchUi.BitmapResource or Graphics.BitmapReference;
+        var height = System.getDeviceSettings().screenHeight, width = logo.getWidth();
+        Test.assertEqual(SplashView.top(height, width), height / 2 - Math.round(width * 233.83 / 742.2).toNumber());
+        Test.assertEqual(SplashView.top(454, 281), 138);
+        Test.assertEqual(SplashView.top(416, 258), 127);
+        Test.assertEqual(SplashView.top(280, 174), 85);
         return true;
     }
 

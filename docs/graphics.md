@@ -103,8 +103,9 @@ Each supported product is mapped to the icon its device asks for:
 
 ## The logo when the app starts
 
-The app opens on the Sauuna logo for dark grounds, alone, centred, on black, for 3 s, then shows the
-mode list (`design/design.md` §5.1; `source/Splash.mc`). Its source is
+The app opens on the Sauuna logo for dark grounds, alone, on black, for 3 s, then shows the mode list.
+The wordmark is centred on the screen and the steam sits above it, since the steam weighs little and the
+whole logo centred would sit low (`design/design.md` §5.1; `source/Splash.mc`). Its source is
 `design/logo/sauuna-logo-on-dark.svg`, the wordmark stroked in `#efe9e2` and the steam filled in
 `#f2803f`, copied from the typeface project (wkusnierczyk/sauuna, `logo/`). `make logo`
 (`tools/logo.py`) draws the SVG's whole viewBox at 0.62 of each target screen's width
@@ -134,7 +135,10 @@ shows.
 `make check-logo` (Pillow and `rsvg-convert`, in `GRAPHICS_PYTHON`, as for the icons; CI runs it)
 redraws every bitmap and compares pixels, holds each `drawables.xml` to what `make logo` writes, every
 target to its folder, and the watch simulator's copy of the logo (`LOGO` in
-`design/simulations/watch.html`) to the SVG. Where the device definitions are present it also holds
+`design/simulations/watch.html`) to the SVG. `make logo` also writes, and `make check-logo` holds, the
+watch's `TEXT_MIDDLE` (`source/Splash.mc`): the middle of the simulator's `LOGO_TEXT`, the wordmark's ink
+in the viewBox, below the logo's top in widths of the logo, which the watch puts on the screen's centre,
+to the nearest pixel. Where the device definitions are present it also holds
 each size to its products' kind of screen, as `make check-mip` does in CI.
 
 **The logo is not under the repository's licence.** Copyright 2026 Wacław Kuśnierczyk, all rights

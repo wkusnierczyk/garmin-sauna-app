@@ -13,12 +13,16 @@ picks by the product's device family, as it picks the fonts:
                     put to the nearest of the screen's four levels, so the compiler has nothing to
                     dither
 
+The splash centres the wordmark, not the whole logo (the steam above it): write also puts the middle of
+the simulator's LOGO_TEXT, the wordmark's ink in the viewBox, into source/Splash.mc as TEXT_MIDDLE, below
+the logo's top in widths of the logo, and check holds it there.
+
 Which of the two a size gets is its products' kind of screen, read from the device definitions
 (tools/mip-jungle.py's is_mip): every product of one family is the one kind, or this refuses to write.
 Its drawables.xml names the file, so a check without the definitions still knows which drawing to
 hold it to.
 
-    python3 tools/logo.py write     (make logo: the bitmaps and their drawables.xml; needs the definitions)
+    python3 tools/logo.py write     (make logo: the bitmaps, their drawables.xml and TEXT_MIDDLE; needs the definitions)
     python3 tools/logo.py check     (make check-logo: the committed bitmaps against the SVG)
     python3 tools/logo.py kinds     (make check-mip: each size's kind against its products'; Python alone)
 
@@ -48,6 +52,8 @@ SOURCE = ROOT / "design" / "logo" / "sauuna-logo-on-dark.svg"
 RESOLUTIONS = ROOT / "resources" / "fonts" / "resolutions.json"
 MIP_PALETTE = ROOT / "resources-mip" / "palette" / "palette.json"
 SIMULATOR = ROOT / "design" / "simulations" / "watch.html"
+SPLASH = ROOT / "source" / "Splash.mc"
+MIDDLE = re.compile(r"static const TEXT_MIDDLE = ([0-9.]+);")
 USAGE = "usage: python3 tools/logo.py write | check | kinds"
 NO_RSVG = "rsvg-convert not found: brew install librsvg (macOS) or apt install librsvg2-bin (Linux)"
 
@@ -184,6 +190,35 @@ def family_kinds():
     return kinds
 
 
+def text_middle():
+    """The watch's TEXT_MIDDLE: the middle of the simulator's LOGO_TEXT (the wordmark's ink, top and
+    bottom in the viewBox), below the viewBox's top, in viewBox widths, as source/Splash.mc writes it."""
+    found = re.search(r"const LOGO_TEXT = \[([-0-9.]+), ([-0-9.]+)\];", SIMULATOR.read_text(encoding="utf-8"))
+    if not found:
+        raise RuntimeError(f"{SIMULATOR.relative_to(ROOT)} has no LOGO_TEXT this tool can read")
+    _, by, bw, _ = view_box(svg())
+    return f"{((float(found[1]) + float(found[2])) / 2 - by) / bw:.5f}"
+
+
+def write_middle():
+    text = SPLASH.read_text(encoding="utf-8")
+    if not MIDDLE.search(text):
+        raise RuntimeError(f"{SPLASH.relative_to(ROOT)} has no TEXT_MIDDLE to write")
+    SPLASH.write_text(MIDDLE.sub(f"static const TEXT_MIDDLE = {text_middle()};", text, count=1), encoding="utf-8")
+    print(f"  {SPLASH.relative_to(ROOT)}  TEXT_MIDDLE = {text_middle()}")
+
+
+def middle_problems():
+    """source/Splash.mc's TEXT_MIDDLE against the simulator's LOGO_TEXT."""
+    rel = SPLASH.relative_to(ROOT)
+    found = MIDDLE.search(SPLASH.read_text(encoding="utf-8"))
+    if not found:
+        return [f"{rel} has no TEXT_MIDDLE"]
+    if found[1] != text_middle():
+        return [f"{rel}'s TEXT_MIDDLE is {found[1]}, and the simulator's LOGO_TEXT makes it {text_middle()}: make logo"]
+    return []
+
+
 def write():
     kinds = family_kinds()
     mixed = [f.name for f, k in kinds.items() if k is None]
@@ -202,6 +237,7 @@ def write():
         image.save(out / FILES[mip], optimize=True)
         (out / "drawables.xml").write_text(drawables(*image.size, mip), encoding="utf-8")
         print(f"  {image.size[0]}x{image.size[1]}  {(out / FILES[mip]).relative_to(ROOT)}")
+    write_middle()
 
 
 def kind_problems(kinds):
@@ -281,6 +317,10 @@ def check():
     bad += problems
     if not problems:
         print(f"  OK    {SIMULATOR.relative_to(ROOT)}'s LOGO is the SVG's")
+    problems = middle_problems()
+    bad += problems
+    if not problems:
+        print(f"  OK    {SPLASH.relative_to(ROOT)}'s TEXT_MIDDLE centres the simulator's LOGO_TEXT")
     if definitions_present():
         problems = kind_problems(family_kinds())
         bad += problems

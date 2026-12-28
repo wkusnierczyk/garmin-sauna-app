@@ -517,12 +517,12 @@ check-icons:
 # compiler picks by device family, as it picks the fonts; on a 64-colour MIP screen's sizes in the
 # MIP palette's colours (tools/logo.py). The logo is the owner's, all rights reserved. One Pillow and
 # rsvg-convert draw and check it, as for the icons: the check compares pixels.
-## Redraw the logo's bitmap for every screen size, from design/logo/sauuna-logo-on-dark.svg (needs the device definitions) [GRAPHICS_PYTHON]
+## Redraw the logo's bitmap for every screen size, from design/logo/sauuna-logo-on-dark.svg, and the wordmark's middle in source/Splash.mc (needs the device definitions) [GRAPHICS_PYTHON]
 logo:
 	@echo "Drawing the logo..."
 	@"$(GRAPHICS_PYTHON)" tools/logo.py write
 
-## Check the logo's bitmaps against the SVG, the simulator's copy of the logo, and, with the device definitions, each size's kind of screen [GRAPHICS_PYTHON]
+## Check the logo's bitmaps against the SVG, the simulator's copy of the logo, the watch's wordmark middle against the simulator's, and, with the device definitions, each size's kind of screen [GRAPHICS_PYTHON]
 check-logo:
 	@echo "Checking the logo..."
 	@"$(GRAPHICS_PYTHON)" tools/logo.py check

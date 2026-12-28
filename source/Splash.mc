@@ -58,14 +58,19 @@ class SplashTimer {
 }
 
 
-// The logo when the app starts (design/design.md §5.1): the Sauuna logo for dark grounds alone,
-// centred, on black, for SHOWN ms, then the mode list. Its bitmap is drawn at 0.62 of the screen's
+// The logo when the app starts (design/design.md §5.1): the Sauuna logo for dark grounds alone, on
+// black, its wordmark centred, for SHOWN ms, then the mode list. Its bitmap is drawn at 0.62 of the screen's
 // width, one per screen size (resources-round-<size>/drawables, make logo), and is loaded only while
 // the logo shows: from onShow to onHide. The timer stops when the view goes, by its own turn, by
 // START or by BACK, so it cannot open the mode list later.
 class SplashView extends WatchUi.View {
 
     static const SHOWN = 3000;
+
+    // The wordmark's middle, below the logo's top, in widths of the logo: the splash centres the
+    // wordmark, the steam above it (design/design.md §5.1). The simulator's LOGO_TEXT, its ink's top
+    // and bottom in the viewBox; make logo writes this from it and make check-logo holds it there.
+    static const TEXT_MIDDLE = 0.31505;
 
     private var _launch as Launch;
     private var _timer as SplashTimer;
@@ -94,8 +99,14 @@ class SplashView extends WatchUi.View {
         dc.clear();
         var logo = _logo;
         if (logo != null) {
-            dc.drawBitmap((dc.getWidth() - logo.getWidth()) / 2, (dc.getHeight() - logo.getHeight()) / 2, logo);
+            dc.drawBitmap((dc.getWidth() - logo.getWidth()) / 2, top(dc.getHeight(), logo.getWidth()), logo);
         }
+    }
+
+    // Where the logo's top goes on a screen this high, the logo this wide: its wordmark's middle on
+    // the screen's, to the nearest pixel.
+    static function top(height as Number, width as Number) as Number {
+        return height / 2 - (width * TEXT_MIDDLE + 0.5).toNumber();
     }
 
     // SHOWN ms have gone by. A turn that comes once the view has hidden, its timer stopped, opens
