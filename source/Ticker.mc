@@ -57,6 +57,18 @@ class Ticker {
         return ms;
     }
 
+    // Plays this many of the session's seconds, each with the sensors' reading for it. The warning's
+    // vibration is asked for after each, so that one that comes and goes among them is still felt
+    // (DemoTest, aWarningWithinOneRealSecondIsFelt).
+    static function play(flow as Flow, sensors as Sensors, count as Number, now as Number) as Void {
+        for (var n = count; n > 0; n--) {
+            var reading = sensors.heartRate(now);
+            flow.second(reading, now);
+            flow.pulse(now);
+            Probe.second(flow, sensors, reading);
+        }
+    }
+
     // The whole seconds since the last call, what is left over being kept.
     function due(now as Number) as Number {
         var last = _last;

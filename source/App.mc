@@ -117,21 +117,21 @@ class App extends Application.AppBase {
             return;
         }
         var now = System.getTimer();
-        pass(flow, now);
+        var passed = pass(flow, now);
         flow.pulse(now);
-        pace(Ticker.every(flow.lively(now), flow.screen == Flow.RUNNING, _ticker.pace));
-        WatchUi.requestUpdate();
+        var lively = flow.lively(now);
+        pace(Ticker.every(lively, flow.screen == Flow.RUNNING, _ticker.pace));
+        // Nothing to draw anew between two of the session's seconds, but the flash and the banner.
+        if (passed > 0 || lively) {
+            WatchUi.requestUpdate();
+        }
     }
 
-    // The seconds gone by since the last look at the clock. The warning's vibration is asked for after
-    // each, so that one that comes and goes among them is felt (DemoTest).
-    private function pass(flow as Flow, now as Number) as Void {
-        for (var n = _ticker.due(now); n > 0; n--) {
-            var reading = _sensors.heartRate(now);
-            flow.second(reading, now);
-            flow.pulse(now);
-            Probe.second(flow, _sensors, reading);
-        }
+    // The seconds gone by since the last look at the clock; how many.
+    private function pass(flow as Flow, now as Number) as Number {
+        var count = _ticker.due(now);
+        Ticker.play(flow, _sensors, count, now);
+        return count;
     }
 
     // A button, from the delegate. The time before it belongs to what it ends.
