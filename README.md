@@ -37,7 +37,7 @@ All three are in the Connect IQ store. [Settings](docs/settings.md) has what eac
 
 Plans, not promises ([the design](design/design.md)):
 - **A companion app for Sauna Premium**, on the web, with custom sessions (a program builder that sends your own programs to the watch) and extended statistics (a history of the recorded sessions, and insights); it needs an account, and the watch app keeps working on its own ([§14](design/design.md#14-companion-web-app), [its simulator](design/simulations/companion.html)).
-- **Live temperature**: the temperature inside the watch, which Sauna Premium only records today, followed while the session runs, against what Garmin rates the watch for; what the app should do as it gets close is still open ([§18](design/design.md#18-device-temperature-limits)).
+- **Live temperature**: the temperature inside the watch during a session, which Sauna Premium only records today, compared with the maximum Garmin rates the watch for; what the app should do near that maximum is still open ([§18](design/design.md#18-device-temperature-limits)).
 - **BLE beacons in sauna rooms**, in a pilot with a sauna centre: the room's beacon would give the phase boundary, the room's kind and its temperature as the venue states it ([§5.6](design/design.md#56-wear-profiles-and-phase-boundaries), milestone M6).
 
 ## Build
