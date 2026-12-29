@@ -36,8 +36,8 @@ names a Premium edition's.
 The heroes are the family's hero generator's, ghg (wkusnierczyk/garmin-hero-generator): a picture of
 watches with blank screens, each filled with a raw screen by perspective warp. It is pinned, with the
 Pillow and numpy its warp runs on (GHG, GHG_WITH), so the same screens give the same file, byte for
-byte. Each is made on white and on black, which gives the watches' outline, and set on the sauna photo
-(SCENE). uv's uvx runs it, so no environment needs it installed; the first run fetches it from PyPI.
+byte. tools/hero-scene.py then sets the watches on the photo of a sauna, with a Pillow of its own pin.
+uv's uvx runs ghg, so no environment needs it installed; the first run fetches it from PyPI.
 --check-ghg (make check-ghg) checks that it runs, and --gallery does so before it captures.
 """
 import glob
@@ -94,17 +94,9 @@ GHG_WITH = ('pillow==13.0.0', 'numpy==2.5.5')
 GHG = ['uvx', '--python', '>=3.12', '--from', f'garmin-hero-generator=={GHG_VERSION}',
        *(arg for pin in GHG_WITH for arg in ('--with', pin)), 'ghg']
 # Five watches in a row, the middle one large and facing forward, two each side turned slightly outwards
-# (the owner's choice, #75). ghg draws the layout on white and on black, the same but for the ground, so
-# the two give the watches' exact outline, shadows included: hero_on_scene() sets them on the photo.
+# (the owner's choice, #75), which tools/hero-scene.py sets on the photo of a sauna.
 HERO_LAYOUT = '5d'
-# What is behind the watches: the site's photo (docs/graphics.md), the part of it shown (its top, as a share of its height; it is as
-# wide as the photo), the blur at 1440 px wide, the brightness, and how much the corners darken.
-SCENE, SCENE_TOP, SCENE_BLUR, SCENE_LIGHT, SCENE_CORNERS = 'docs/images/sauna.webp', 0.2, 3.5, 0.95, 0.23
-# How far down the watches are moved from ghg's place, as a share of the height: the steam and the lamp show
-# above them (the owner, 2026-12-29).
-DROP = 0.065
-# A difference of the two below this is the watches' own shading, not see-through.
-SOLID = 18
+HERO_SCENE = ['uv', 'run', '-q', os.path.join(ROOT, 'tools', 'hero-scene.py')]
 # What follows the edition's name in each hero's, and its size. ghg makes each at its size.
 HEROES = {'Hero': (1440, 720), 'Hero-small': (900, 450)}
 
@@ -134,35 +126,15 @@ def flat(image, ground):
     return out.convert('RGB')
 
 
-def hero_on_scene(white, black):
-    """The watches of a ghg layout on SCENE, from the same hero on white and on black.
-
-    Where a watch covers the ground the two are the same, and elsewhere they differ by what shows through:
-    so the picture on black, plus the scene where the difference lets it through.
-    """
-    from PIL import Image, ImageChops, ImageEnhance, ImageFilter
-    width, height = white.size
-    with Image.open(os.path.join(ROOT, SCENE)) as photo:
-        photo = photo.convert('RGB')
-        part, top = round(photo.width * height / width), round(photo.height * SCENE_TOP)
-        scene = photo.crop((0, top, photo.width, top + part)).resize(white.size, Image.LANCZOS)
-    scene = scene.filter(ImageFilter.GaussianBlur(SCENE_BLUR * width / 1440))
-    scene = ImageEnhance.Brightness(scene).enhance(SCENE_LIGHT)
-    corners = Image.radial_gradient('L').resize(white.size, Image.BICUBIC)
-    corners = corners.point(lambda v: round(255 * (1 - SCENE_CORNERS * max(0, v / 255 - 0.25) / 0.75)))
-    scene = ImageChops.multiply(scene, Image.merge('RGB', [corners] * 3))
-    lowered = []
-    for hero, ground in ((white, 'white'), (black, 'black')):
-        moved = Image.new('RGB', hero.size, ground)
-        moved.paste(hero, (0, round(height * DROP)))
-        lowered.append(moved)
-    white, black = lowered
-    through = ImageChops.difference(white, black).convert('L').point(lambda v: 0 if v < SOLID else v)
-    return ImageChops.add(black, ImageChops.multiply(scene, Image.merge('RGB', [through] * 3)))
+def run_tool(args, made):
+    """Run a step of a hero's making, which writes `made`."""
+    run = subprocess.run(args, capture_output=True, text=True)
+    if run.returncode or not os.path.exists(made):
+        raise SystemExit(f'{os.path.basename(made)} was not made:\n{(run.stderr or run.stdout).strip()}')
 
 
 def write_heroes(edition, screens):
-    """An edition's heroes: its hero poses' raw screens, on ghg's picture of five watches, on SCENE."""
+    """An edition's heroes: its hero poses' raw screens, on ghg's picture of five watches, in a sauna."""
     from PIL import Image
     app, poses = EDITIONS[edition]['app'], EDITIONS[edition]['hero']
     store = os.path.join(ROOT, 'store', edition, 'graphics')
@@ -170,20 +142,22 @@ def write_heroes(edition, screens):
         faces = [os.path.join(work, f'pose{pose}.png') for pose in poses]
         for pose, face in zip(poses, faces):
             screens[pose].save(face)
+        blank = [os.path.join(work, 'blank.png')] * len(faces)
+        Image.new('RGB', screens[poses[0]].size).save(blank[0])
         # Both are made before either is copied into place.
         for suffix, size in HEROES.items():
-            grounds = []
-            for ground in ('white', 'black'):
-                made = os.path.join(work, f'{app}{suffix}-{ground}.png')
-                run = subprocess.run([*GHG, 'generate', '--layout', f'{HERO_LAYOUT}-{ground}', '--faces', *faces,
-                                      '--size', '{}x{}'.format(*size), '-o', made], capture_output=True, text=True)
-                if run.returncode:
-                    raise SystemExit(f'ghg generate failed for {app}{suffix}.png:\n{run.stderr.strip()}')
-                with Image.open(made) as image:
-                    if image.size != size:
-                        raise SystemExit(f'{app}{suffix}.png came out at {image.size}, not {size}')
-                    grounds.append(image.convert('RGB'))
-            hero_on_scene(*grounds).save(os.path.join(work, f'{app}{suffix}.png'), optimize=True)
+            # The layout with blank screens on both grounds, for the watches' outline, and the hero on black.
+            parts = []
+            for ground, screens_in in (('white', blank), ('black', blank), ('black', faces)):
+                made = os.path.join(work, f'{app}{suffix}-{len(parts)}.png')
+                run_tool([*GHG, 'generate', '--layout', f'{HERO_LAYOUT}-{ground}', '--faces', *screens_in,
+                          '--size', '{}x{}'.format(*size), '-o', made], made)
+                parts.append(made)
+            made = os.path.join(work, f'{app}{suffix}.png')
+            run_tool([*HERO_SCENE, *parts, made], made)
+            with Image.open(made) as image:
+                if image.size != size:
+                    raise SystemExit(f'{app}{suffix}.png came out at {image.size}, not {size}')
         for suffix, (width, height) in HEROES.items():
             path = os.path.join(store, f'{app}{suffix}.png')
             shutil.copyfile(os.path.join(work, f'{app}{suffix}.png'), path)

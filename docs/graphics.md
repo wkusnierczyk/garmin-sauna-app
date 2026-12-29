@@ -237,14 +237,15 @@ The family's hero generator, `ghg`
 are a picture with blank screens, drawn once by an image model; `ghg` fills each with one of the app's
 raw screens, by perspective warp. The layout is `5d`, five watches in a row, the middle one large and
 facing forward, two each side turned slightly outwards, and the screens are the gallery's in its order
-from left to right, so the step under way is in the centre. `ghg` draws it on white and on black, the
-same but for the ground, which gives the watches' exact outline and shadows, and `make screens` sets
-them on the site's photo of a sauna, `docs/images/sauna.webp`, blurred and darkened so that the watches
-stand out, and a little lower than `ghg` has them, so that the lamp and the steam show above. The hero
+from left to right, so the step under way is in the centre. `tools/hero-scene.py` then sets the watches on
+the site's photo of a sauna, `docs/images/sauna.webp`, blurred and darkened so that the watches stand out,
+and a little lower than `ghg` has them, so that the lamp and the steam show above. It takes the watches'
+outline and shadows from the same layout with blank screens, which `ghg` has on white and on black. The hero
 carries no name and no icon: the cover has the logo. Each of the two sizes is made at its own size, not
 resized. Premium's is made the same way, from Premium's gallery.
 
-`tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, since another version of
+`tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, and `tools/hero-scene.py`
+pins its Pillow, since another version of
 any of them can change the picture; so the same screens give the same file, byte for byte. It runs
 through [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads it on the first run, and a Python of
 3.12 or newer if the machine has none: only uv has to be installed. `make check-ghg` checks that it runs,
