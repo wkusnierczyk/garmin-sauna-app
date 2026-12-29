@@ -6,3 +6,5 @@
 # manifest's version and N counting its uploads from 1, a bare X.Y.Z-beta counting as 0.
 # Add the line once the upload is done, and land it through a PR into the current dev-<version>.
 0.1.0-beta  41c1864
+0.1.0.1-beta  unknown  # uploaded 2026-12-24; its commit was not recorded
+0.1.0.2-beta  8e2c4d2
