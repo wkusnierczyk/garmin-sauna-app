@@ -257,18 +257,27 @@ or PNGs `.gitattributes` keeps out of LFS. All are in `docs/images/`:
 |:--|:--|:--|
 | `icon-32.png`, `icon-180.png` | the favicon and the Apple touch icon: the public launcher icon's drawing, the 180 px one on black; out of LFS | `make icons`, checked by `make check-icons` |
 | `SaunaDevCover.png` | not on the site: the development build's cover, the `dev-cover` drawing at 500 x 500 (above), in LFS | `make icons`, checked by `make check-icons` |
-| `Sauna1.webp` to `Sauna5.webp`, `Sauna1@2x.webp` to `Sauna5@2x.webp` | the gallery's watch renders, 200 and 400 px wide (the page's `srcset`, for screens of two pixels to the CSS pixel and more), lossless, transparent round the watch so that they sit on the page's light or dark ground | `make screens` |
-| `SaunaCapture.webp` | a lossless copy of the gallery's raw screen | `make screens` |
-| `SaunaCaptureMip.webp` | the same screen on the fēnix 7X | `make screens` (`--screen`) |
+| `Sauna1.webp` to `Sauna5.webp`, `Sauna1@2x.webp` to `Sauna5@2x.webp` | the gallery's watch renders, 200 and 400 px wide (the page's `srcset`, for screens of two pixels to the CSS pixel and more), lossless, transparent round the watch so that they sit on the page's light or dark ground; the page shows the first three | `make screens` |
+| `SaunaCapture.webp` | a lossless copy of the gallery's raw screen: the page's screen in clear air | `make screens` |
+| `SaunaCaptureFog.webp` | the same screen through a steamed-up glass, 832 px: the fog is drawn over it, seeded, so the same capture gives the same picture | `make pictures`, checked by `make check-pictures` |
+| `SaunaPremium1.webp`, `SaunaPremium4.webp`, `SaunaPremium5.webp` | lossless copies of Premium's store gallery pictures 1, 4 and 5, 200 px wide, on white: what only Premium has. Premium's gallery has no 400 px copies, as `make screens` writes the site's renders for Lite's capture alone | `make pictures`, checked by `make check-pictures` |
+| `SaunaHero-small.webp`, `SaunaPremiumHero-small.webp` | the editions' smaller store heroes, 900 x 450, as WebP at quality 85, for the edition cards | `make pictures` after `make screens`, checked by `make check-pictures` |
+| `sauuna-logo-on-dark.svg`, `sauuna-logo.svg` | the hero's title: copies of `design/logo/`'s files, unchanged (the owner's, all rights reserved), the second on the light theme | copied, checked by `make check-page` |
+| `SaunaCaptureMip.webp` | the same screen on the fēnix 7X; not on the page since #73 | `make screens` (`--screen`) |
+| `sauna.webp` | a photo-like picture of a sauna, the room with its stones and steam, 1152 x 864, made with an image model for this project; behind the site's top, under a veil of the page's ground, and behind the store heroes (#75). The one copy | the owner, committed as made |
 | `preview.jpg` | the link preview, 1200 x 630: the second, third and fifth gallery pictures, larger | `make screens` |
 
 The site's pictures are written by the same run as the store's, from the same captures, but nothing
 checks that the two still agree: a WebP or JPEG edited or left behind passes every check. Rerun
-`make screens` and commit both together whenever a screen changes.
+`make screens`, then `make pictures`, and commit them together whenever a screen changes.
+`make pictures` and its check need [uv](https://docs.astral.sh/uv/), which runs
+`tools/page-pictures.py` with the Pillow and numpy it pins.
 
 The typefaces are in `docs/fonts/` ([`fonts.md`](fonts.md), *The site's web fonts*). Their licences,
 `docs/fonts/OFL-BarlowSemiCondensed.txt` and `OFL-Inconsolata.txt`, are copies of the ones in
 `resources/fonts/`, which `make font-sources` downloads from Google Fonts at the commit the `Makefile`
 pins, each held to its SHA-256.
 
-The page has no store link yet: a marked placeholder, which the release PR replaces with the listing's.
+The page links Sauna Demo's listing. Sauna Lite's and Sauna Premium's buttons read "Coming to the
+Connect IQ store" and "Soon on Connect IQ": marked placeholders, which the release PR replaces with the
+listings' links.

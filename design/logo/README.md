@@ -11,4 +11,6 @@ licence nor the SIL Open Font License of the Sauuna typeface. It comes from wkus
 
 Its copies are the logo's too, all rights reserved: the app's bitmaps
 `resources-round-*/drawables/logo*.png`, drawn from `sauuna-logo-on-dark.svg` by `make logo`, and the
-paths in `design/simulations/watch.html` (`LOGO`).
+paths in `design/simulations/watch.html` (`LOGO`), and the product page's copies of both files,
+`docs/images/sauuna-logo-on-dark.svg` and `docs/images/sauuna-logo.svg`, the hero's title, which
+`make check-page` holds to these.

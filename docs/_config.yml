@@ -1,0 +1,8 @@
+# GitHub Pages builds docs/ with Jekyll. The site is the product page alone: index.html with its
+# fonts/ and img/. The detail pages beside it (docs/*.md) are for reading on GitHub, so Jekyll leaves
+# every Markdown file out of the site, and with no theme it adds no stylesheet of its own (the default
+# theme would publish an unused assets/css/style.css). Matrix Time's, as is; reference/pages.md,
+# What the site publishes.
+theme: null
+exclude:
+  - "*.md"

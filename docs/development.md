@@ -20,6 +20,8 @@ make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
 make logo                        # the logo's bitmaps, from design/logo/ (Pillow, rsvg-convert)
 make screens                     # every screen, the store gallery and hero, the site's pictures (Docker, uv)
+make pictures                    # the site's fogged screen and WebP copies of Premium's pictures (uv)
+make page                        # the site's copy of the watch simulator, after a change to it
 make check                       # the consistency checks, no SDK needed
 make check-store                 # nothing of the development build is in a store build
 ```
@@ -255,6 +257,32 @@ placeholders, not safe limits.**
 | `store/<edition>/` | the store listing's texts, and in `graphics/` its images |
 | `docs/` | these pages, and the GitHub Pages site, `index.html`, with its images and fonts |
 | `tools/` | the checks and generators `make` runs |
+
+## The product page
+
+`docs/index.html`, the GitHub Pages site, is the family's product page (the playbook's
+`templates/product-page/`), filled once with its `fill.py` and edited as itself since: the owner's
+picks are in #73. Its hero and its *Try it* section run the watch simulator itself, so that they
+draw and behave as the app's design does:
+
+- `tools/page-watch.py` (`make page`) writes `docs/js/sauna-watch.js` from
+  `design/simulations/watch.html`: the simulator's script whole, as a factory that takes its
+  `document`, `window`, `localStorage`, clock and frame scheduler from the page, with its bench's
+  markup and its stylesheet, scoped under `.sim`. Its few changes to the text are checked
+  substitutions, which fail when the simulator no longer fits them: Barlow's numbers in
+  Inconsolata, and the free edition called Sauna Lite. `make check-page`, part of `make check`,
+  fails when the copy is not the simulator's; `make test-page-watch` tests that check.
+- The hero runs a hidden copy on a clock of its own, which only the template's motion controller
+  advances (pause, watch pace, reduced motion): the Classic Finnish program on the large running
+  screen, 20 times faster than real time, or in real time at the watch's pace. The page copies the
+  simulator's screen onto its canvas.
+- *Try it* runs a second copy, shown, on the page's clock, whose frames stop while it is off
+  screen. Its keys work only while focus is inside it.
+
+After a change to the simulator, run `make page` and commit the copy with it. The page's pictures are
+`make screens`' and `make pictures`' (`docs/graphics.md`, *The site*), its fonts are in `docs/fonts/`
+(`docs/fonts.md`), and `docs/_config.yml` keeps Jekyll to the page alone. The page opens dark and has
+a light theme, which a visitor's choice keeps in their browser's storage.
 
 ## CI
 
