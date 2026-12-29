@@ -303,7 +303,7 @@ h2 {
   .typeface .specimen { font-size: min(8.6vw, 96px); }
 }
 .typeface h3 { font: 600 24px/1.2 var(--mono); color: var(--ink); margin: 0 0 8px; }
-.typeface div p { margin: 0 0 18px; color: var(--ink-muted); }
+.typeface div p:not(.specimen) { margin: 0 0 18px; color: var(--ink-muted); }
 
 /* Devices: one line */
 .devices { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: baseline; }
@@ -507,14 +507,14 @@ footer a:hover { color: var(--rain); }
     </figure>
   </div>
   <div class="wrap">
-    <aside class="typeface" aria-labelledby="typeface-h">
+    <div class="typeface">
       <p class="specimen" aria-hidden="true"><span>Sauuna</span><span>0123456789</span></p>
       <div>
-        <h3 id="typeface-h">Made to be read in the heat</h3>
-        <p>Sauuna, the typeface the app uses unless you choose Barlow, is made for a watch in the sauna: to be read through a fogged screen, without glasses, at a glance. It is free and open, for your own projects too.</p>
+        <h3>Sauuna, made to be read through fog</h3>
+        <p>The typeface of the app's own screens, unless you choose Barlow. It is made for a watch in the sauna: to be read through a fogged screen, without glasses, at a glance. It is free and open, for your own projects too.</p>
         <a class="btn btn-ghost" href="https://wkusnierczyk.github.io/sauuna/">See Sauuna <small>the typeface's own page</small></a>
       </div>
-    </aside>
+    </div>
   </div>
 </section>
 
