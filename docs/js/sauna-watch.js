@@ -63,7 +63,8 @@ const ZONE_PCT = [0.5, 0.6, 0.7, 0.8, 0.9];
 // Heat response: plateau as a fraction of the reserve (max HR − rest) and how fast HR climbs.
 // Strong overshoots max HR, so it crosses the zone 5 floor in about 8 minutes and the ceiling in about 13.
 const RESPONSE = { mild: { gain: 0.52, tau: 480 }, typical: { gain: 0.65, tau: 420 }, strong: { gain: 1.08, tau: 300 } };
-const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Read at each frame, so that a change of the setting takes effect while the page is open.
+const REDUCED = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 // Tracker phases have no planned length; one ring turn is this long until the phase runs over, then the ring rescales.
 const REF_LEN = { heat: 15 * 60, cold: 3 * 60, rest: 15 * 60 };
 const START_ANGLE = 55;
@@ -744,14 +745,18 @@ for (const btn of Object.keys(BTN_ANGLE)) {
   b.dataset.btn = btn;
   b.style.setProperty('--a', BTN_ANGLE[btn] + 'deg');
   b.setAttribute('aria-label', `${btn} button`);
-  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} physDown(btn); });
-  const up = () => physUp(btn);
+  let pointerAt = -Infinity;
+  b.addEventListener('pointerdown', e => { pointerAt = e.timeStamp; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} physDown(btn); });
+  const up = e => { pointerAt = e.timeStamp; physUp(btn); };
   b.addEventListener('pointerup', up);
   b.addEventListener('pointercancel', up);
   b.addEventListener('lostpointercapture', up);
   b.addEventListener('contextmenu', e => e.preventDefault());
-  b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); physDown(btn); } });
-  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); physUp(btn); } });
+  b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); heldKeys[e.key] = btn; physDown(btn); } });
+  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); delete heldKeys[e.key]; physUp(btn); } });
+  // Assistive technology may activate a button with a click alone: a short press. The click that follows a pointer's
+  // press is that press, already sent; the keys' clicks are prevented above.
+  b.addEventListener('click', e => { if (e.timeStamp - pointerAt < 500 || phys[btn]) return; physDown(btn); physUp(btn); });
   watchEl.append(b);
   btnEls[btn] = b;
   const l = document.createElement('div');
@@ -859,7 +864,12 @@ window.addEventListener('keyup', e => {
   delete heldKeys[e.key];
   physUp(b);
 });
-window.addEventListener('blur', () => { for (const k of Object.keys(heldKeys)) delete heldKeys[k]; releaseAll(); });
+// A release the page will not see counts as made: the window loses focus, or the page is hidden. releaseKeys lets go of the
+// keys alone, for a page that holds the simulator in a part of itself, when focus leaves that part.
+function releaseKeys() { for (const [k, b] of Object.entries(heldKeys)) { delete heldKeys[k]; physUp(b); } }
+function letGo() { releaseKeys(); releaseAll(); }
+window.addEventListener('blur', letGo);
+document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 
 // ---------- canvas drawing ----------
 const cv = document.getElementById('cv');
@@ -1264,8 +1274,8 @@ function zoneStrips(src, y, x0, x1) {
 function drawRun(now) {
   const s = S.session, st = curStep(s), col = KIND_COLOR[st.kind];
   // Warning flash: 2 Hz, under the 3 flashes per second photosensitivity limit. Steady with reduced motion.
-  if (s.warn && (REDUCED || Math.floor(now / 250) % 2 === 0)) {
-    ctx.fillStyle = REDUCED ? 'rgba(255,40,40,0.3)' : 'rgba(255,40,40,0.5)';
+  if (s.warn && (REDUCED.matches || Math.floor(now / 250) % 2 === 0)) {
+    ctx.fillStyle = REDUCED.matches ? 'rgba(255,40,40,0.3)' : 'rgba(255,40,40,0.5)';
     ctx.fillRect(0, 0, W, W);
   }
   zoneRing(s, st);
@@ -1696,7 +1706,7 @@ log('app', '', 'watch face shown, press START');
 const boot = () => { placeLegend(); requestAnimationFrame(frame); };
 applyFont();
 if (document.fonts && document.fonts.ready) Promise.all([document.fonts.ready, document.fonts.load('20px "Sauuna"')]).then(boot, boot); else boot();
-  return { S, cfg, frame, draw, go, press, physDown, physUp, releaseAll, startSession, finishSession, tickSession, advance, fastForward, settingsChanged, LIBRARY, listedPrograms, curStep, KIND_COLOR, BTN_ANGLE, placeLabels, placeLegend };
+  return { S, cfg, frame, draw, go, press, physDown, physUp, releaseAll, releaseKeys, startSession, finishSession, tickSession, advance, fastForward, settingsChanged, LIBRARY, listedPrograms, curStep, KIND_COLOR, BTN_ANGLE, placeLabels, placeLegend };
 };
 SaunaWatch.STORE = "sauna-watch-sim-v1";
 SaunaWatch.BENCH = "<div class=\"page\">\n  <header>\n    <h1>Sauna Watch Simulator</h1>\n    <p>A browser model of the Connect IQ sauna app on a 5-button round watch. It starts on the watch face. Press START to open the activity list, scroll to Sauna, then pick Tracker or Program. Keys: <kbd>\u2191</kbd> <kbd>\u2193</kbd> for UP and DOWN, <kbd>Enter</kbd> for START, <kbd>Esc</kbd> for BACK. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, as in the Asteroids simulator. Holding UP for one second sends <code>onMenu</code>: before a session, it opens the app's settings menu. The Edition card switches between Lite and Premium, which differ in their settings and in how a session ends.</p>\n  </header>\n\n  <div class=\"bench\">\n    <section class=\"stage\" aria-label=\"Simulated watch\">\n      <div class=\"device\" id=\"device\">\n        <div class=\"watch\" id=\"watch\">\n          <div class=\"screen\"><canvas id=\"cv\" width=\"454\" height=\"454\" aria-label=\"Watch screen\"></canvas></div>\n        </div>\n      </div>\n      <div class=\"legend-box\" id=\"legend-box\">\n      <table class=\"legend\" id=\"legend\" aria-label=\"Button actions on the current screen\">\n        <thead><tr><th>Button</th><th>Key</th><th id=\"legend-now\">Now</th></tr></thead>\n        <tbody></tbody>\n      </table>\n      <p class=\"hint keyhint\">Actions fire on <code>onKey</code>, after release, as in the Asteroids model. UP waits for release so a long press can become <code>onMenu</code> without also scrolling.</p>\n      </div>\n    </section>\n\n    <aside class=\"rail\">\n      <section class=\"card\" aria-labelledby=\"h-ed\">\n        <h3 id=\"h-ed\">Edition</h3>\n        <div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"h-ed\">\n          <input type=\"radio\" name=\"edition\" id=\"ed-lite\" value=\"lite\"><label for=\"ed-lite\">Sauna Lite, free</label>\n          <input type=\"radio\" name=\"edition\" id=\"ed-premium\" value=\"premium\"><label for=\"ed-premium\">Sauna Premium</label>\n          <input type=\"radio\" name=\"edition\" id=\"ed-demo\" value=\"demo\"><label for=\"ed-demo\">Demo</label>\n        </div>\n        <p class=\"hint\" id=\"ed-hint\"></p>\n        <p class=\"hint\" id=\"ed-lock\" hidden>The watch switches only before a session: end this one first.</p>\n      </section>\n\n      <section class=\"card\" aria-labelledby=\"h-sim\">\n        <h3 id=\"h-sim\">Simulation</h3>\n        <div class=\"field\">\n          <span id=\"lbl-speed\">Session clock</span>\n          <div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"lbl-speed\">\n            <input type=\"radio\" name=\"speed\" id=\"speed-1\" value=\"1\"><label for=\"speed-1\">Real time</label>\n            <input type=\"radio\" name=\"speed\" id=\"speed-10\" value=\"10\"><label for=\"speed-10\">10\u00d7</label>\n            <input type=\"radio\" name=\"speed\" id=\"speed-60\" value=\"60\"><label for=\"speed-60\">60\u00d7</label>\n          </div>\n          <div class=\"btnrow\">\n            <button type=\"button\" class=\"tool\" id=\"ff-next\">Skip to next phase</button>\n            <button type=\"button\" class=\"tool\" id=\"ff-end\">Skip to end</button>\n          </div>\n          <p class=\"hint\" id=\"ff-hint\">Start a session to skip ahead.</p>\n        </div>\n        <div class=\"field\">\n          <span id=\"lbl-wear\">Watch</span>\n          <div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"lbl-wear\">\n            <input type=\"radio\" name=\"wear\" id=\"wear-wrist\" value=\"wrist\"><label for=\"wear-wrist\">On wrist</label>\n            <input type=\"radio\" name=\"wear\" id=\"wear-strap\" value=\"strap\"><label for=\"wear-strap\">Off wrist, chest strap</label>\n          </div>\n          <p class=\"hint\">Off wrist, the strap's ANT+ signal drops while you are under water, so the cold phase shows no heart rate. Before the first session on the wrist, the watch says what Garmin rates it for.</p>\n          <button type=\"button\" class=\"tool\" id=\"notice-again\">Show the notice again</button>\n        </div>\n        <div class=\"field\">\n          <span id=\"lbl-font\">Font</span>\n          <div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"lbl-font\">\n            <input type=\"radio\" name=\"font\" id=\"font-sauuna\" value=\"sauuna\"><label for=\"font-sauuna\">Sauuna</label>\n            <input type=\"radio\" name=\"font\" id=\"font-barlow\" value=\"barlow\"><label for=\"font-barlow\">Barlow</label>\n          </div>\n          <p class=\"hint\">A setting in both editions, on the phone and on the watch. Sauuna, made for reading a watch through fog, by default; Barlow, narrower, fits more on a line. The watch face, the activity list and the settings menus are the watch's own and keep its font.</p>\n        </div>\n      </section>\n\n      <section class=\"card\" aria-labelledby=\"h-zones\">\n        <h3 id=\"h-zones\">Heart rate zones</h3>\n        <label class=\"inline\" for=\"max-hr\">Max heart rate <input type=\"number\" id=\"max-hr\" min=\"120\" max=\"220\" step=\"1\"> bpm</label>\n        <table class=\"zones\" id=\"zones\" aria-label=\"Zone cutoffs\"></table>\n        <p class=\"hint\">Cutoffs follow Garmin's default method, a percentage of max heart rate. On the watch the app would read the user's own zones with <code>UserProfile.getHeartRateZones()</code>, so changes made in Garmin Connect carry over. Sauna-specific cutoffs can override them later.</p>\n        <div class=\"field\">\n          <span id=\"lbl-resp\">Heat response (simulated person)</span>\n          <div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"lbl-resp\">\n            <input type=\"radio\" name=\"response\" id=\"resp-mild\" value=\"mild\"><label for=\"resp-mild\">Mild</label>\n            <input type=\"radio\" name=\"response\" id=\"resp-typical\" value=\"typical\"><label for=\"resp-typical\">Typical</label>\n            <input type=\"radio\" name=\"response\" id=\"resp-strong\" value=\"strong\"><label for=\"resp-strong\">Strong</label>\n          </div>\n        </div>\n        <div class=\"field\">\n          <span id=\"lbl-layout\">Running screen</span>\n          <div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"lbl-layout\">\n            <input type=\"radio\" name=\"layout\" id=\"layout-large\" value=\"large\"><label for=\"layout-large\">Large, three pages</label>\n            <input type=\"radio\" name=\"layout\" id=\"layout-packed\" value=\"packed\"><label for=\"layout-packed\">Packed, two pages</label>\n          </div>\n          <p class=\"hint\">Large is the default: in the sauna the glass fogs and nobody wears glasses. Page 1 holds the timer and heart rate at the same size, page 2 the step, round and next step; page 2 shows by itself for a few seconds at each step change. Both editions.</p>\n        </div>\n        <div class=\"field\">\n          <span id=\"lbl-zbar\">Zone strip on the summary</span>\n          <div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"lbl-zbar\">\n            <input type=\"radio\" name=\"zoneBar\" id=\"zbar-cumulative\" value=\"cumulative\"><label for=\"zbar-cumulative\">Time per zone</label>\n            <input type=\"radio\" name=\"zoneBar\" id=\"zbar-timeline\" value=\"timeline\"><label for=\"zbar-timeline\">Timeline</label>\n            <input type=\"radio\" name=\"zoneBar\" id=\"zbar-both\" value=\"both\"><label for=\"zbar-both\">Both</label>\n          </div>\n          <p class=\"hint\">Time per zone sorts the session by zone, like a histogram laid end to end. Timeline keeps the order, start to end, with a notch at each phase change. Both stacks the timeline above the time per zone. A Premium setting: Lite always shows the time per zone.</p>\n        </div>\n        <div class=\"field\">\n          <span id=\"lbl-warn\">Warn (vibrate and flash) at</span>\n          <div class=\"seg\" role=\"radiogroup\" aria-labelledby=\"lbl-warn\">\n            <input type=\"radio\" name=\"warnAt\" id=\"warn-off\" value=\"off\"><label for=\"warn-off\">Off</label>\n            <input type=\"radio\" name=\"warnAt\" id=\"warn-z5\" value=\"z5\"><label for=\"warn-z5\">Zone 5 floor</label>\n            <input type=\"radio\" name=\"warnAt\" id=\"warn-max\" value=\"max\"><label for=\"warn-max\">Max HR</label>\n            <input type=\"radio\" name=\"warnAt\" id=\"warn-custom\" value=\"custom\"><label for=\"warn-custom\">Custom</label>\n          </div>\n          <label class=\"inline\" for=\"warn-bpm\">Custom level (Premium) <input type=\"number\" id=\"warn-bpm\" min=\"100\" max=\"220\" step=\"1\"> bpm</label>\n          <p class=\"hint\" id=\"warn-hint\"></p>\n        </div>\n      </section>\n\n      <section class=\"card\" aria-labelledby=\"h-progs\">\n        <h3 id=\"h-progs\">Programs on the watch</h3>\n        <p class=\"hint\" id=\"progs-hint\"></p>\n        <ul class=\"progs\" id=\"progs\"></ul>\n        <div class=\"keyrow\"><span><i class=\"k-heat\"></i>Heat</span><span><i class=\"k-cold\"></i>Cold</span><span><i class=\"k-rest\"></i>Rest</span></div>\n      </section>\n\n      <section class=\"card\" aria-labelledby=\"h-tel\">\n        <h3 id=\"h-tel\">Session</h3>\n        <dl class=\"stats\">\n          <div><dt>Screen</dt><dd id=\"t-screen\">\u2013</dd></div>\n          <div><dt>Mode</dt><dd id=\"t-mode\">\u2013</dd></div>\n          <div><dt>Phase</dt><dd id=\"t-phase\">\u2013</dd></div>\n          <div><dt>Phase time</dt><dd id=\"t-step\">\u2013</dd></div>\n          <div><dt>Session time</dt><dd id=\"t-total\">\u2013</dd></div>\n          <div><dt>Heart rate</dt><dd id=\"t-hr\">\u2013</dd></div>\n        </dl>\n        <p class=\"hint\">Heart rate is a simple model: it climbs in the heat, spikes on cold shock, then settles while resting. The sensor samples it once a second with noise. The watch shows a smoothed value that changes only when it has moved by about one beat, and drops a zone only 2 bpm below the cutoff.</p>\n      </section>\n\n      <section class=\"card\" aria-labelledby=\"h-log\">\n        <h3 id=\"h-log\">Firmware events</h3>\n        <ol class=\"log\" id=\"log\"></ol>\n      </section>\n    </aside>\n  </div>\n</div>";
@@ -1725,7 +1735,8 @@ SaunaWatch.mount = function (host, o) {
       querySelector: s => host.querySelector(sel(s)),
       querySelectorAll: s => host.querySelectorAll(sel(s)),
       createElement: t => document.createElement(t),
-      addEventListener: (t, f, c) => host.addEventListener(t, f, c),
+      addEventListener: (t, f, c) => (t === "visibilitychange" ? document : host).addEventListener(t, f, c),
+      get hidden() { return document.hidden; },
       get fonts() { return document.fonts; },
     },
     // Keys reach the watch only from inside it (its bench, or its device wherever the page puts it),
@@ -1739,6 +1750,9 @@ SaunaWatch.mount = function (host, o) {
     requestAnimationFrame: o.raf || (cb => window.requestAnimationFrame(cb)),
   };
   const api = window.SaunaWatch(env);
+  // Focus that leaves the simulator takes the keys' releases with it: the keys held are let go.
+  const inside = el => !!el && (host.contains(el) || device.contains(el));
+  for (const el of [host, device]) el.addEventListener("focusout", e => { if (!inside(e.relatedTarget)) api.releaseKeys(); });
   api.host = host; api.device = device;
   api.watch = host.querySelector("#" + p + "watch");
   api.canvas = host.querySelector("#" + p + "cv");

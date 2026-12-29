@@ -124,7 +124,7 @@ def main():
         sys.exit("page-watch: expected three style blocks")
     css = scope_css(styles[2]).replace(".sim .card h2", ".sim .card h3")
 
-    api = ("S, cfg, frame, draw, go, press, physDown, physUp, releaseAll, startSession, finishSession, "
+    api = ("S, cfg, frame, draw, go, press, physDown, physUp, releaseAll, releaseKeys, startSession, finishSession, "
            "tickSession, advance, fastForward, settingsChanged, LIBRARY, listedPrograms, curStep, "
            "KIND_COLOR, BTN_ANGLE, placeLabels, placeLegend")
     js = f"""// GENERATED from design/simulations/watch.html: do not edit; change the simulator and regenerate.
@@ -168,7 +168,8 @@ SaunaWatch.mount = function (host, o) {{
       querySelector: s => host.querySelector(sel(s)),
       querySelectorAll: s => host.querySelectorAll(sel(s)),
       createElement: t => document.createElement(t),
-      addEventListener: (t, f, c) => host.addEventListener(t, f, c),
+      addEventListener: (t, f, c) => (t === "visibilitychange" ? document : host).addEventListener(t, f, c),
+      get hidden() {{ return document.hidden; }},
       get fonts() {{ return document.fonts; }},
     }},
     // Keys reach the watch only from inside it (its bench, or its device wherever the page puts it),
@@ -182,6 +183,9 @@ SaunaWatch.mount = function (host, o) {{
     requestAnimationFrame: o.raf || (cb => window.requestAnimationFrame(cb)),
   }};
   const api = window.SaunaWatch(env);
+  // Focus that leaves the simulator takes the keys' releases with it: the keys held are let go.
+  const inside = el => !!el && (host.contains(el) || device.contains(el));
+  for (const el of [host, device]) el.addEventListener("focusout", e => {{ if (!inside(e.relatedTarget)) api.releaseKeys(); }});
   api.host = host; api.device = device;
   api.watch = host.querySelector("#" + p + "watch");
   api.canvas = host.querySelector("#" + p + "cv");
