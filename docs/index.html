@@ -194,8 +194,8 @@ nav.toc a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; ba
 nav.toc li:nth-child(3n+1) a:hover::before { background: var(--heat); }
 nav.toc li:nth-child(3n+2) a:hover::before { background: var(--cold); }
 nav.toc li:nth-child(3n) a:hover::before { background: var(--rest); }
-/* On a phone the bar stays one row, and scrolls sideways within itself. */
-@media (max-width: 719px) {
+/* Where its links do not fit, the bar stays one row, and scrolls sideways within itself. */
+@media (max-width: 899px) {
   nav.toc ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0 18px; }
   nav.toc ul::-webkit-scrollbar { display: none; }
   nav.toc li { flex: none; }
@@ -330,6 +330,9 @@ kbd { font: 600 .88em/1 var(--digits); border: 1px solid var(--line-strong); bor
 .reads li:nth-child(1) { border-color: var(--heat); }
 .reads li:nth-child(2) { border-color: var(--z3); }
 .reads li:nth-child(3) { border-color: var(--cold); }
+/* Four plans, two by two. */
+@media (min-width: 820px) { #next .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#next .reads li:nth-child(4) { border-color: var(--rest); }
 .reads b { font: 600 19px/1.25 var(--mono); color: var(--ink); }
 .reads span { color: var(--ink-muted); }
 #data .note { margin: 30px 0 0; }
@@ -596,11 +599,12 @@ footer a:hover { color: var(--rain); }
   <div class="wrap">
     <p class="kicker">What's next</p>
     <h2 id="next-h">Forthcoming features</h2>
-    <p class="section-lede">Planned for later versions, with no dates yet; none of this is in the apps today. Custom sessions and extended statistics come with a companion app for Sauna Premium, on the web, for your phone and your computer. The watch app keeps working on its own.</p>
+    <p class="section-lede">Planned for later versions, with no dates yet; none of this is in the apps today. Custom sessions and extended statistics come with a companion app for Sauna Premium, on the web, for your phone and your computer. It will need an account, and the sessions you use it with will be sent to it. The watch app keeps working on its own, and without the companion it still sends nothing.</p>
     <ul class="reads">
-      <li><b>Temperature</b><span>The temperature inside your watch, followed during a session, against what Garmin rates the watch for.</span></li>
+      <li><b>Live temperature</b><span>The temperature inside your watch, followed while the session runs, against what Garmin rates the watch for. Today Sauna Premium only records it in the activity; what the apps should do as it gets close is still being worked out.</span></li>
+      <li><b>Beacons in sauna rooms</b><span>A small Bluetooth beacon in each room tells your watch which room you are in: the sauna, the plunge or the rest area. The phases change by themselves, and the room's temperature is the one the venue states. The plan starts with a pilot at a sauna centre.</span></li>
       <li><b>Custom sessions</b><span>Build programs of your own in the companion app: the rounds, the steps and their lengths. Send them to your watch, beside the built-in ones.</span></li>
-      <li><b>Extended statistics</b><span>Your saved sessions in one place: a history, each session's heart rate phase by phase, and your time in heat and cold from week to week.</span></li>
+      <li><b>Extended statistics</b><span>The sessions you save with it, in one place: a history, each session's heart rate phase by phase, and your time in heat and cold from week to week.</span></li>
     </ul>
   </div>
 </section>
