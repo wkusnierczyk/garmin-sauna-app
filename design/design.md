@@ -9,7 +9,7 @@ Process: the Garmin playbook (wkusnierczyk/garmin-playbook), as adapted in [§20
 Watch simulator: [simulations/watch.html](simulations/watch.html), also published for the owner at https://claude.ai/artifact/Qb7C17vU1umjzQ9bRGrT41  
 Companion simulator: [simulations/companion.html](simulations/companion.html), also published for the owner at https://claude.ai/artifact/SpRYheRUkiU91DbDsfbcgy
 
-The product's name is "Sauna" for Lite, the free edition, and "Sauna Premium" for the paid one (owner, 2026-12-18, wkusnierczyk/garmin-sauna-app#10). See [Risks and open questions](#21-risks-and-open-questions).
+The product's name is "Sauna" for Lite, the free edition, and "Sauna Premium" for the paid one (owner, 2026-12-18, wkusnierczyk/garmin-sauna-app#10). The README and the product page call the free edition "Sauna Lite", and say that the store lists it as "Sauna" (owner, 2026-12-29). See [Risks and open questions](#21-risks-and-open-questions).
 
 Version 0.2 brings the design in line with the playbook, which grew out of the watch faces after 0.1 was written: on-watch settings (§8), storage limits measured on a watch (§12.4), devices and display types (§5.9), fonts (§5.7), testing against the simulator (§19), the privacy statement for the store (§17.5), and a new §20 on the repository, build and release, which renumbers the former §20 to §22 as §21 to §23. It also adds BLE beacons in sauna rooms as a later boundary source (§5.6).
 
