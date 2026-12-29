@@ -27,7 +27,7 @@ from Lite's, the GitHub Pages site's pictures (docs/graphics.md):
   docs/images/SaunaCapture.webp             the raw screen, the same
   docs/images/preview.jpg                   the link preview, 1200 x 630: the PREVIEW poses
 
-and from Premium's the same four store images in store/premium/graphics, named SaunaPremium1.png to
+and from Premium's the same kinds of store image in store/premium/graphics, named SaunaPremium1.png to
 5.png, SaunaPremiumCapture.png, SaunaPremiumHero.png and SaunaPremiumHero-small.png, as the family
 names a Premium edition's.
 

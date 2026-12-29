@@ -19,7 +19,8 @@ project.typecheck = 3
 # under .dev/ or premium/. Name the directory explicitly.
 base.sourcePath = source
 
-# The public launcher icons (Lite's and Premium's), drawn by tools/launcher_icon.py's render.
+# The public launcher icons, Lite's, drawn by tools/launcher_icon.py's render; Premium's, with the star,
+# replace them in premium.jungle.
 # Regenerate with make icons, which also redoes the development build's icons (dev.jungle), the
 # covers and the site's icons; the line the block records redoes these icons alone.
 # BEGIN generated launcher icon mapping -- garmin-graphics-generator
