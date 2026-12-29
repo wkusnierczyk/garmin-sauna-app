@@ -17,7 +17,7 @@
 [![Connect IQ Premium](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2F8566cf45-526a-4fc0-a337-b60ab12419cd&search=%22latestExternalVersion%22%3A%22v%3F%28%5B0-9.%5D%2B%29&replace=v%241&label=Connect%20IQ%20Premium&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/8566cf45-526a-4fc0-a337-b60ab12419cd)
 [![Premium downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapps.garmin.com%2Fapi%2FappsLibraryExternalServices%2Fapi%2Fasw%2Fapps%2F8566cf45-526a-4fc0-a337-b60ab12419cd&query=%24.downloadCount&label=Premium%20downloads&suffix=%2B&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI%2BPHBhdGggZD0iTTggMS41IDE1IDE0LjVIMXoiIGZpbGw9IiNjMGMwYzAiIHN0cm9rZT0iI2MwYzBjMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B&color=007CC3)](https://apps.garmin.com/apps/8566cf45-526a-4fc0-a337-b60ab12419cd)
 
-A Garmin watch app for sauna, cold plunge and contrast sessions: it times your phases or takes you through a program, with your heart rate and its zone large enough to read through a fogged glass. Its screens are drawn by default in [Sauuna](https://github.com/wkusnierczyk/sauuna), a typeface made for this app.
+A Garmin watch app for sauna, cold plunge and contrast sessions: it times your phases or takes you through a program, with your heart rate and its zone large enough to read through a fogged glass. Its screens are drawn by default in [Sauuna](https://wkusnierczyk.github.io/sauuna/), a typeface made for this app.
 
 ![Sauna on five epix Pro watches: the choice of Tracker or Program, the Classic Finnish program, a sauna step under way with the heart rate and its zone, the pause menu, and a session's summary](store/lite/graphics/SaunaHero-small.png)
 
@@ -57,7 +57,7 @@ make help                                          # every target and variable
 ## Links
 
 - [The design](design/design.md), and [the watch simulator](design/simulations/watch.html): download it, open it in a browser, start on the watch face, press START and pick Sauna.
-- [Sauuna](https://github.com/wkusnierczyk/sauuna), the typeface.
+- [Sauuna](https://wkusnierczyk.github.io/sauuna/), the typeface, and [its source](https://github.com/wkusnierczyk/sauuna).
 - [Settings](docs/settings.md), [Devices](docs/devices.md), [Fonts](docs/fonts.md), [Graphics](docs/graphics.md), [Privacy](docs/privacy.md), [Development](docs/development.md).
 - [The changelog](CHANGELOG.md), and the [issues](https://github.com/wkusnierczyk/garmin-sauna-app/issues), for bugs and wishes.
 

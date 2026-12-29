@@ -290,6 +290,21 @@ h2 {
 .gallery figcaption { text-align: center; font: 400 13px/1.35 var(--mono); color: var(--paper-muted); margin-top: 6px; }
 .gallery figcaption b { display: block; color: var(--paper-ink); font-weight: 600; }
 
+/* The typeface: a panel under The app, with Sauuna large and the way to its own page. */
+.typeface {
+  margin: 56px 0 0; padding: 28px 26px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface);
+  display: grid; gap: 22px 40px; align-items: center; grid-template-columns: minmax(0, 1fr);
+}
+.typeface .specimen { margin: 0; font: 400 clamp(48px, 15vw, 84px)/1.1 "Sauuna", var(--mono); color: var(--ink); }
+.typeface .specimen span { display: block; }
+.typeface .specimen span:last-child { color: var(--rain); font-size: .72em; }
+@media (min-width: 820px) {
+  .typeface { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .typeface .specimen { font-size: min(8.6vw, 96px); }
+}
+.typeface h3 { font: 600 24px/1.2 var(--mono); color: var(--ink); margin: 0 0 8px; }
+.typeface div p:not(.specimen) { margin: 0 0 18px; color: var(--ink-muted); }
+
 /* Devices: one line */
 .devices { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: baseline; }
 .devices p { margin: 0; flex: 1 1 28em; color: var(--ink-muted); }
@@ -491,6 +506,16 @@ footer a:hover { color: var(--rain); }
       <figcaption>Through fog (simulated)</figcaption>
     </figure>
   </div>
+  <div class="wrap">
+    <div class="typeface">
+      <p class="specimen" aria-hidden="true"><span>Sauuna</span><span>0123456789</span></p>
+      <div>
+        <h3>Sauuna, made to be read through fog</h3>
+        <p>The typeface of the app's own screens, unless you choose Barlow. It is made for a watch in the sauna: to be read through a fogged screen, without glasses, at a glance. It is free and open, for your own projects too.</p>
+        <a class="btn btn-ghost" href="https://wkusnierczyk.github.io/sauuna/">See Sauuna <small>the typeface's own page</small></a>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="try" aria-labelledby="try-h">
@@ -520,7 +545,7 @@ footer a:hover { color: var(--rain); }
             <li><strong>Watch:</strong> on the wrist, or a chest strap</li>
             <li><strong>Running screen:</strong> large or packed</li>
             <li><strong>Warn at:</strong> zone 5, your maximum heart rate, or off</li>
-            <li><strong>Font:</strong> Sauuna or Barlow</li>
+            <li><strong>Font:</strong> <a href="https://wkusnierczyk.github.io/sauuna/">Sauuna</a> or Barlow</li>
           </ul>
           <a class="btn btn-ghost" href="https://apps.garmin.com/apps/d04ed32f-826f-4905-b6e9-a7b42e6a1748">Sauna Lite on Connect IQ <small>free</small></a>
         </div>
@@ -619,6 +644,7 @@ footer a:hover { color: var(--rain); }
       <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md">Privacy</a><span>What each app reads, what Sauna Premium records, and where it goes.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/design/design.md">Design</a><span>The design document, and the simulators the app is built against.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/CHANGELOG.md">Changelog</a><span>What changes between releases.</span></li>
+      <li><a href="https://wkusnierczyk.github.io/sauuna/">Sauuna</a><span>The app's typeface, on a page of its own.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-sauna-app/issues">Issues</a><span>Bug reports, feature requests and any other comments.</span></li>
     </ul>
   </div>
@@ -629,7 +655,7 @@ footer a:hover { color: var(--rain); }
 <footer>
   <div class="wrap">
     <span><a href="https://github.com/wkusnierczyk/garmin-sauna-app">wkusnierczyk/garmin-sauna-app</a> on GitHub · <a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/LICENSE">MIT License</a>, except the Sauuna logo, copyright 2026 Wacław Kuśnierczyk, all rights reserved</span>
-    <span>Set in Sauuna, Barlow Semi Condensed and Inconsolata, SIL Open Font License (<a href="fonts/OFL-Sauuna.txt">Sauuna</a>, <a href="fonts/OFL-BarlowSemiCondensed.txt">Barlow</a>, <a href="fonts/OFL-Inconsolata.txt">Inconsolata</a>) · one of a <a href="https://github.com/wkusnierczyk/garmin-apps">collection of Garmin watch faces and apps</a></span>
+    <span>Set in <a href="https://wkusnierczyk.github.io/sauuna/">Sauuna</a>, Barlow Semi Condensed and Inconsolata, SIL Open Font License (licences: <a href="fonts/OFL-Sauuna.txt">Sauuna</a>, <a href="fonts/OFL-BarlowSemiCondensed.txt">Barlow</a>, <a href="fonts/OFL-Inconsolata.txt">Inconsolata</a>) · one of a <a href="https://github.com/wkusnierczyk/garmin-apps">collection of Garmin watch faces and apps</a></span>
   </div>
 </footer>
 
