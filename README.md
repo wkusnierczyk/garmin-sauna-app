@@ -1,7 +1,10 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="design/logo/sauuna-logo-on-dark.svg">
-  <img src="design/logo/sauuna-logo.svg" alt="Sauna" width="240">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/logo/sauuna-logo-on-dark.svg">
+    <img src="design/logo/sauuna-logo.svg" alt="Sauna" width="240">
+  </picture>
+  <br><br>
+</p>
 
 ![SOURCE](.github/badges/source.svg)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
