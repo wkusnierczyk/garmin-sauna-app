@@ -7,9 +7,6 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 ## 0.1.0 -- 2026-12-29
 
-- The product page, on the family's template: the Sauuna logo as its title, a watch in the hero
-  playing a session as the app draws it, a watch to try with its five buttons, both run by the watch
-  simulator itself, and a light theme beside the dark one.
 - The project: Lite, Premium, Sauna Demo and a development build from one source tree, for every round
   five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.
 - Sauna Demo, a free app of its own: Sauna Premium's screens, settings and all ten programs on a
@@ -45,6 +42,10 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
   screen it is drawn in the app's MIP colours.
 - Before the first session on the wrist, the temperature Garmin rates the watch for.
 - The launcher icon and the store cover: the three steam waves of the Sauuna logo, in the heat
-  orange, on no ground for the icon and on black for the cover. The development build's launcher icon, and so Sauna Beta's, is the inverse: black
-  waves on an orange disc. Sauna Beta's store cover is the public one, and the app's own heat icon
-  (the heat notice, the lists, the session banner) is the same waves, white on its disc.
+  orange, on no ground for the icon and on black for the cover. The development build's launcher icon,
+  and so Sauna Beta's, is the inverse: black waves on an orange disc. Sauna Beta's store cover is the
+  public one, and the app's own heat icon (the heat notice, the lists, the session banner) is the same
+  waves, white on its disc.
+- The product page, on the family's template: the Sauuna logo as its title, a watch in the hero
+  playing a session as the app draws it, a watch to try with its five buttons, both run by the watch
+  simulator itself, and a light theme beside the dark one.
