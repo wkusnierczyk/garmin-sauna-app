@@ -61,4 +61,4 @@ The app sends nothing anywhere. Sauna Lite and Sauna Demo record nothing; in Sau
 
 ## Licence
 
-[MIT](LICENSE). The typefaces are under the SIL Open Font License, whose texts are beside them in `resources/fonts`. The Sauuna logo, in `design/logo/`, drawn from there into the app's `resources-round-*/drawables/`, and copied as paths into `design/simulations/watch.html` (`LOGO`), is the owner's, all rights reserved: under neither licence (`LICENSE`, `design/logo/README.md`).
+[MIT](LICENSE). The typefaces are under the SIL Open Font License, whose texts are beside them in `resources/fonts`. The Sauuna logo, in `design/logo/`, drawn from there into the app's `resources-round-*/drawables/`, copied for the product page as `docs/images/sauuna-logo.svg` and `docs/images/sauuna-logo-on-dark.svg`, and copied as paths into `design/simulations/watch.html` and its copy `docs/js/sauna-watch.js` (`LOGO`), is the owner's, all rights reserved: under neither licence (`LICENSE`, `design/logo/README.md`).
