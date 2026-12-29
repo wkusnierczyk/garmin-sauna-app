@@ -4,6 +4,8 @@
 #
 #   monkeyc -f "monkey.jungle;capture-premium.jungle" ...
 #
+# Only the exclusions are checked (tools/check-dev-leak.py): change the paths here with premium.jungle's.
+#
 # The poses are capture/Capture.mc's (:premium) ones; capture.jungle, Lite's, excludes them. It asks
 # for Premium's permissions, or ActivityRecorder would not compile, but records nothing: its flows have
 # the Recorder that does not. It is never sideloaded and never in the store.
