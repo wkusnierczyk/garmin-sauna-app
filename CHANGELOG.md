@@ -7,8 +7,9 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 ## 0.1.0 -- 2026-12-29
 
-- The project: Lite, Premium, Sauna Demo and a development build from one source tree, for every round
-  five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.
+- The project: Lite, Premium, Sauna Demo and a development build from one source tree, for 51 round
+  five-button watches of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP
+  ([docs/devices.md](docs/devices.md)).
 - Sauna Demo, a free app of its own: Sauna Premium's screens, settings and all ten programs on a
   made-up person (the watch simulator's model of a heart warming in the heat, rising sharply in the
   cold and settling in the rest), 20 times faster than real time, so a program passes in a few
