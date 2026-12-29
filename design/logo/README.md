@@ -10,5 +10,8 @@ licence nor the SIL Open Font License of the Sauuna typeface. It comes from wkus
 | `sauuna-logo-on-dark.svg` | the wordmark for dark grounds, which the app shows when it starts |
 
 Its copies are the logo's too, all rights reserved: the app's bitmaps
-`resources-round-*/drawables/logo*.png`, drawn from `sauuna-logo-on-dark.svg` by `make logo`, and the
-paths in `design/simulations/watch.html` (`LOGO`).
+`resources-round-*/drawables/logo*.png`, drawn from `sauuna-logo-on-dark.svg` by `make logo`; the
+paths in `design/simulations/watch.html` (`LOGO`), and in the product page's copy of that simulator,
+`docs/js/sauna-watch.js`, which `make page` writes; and the product page's copies of both files,
+`docs/images/sauuna-logo-on-dark.svg` and `docs/images/sauuna-logo.svg`, the hero's title, which
+`make check-page` holds to these.

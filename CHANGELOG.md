@@ -7,6 +7,9 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 ## Unreleased
 
+- The product page, on the family's template: the Sauuna logo as its title, a watch in the hero
+  playing a session as the app draws it, a watch to try with its five buttons, both run by the watch
+  simulator itself, and a light theme beside the dark one.
 - The project: Lite, Premium, Sauna Demo and a development build from one source tree, for every round
   five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.
 - Sauna Demo, a free app of its own: Sauna Premium's screens, settings and all ten programs on a

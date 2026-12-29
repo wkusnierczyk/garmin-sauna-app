@@ -23,6 +23,7 @@ SOFTWARE.
 ---
 
 Not under this licence: the Sauuna logo, copyright 2026 Wacław Kuśnierczyk, all rights reserved. It is
-in `design/logo/`, in the app's bitmaps `resources-round-*/drawables/logo*.png`, and as paths in
-`design/simulations/watch.html` (`LOGO`). The typefaces in `resources/fonts/` and `docs/fonts/` are
-under the SIL Open Font License, whose texts are beside them.
+in `design/logo/`, in the app's bitmaps `resources-round-*/drawables/logo*.png`, in the product page's
+copies `docs/images/sauuna-logo.svg` and `docs/images/sauuna-logo-on-dark.svg`, and as paths in
+`design/simulations/watch.html` and its copy `docs/js/sauna-watch.js` (`LOGO`). The typefaces in
+`resources/fonts/` and `docs/fonts/` are under the SIL Open Font License, whose texts are beside them.
