@@ -170,6 +170,8 @@ of date: rerun it after any change to what a screen draws. It also writes Lite's
 and the site's pictures (below) from the same two captures, and Premium's store gallery and hero from a
 third, of Premium's capture build on the epix Pro (Gen 2) 47 mm.
 
+![The screens on the epix Pro (Gen 2) 47 mm](images/screens-amoled.png)
+
 ![The screens on the fēnix 7X](images/screens-mip.png)
 
 ## The store's images
