@@ -1,9 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/logo/sauuna-logo-on-dark.svg">
-  <img src="design/logo/sauuna-logo.svg" alt="Sauuna, the wordmark, with steam rising above it" width="240">
+  <img src="design/logo/sauuna-logo.svg" alt="Sauna" width="240">
 </picture>
-
-# Sauna
 
 ![SOURCE](.github/badges/source.svg)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -23,11 +21,11 @@ A Garmin watch app for sauna, cold plunge and contrast sessions: it times your p
 
 The watch app works on its own. *Tracker* times sauna, cold and rest phases as you mark them; *Program* takes you through a built-in plan step by step, with a vibration at each change. The time and the heart rate are large, one above the other, with the zone in colour and a ring that shows it over the step. A heart rate warning, at a level you choose, vibrates and flashes the screen; it can be late or fail, so do not rely on it for your safety. A summary ends the session. Before the first session on the wrist, the app says what temperature Garmin rates the watch for; you can also leave the watch outside and wear a chest strap. It is a wellness tool, not a medical device.
 
-- **Sauna**, free: four settings and five programs; it records nothing.
+- **Sauna Lite**, free, listed in the store as *Sauna*: four settings and five programs; it records nothing.
 - **Sauna Premium**, paid: every setting and all ten programs; it records the session as a Garmin activity, with a lap for every phase.
 - **[Sauna Demo](https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50)**, free: Sauna Premium's screens on a made-up person, 20 times faster than real time, to try at home.
 
-Sauna and Sauna Premium are coming to the Connect IQ store; Sauna Demo is in it. [Settings](docs/settings.md) has what each one has, and the [changelog](CHANGELOG.md) what each release changes.
+Sauna Lite and Sauna Premium are coming to the Connect IQ store; Sauna Demo is in it. [Settings](docs/settings.md) has what each one has, and the [changelog](CHANGELOG.md) what each release changes.
 
 ## Plans
 
@@ -42,7 +40,7 @@ You need [Git LFS](https://git-lfs.com/), installed before cloning, the [Connect
 
 ```bash
 make build                                         # the development build, for the epix Pro (Gen 2) 47 mm
-make run EDITION=lite DEV_KEY=/path/to/key         # Sauna, in the simulator
+make run EDITION=lite DEV_KEY=/path/to/key         # Sauna Lite, in the simulator
 make sideload EDITION=premium DEV_KEY=/path/to/key # Sauna Premium, on the watch connected by USB
 make sideload DEMO=1 DEV_KEY=/path/to/key          # Sauna Demo, the same way
 make test                                          # the unit tests, in the simulator
@@ -59,7 +57,7 @@ make help                                          # every target and variable
 
 ## Privacy
 
-The app sends nothing anywhere. Sauna and Sauna Demo record nothing; in Sauna Premium, a session you save is a Garmin activity on your watch: [`docs/privacy.md`](docs/privacy.md).
+The app sends nothing anywhere. Sauna Lite and Sauna Demo record nothing; in Sauna Premium, a session you save is a Garmin activity on your watch: [`docs/privacy.md`](docs/privacy.md).
 
 ## Licence
 

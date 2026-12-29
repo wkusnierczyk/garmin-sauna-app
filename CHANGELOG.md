@@ -5,7 +5,7 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its wearers when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
-## Unreleased
+## 0.1.0 -- 2026-12-29
 
 - The project: Lite, Premium, Sauna Demo and a development build from one source tree, for every round
   five-button watch of 240 px and up on Connect IQ 5 or newer, AMOLED and MIP.

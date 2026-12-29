@@ -1,6 +1,1 @@
-The first version.
-- Tracker: time sauna, cold and rest as they happen
-- Program: follow one of five plans
-- Heart rate with its zone, and a warning at zone 5, your maximum heart rate, or off
-- The time and your heart rate in large digits, or everything on one page
-- A summary at the end, on the watch: nothing is recorded
+Initial release.
