@@ -18,8 +18,8 @@ from Lite's, the GitHub Pages site's pictures (docs/graphics.md):
 
   store/lite/graphics/Sauna1.png .. 5.png   the gallery's poses as watch renders, 200 px wide
   store/lite/graphics/SaunaCapture.png      the SCREEN pose's raw screen, nothing composited
-  store/lite/graphics/SaunaHero.png         the hero poses' raw screens on five epix Pro watches, on
-                                            white, 1440 x 720: the size the store takes, and no other
+  store/lite/graphics/SaunaHero.png         the hero poses' raw screens on five epix Pro watches, in
+                                            a sauna, 1440 x 720: the size the store takes, and no other
   store/lite/graphics/SaunaHero-small.png   the same, made at 900 x 450: the README's banner
   docs/images/Sauna1.webp .. 5.webp         the five for the site, as lossless WebP (*.png is in Git
   docs/images/Sauna1@2x.webp .. 5@2x.webp   LFS, and GitHub Pages serves its pointers), 200 and 400 px
@@ -36,7 +36,8 @@ names a Premium edition's.
 The heroes are the family's hero generator's, ghg (wkusnierczyk/garmin-hero-generator): a picture of
 watches with blank screens, each filled with a raw screen by perspective warp. It is pinned, with the
 Pillow and numpy its warp runs on (GHG, GHG_WITH), so the same screens give the same file, byte for
-byte. uv's uvx runs it, so no environment needs it installed; the first run fetches it from PyPI.
+byte. tools/hero-scene.py then sets the watches on the photo of a sauna, with a Pillow of its own pin.
+uv's uvx runs ghg, so no environment needs it installed; the first run fetches it from PyPI.
 --check-ghg (make check-ghg) checks that it runs, and --gallery does so before it captures.
 """
 import glob
@@ -92,21 +93,26 @@ GHG_VERSION = '0.2.1'
 GHG_WITH = ('pillow==13.0.0', 'numpy==2.5.5')
 GHG = ['uvx', '--python', '>=3.12', '--from', f'garmin-hero-generator=={GHG_VERSION}',
        *(arg for pin in GHG_WITH for arg in ('--with', pin)), 'ghg']
-# Five watches in a shallow arc on white, the middle one the nearest (the owner's choice, #41).
-HERO_LAYOUT = '5a-white'
+# Five watches in a row, the middle one large and facing forward, two each side turned slightly outwards
+# (the owner's choice, #75), which tools/hero-scene.py sets on the photo of a sauna.
+HERO_LAYOUT = '5d'
+HERO_SCENE = ['uv', 'run', '-q', os.path.join(ROOT, 'tools', 'hero-scene.py')]
 # What follows the edition's name in each hero's, and its size. ghg makes each at its size.
 HEROES = {'Hero': (1440, 720), 'Hero-small': (900, 450)}
 
 
 def check_ghg():
-    """Stop unless the pinned hero generator runs; the first run fetches it."""
-    if not shutil.which('uvx'):
+    """Stop unless the pinned hero generator and the hero's last step run; the first run fetches them."""
+    if not (shutil.which('uvx') and shutil.which('uv')):
         raise SystemExit(f"the hero needs uv's uvx, to run garmin-hero-generator {GHG_VERSION}: install uv "
                          '(docs/graphics.md)')
     run = subprocess.run([*GHG, '--version'], capture_output=True, text=True)
     if run.returncode or run.stdout.split() != ['ghg', GHG_VERSION]:
         raise SystemExit(f'garmin-hero-generator {GHG_VERSION} does not run (docs/graphics.md):\n'
                          f'{(run.stderr or run.stdout).strip()}')
+    run = subprocess.run([*HERO_SCENE, '--check'], capture_output=True, text=True)
+    if run.returncode:
+        raise SystemExit(f'tools/hero-scene.py does not run (docs/graphics.md):\n{(run.stderr or run.stdout).strip()}')
 
 
 def webp(image, path):
@@ -123,8 +129,15 @@ def flat(image, ground):
     return out.convert('RGB')
 
 
+def run_tool(args, made):
+    """Run a step of a hero's making, which writes `made`."""
+    run = subprocess.run(args, capture_output=True, text=True)
+    if run.returncode or not os.path.exists(made):
+        raise SystemExit(f'{os.path.basename(made)} was not made:\n{(run.stderr or run.stdout).strip()}')
+
+
 def write_heroes(edition, screens):
-    """An edition's heroes: its hero poses' raw screens, on ghg's picture of five watches."""
+    """An edition's heroes: its hero poses' raw screens, on ghg's picture of five watches, in a sauna."""
     from PIL import Image
     app, poses = EDITIONS[edition]['app'], EDITIONS[edition]['hero']
     store = os.path.join(ROOT, 'store', edition, 'graphics')
@@ -132,13 +145,19 @@ def write_heroes(edition, screens):
         faces = [os.path.join(work, f'pose{pose}.png') for pose in poses]
         for pose, face in zip(poses, faces):
             screens[pose].save(face)
+        blank = [os.path.join(work, 'blank.png')] * len(faces)
+        Image.new('RGB', screens[poses[0]].size).save(blank[0])
         # Both are made before either is copied into place.
         for suffix, size in HEROES.items():
+            # The layout with blank screens on both grounds, for the watches' outline, and the hero on black.
+            parts = []
+            for ground, screens_in in (('white', blank), ('black', blank), ('black', faces)):
+                made = os.path.join(work, f'{app}{suffix}-{len(parts)}.png')
+                run_tool([*GHG, 'generate', '--layout', f'{HERO_LAYOUT}-{ground}', '--faces', *screens_in,
+                          '--size', '{}x{}'.format(*size), '-o', made], made)
+                parts.append(made)
             made = os.path.join(work, f'{app}{suffix}.png')
-            run = subprocess.run([*GHG, 'generate', '--layout', HERO_LAYOUT, '--faces', *faces,
-                                  '--size', '{}x{}'.format(*size), '-o', made], capture_output=True, text=True)
-            if run.returncode:
-                raise SystemExit(f'ghg generate failed for {app}{suffix}.png:\n{run.stderr.strip()}')
+            run_tool([*HERO_SCENE, *parts, made], made)
             with Image.open(made) as image:
                 if image.size != size:
                     raise SystemExit(f'{app}{suffix}.png came out at {image.size}, not {size}')
