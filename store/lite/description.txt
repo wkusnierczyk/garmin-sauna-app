@@ -1,5 +1,5 @@
 YOUR DATA
-Sauna shows your session on the watch and records nothing: no activity is saved, and once you leave a session's summary nothing of it is kept. The app keeps only your settings on the watch, needs no account beyond your Garmin account, and sends nothing anywhere. It reads your heart rate and your heart rate zones. The permissions: Sensor for heart rate (it also gives the temperature inside the watch, which Sauna does not use), UserProfile for your zones. The full statement: https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md
+Sauna shows your session on the watch and records nothing: no activity is saved, and once you leave a session's summary nothing of it is kept. The app keeps only your settings on the watch, and a note that you have seen what temperature the watch is rated for; it needs no account beyond your Garmin account, and sends nothing anywhere. It reads your heart rate and your heart rate zones. The permissions: Sensor for heart rate (it also gives the temperature inside the watch, which Sauna does not use), UserProfile for your zones. The full statement: https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md
 This is not a medical device. It is for wellness.
 
 SAUNA
