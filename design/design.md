@@ -747,7 +747,7 @@ Issues and PRs follow the playbook's tracking (`reference/tracking.md`): the tit
 | Screen timeout on AMOLED | M0 | What the watch shows when the screen times out mid-session, and whether the app keeps it on (§20.6). |
 | Typefaces | Decided (owner, 2026-12-27, #33) | Sauuna by default; Barlow, Barlow Semi Condensed for labels and Inconsolata for numbers, by the Font setting; all OFL (§5.7, `docs/fonts.md`). |
 | Repository layout | Settled for the watch app | §20.1. The companion's part is still a proposal. |
-| Live temperature guard | Open | With a rated maximum of 45 °C the internal sensor passes it early in any sauna. Alert once, record only, or drop it (§18). |
+| Live temperature guard | Open | With a rated maximum of 45 °C the internal sensor passes it early in any sauna. It comes (owner, 2026-12-29); what it does, alert once or only show, is open (§18). |
 | Beacons | Later | Heat rating, signal through wood and steam, the watch's battery while scanning, a venue to pilot with (§5.6). |
 
 ## 22. Milestones
