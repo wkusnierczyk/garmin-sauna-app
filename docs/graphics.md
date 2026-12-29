@@ -184,7 +184,7 @@ as the family names them: Lite's start with `Sauna`, Premium's with `SaunaPremiu
 | `SaunaCover.png` | the store cover, the `cover` drawing (above) at 500 x 500, at most 300 KB; Sauna Beta is uploaded with it too | `make icons` (`tools/launcher_icon.py cover`), checked by `make check-icons` |
 | `Sauna1.png` to `Sauna5.png` | the gallery: watch renders 200 px wide, on white, of the epix Pro (Gen 2) 47 mm | `make screens` (`tools/make-screens.py --gallery`) |
 | `SaunaCapture.png` | the third picture's screen, 416 x 416, nothing composited | `make screens` |
-| `SaunaHero.png` | the hero, 1440 x 720, the one size the store takes: the gallery's five screens on five epix Pro (Gen 2) 47 mm watches, on white | `make screens`, through `ghg` (below) |
+| `SaunaHero.png` | the hero, 1440 x 720, the one size the store takes: the gallery's five screens on five epix Pro (Gen 2) 47 mm watches, in a sauna | `make screens`, through `ghg` (below) |
 | `SaunaHero-small.png` | the same, 900 x 450: the README's banner, not uploaded | `make screens`, through `ghg` |
 
 The gallery shows what a buyer should see, in this order: the first screen, Tracker or Program; the
@@ -235,9 +235,12 @@ build excludes them, so its screens, the sheets and the site's pictures are unto
 The family's hero generator, `ghg`
 ([`garmin-hero-generator`](https://github.com/wkusnierczyk/garmin-hero-generator)), makes it. The watches
 are a picture with blank screens, drawn once by an image model; `ghg` fills each with one of the app's
-raw screens, by perspective warp. The layout is `5a-white`, five watches in a shallow arc, and the
-screens are the gallery's in its order from left to right, so the step under way is in the centre, the
-nearest. It carries no name and no icon: the cover has the logo. Each of the two sizes is `ghg`'s own
+raw screens, by perspective warp. The layout is `5d`, five watches in a row, the middle one large and
+facing forward, two each side turned slightly outwards, and the screens are the gallery's in its order
+from left to right, so the step under way is in the centre. `ghg` draws it on white and on black, the
+same but for the ground, which gives the watches' exact outline and shadows, and `make screens` sets
+them on the site's photo of a sauna, `docs/images/sauna.webp`, blurred and darkened so that the watches
+stand out, and a little lower than `ghg` has them, so that the lamp and the steam show above. It carries no name and no icon: the cover has the logo. Each of the two sizes is `ghg`'s own
 output, not a resized copy. Premium's is made the same way, from Premium's gallery.
 
 `tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, since another version of
