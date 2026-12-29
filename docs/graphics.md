@@ -240,8 +240,9 @@ facing forward, two each side turned slightly outwards, and the screens are the 
 from left to right, so the step under way is in the centre. `ghg` draws it on white and on black, the
 same but for the ground, which gives the watches' exact outline and shadows, and `make screens` sets
 them on the site's photo of a sauna, `docs/images/sauna.webp`, blurred and darkened so that the watches
-stand out, and a little lower than `ghg` has them, so that the lamp and the steam show above. It carries no name and no icon: the cover has the logo. Each of the two sizes is `ghg`'s own
-output, not a resized copy. Premium's is made the same way, from Premium's gallery.
+stand out, and a little lower than `ghg` has them, so that the lamp and the steam show above. The hero
+carries no name and no icon: the cover has the logo. Each of the two sizes is made at its own size, not
+resized. Premium's is made the same way, from Premium's gallery.
 
 `tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, since another version of
 any of them can change the picture; so the same screens give the same file, byte for byte. It runs
