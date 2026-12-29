@@ -102,14 +102,17 @@ HEROES = {'Hero': (1440, 720), 'Hero-small': (900, 450)}
 
 
 def check_ghg():
-    """Stop unless the pinned hero generator runs; the first run fetches it."""
-    if not shutil.which('uvx'):
+    """Stop unless the pinned hero generator and the hero's last step run; the first run fetches them."""
+    if not (shutil.which('uvx') and shutil.which('uv')):
         raise SystemExit(f"the hero needs uv's uvx, to run garmin-hero-generator {GHG_VERSION}: install uv "
                          '(docs/graphics.md)')
     run = subprocess.run([*GHG, '--version'], capture_output=True, text=True)
     if run.returncode or run.stdout.split() != ['ghg', GHG_VERSION]:
         raise SystemExit(f'garmin-hero-generator {GHG_VERSION} does not run (docs/graphics.md):\n'
                          f'{(run.stderr or run.stdout).strip()}')
+    run = subprocess.run([*HERO_SCENE, '--check'], capture_output=True, text=True)
+    if run.returncode:
+        raise SystemExit(f'tools/hero-scene.py does not run (docs/graphics.md):\n{(run.stderr or run.stdout).strip()}')
 
 
 def webp(image, path):

@@ -6,6 +6,7 @@
 """Set ghg's watches on the photo of a sauna: the last step of a store hero (make screens).
 
   uv run tools/hero-scene.py <blank-white.png> <blank-black.png> <hero-black.png> <out.png>
+  uv run tools/hero-scene.py --check    fail unless it can run: its Pillow, and the photo
 
 The first two are the layout with blank, black screens, on white and on black. Where a watch covers the
 ground the two are the same, and elsewhere they differ by what shows through, a shadow's part included.
@@ -65,6 +66,9 @@ def main(blank_white, blank_black, hero_black, out):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--check']:
+        scene((144, 72))
+        raise SystemExit(0)
     if len(sys.argv) != 5:
         raise SystemExit(__doc__)
     main(*sys.argv[1:])

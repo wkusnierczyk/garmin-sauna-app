@@ -208,7 +208,7 @@ In `store/premium/graphics/`, the same set:
 | `SaunaPremium1.png` to `SaunaPremium5.png` | the gallery, as Lite's: watch renders 200 px wide, on white, of the epix Pro (Gen 2) 47 mm | `make screens` (`tools/make-screens.py --edition premium --gallery`) |
 | `SaunaPremiumCapture.png` | the third picture's screen, 416 x 416, nothing composited | `make screens` |
 | `SaunaPremiumHero.png` | the hero, 1440 x 720, Lite's layout with Premium's five screens | `make screens`, through `ghg` |
-| `SaunaPremiumHero-small.png` | the same, 900 x 450, as the family keeps for each edition; nothing shows it yet | `make screens`, through `ghg` |
+| `SaunaPremiumHero-small.png` | the same, 900 x 450, from which `make pictures` makes the page's Premium card | `make screens`, through `ghg` |
 
 Premium's gallery shows what a buyer of Premium gets that Lite has not, on Löyly rounds, one of the five
 programs Lite does not have, in this order: the list of programs, eight of the ten listed (the most the
@@ -248,7 +248,7 @@ resized. Premium's is made the same way, from Premium's gallery.
 pins its Pillow, since another version of
 any of them can change the picture; so the same screens give the same file, byte for byte. It runs
 through [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads it on the first run, and a Python of
-3.12 or newer if the machine has none: only uv has to be installed. `make check-ghg` checks that it runs,
+3.12 or newer if the machine has none: only uv has to be installed. `make check-ghg` checks that both run,
 as `make screens` does before it captures anything. After a change of a pin or of the layout, look at the
 hero before committing it.
 
