@@ -1069,7 +1069,8 @@ for (const btn of Object.keys(BTN_ANGLE)) {
   b.addEventListener('lostpointercapture', up);
   b.addEventListener('contextmenu', e => e.preventDefault());
   b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); heldKeys[e.key] = btn; physDown(btn); } });
-  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); delete heldKeys[e.key]; physUp(btn); } });
+  // The button the key went down on, which need not be the one that has the focus when it comes up.
+  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); const held = heldKeys[e.key] || btn; delete heldKeys[e.key]; physUp(held); } });
   // Assistive technology may activate a button with a click alone: a short press. The click that follows a pointer's
   // press is that press, already sent; the keys' clicks are prevented above.
   b.addEventListener('click', e => { if (e.timeStamp - pointerAt < 500 || phys[btn]) return; physDown(btn); physUp(btn); });
