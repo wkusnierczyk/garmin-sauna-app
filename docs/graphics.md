@@ -285,6 +285,4 @@ The typefaces are in `docs/fonts/` ([`fonts.md`](fonts.md), *The site's web font
 `resources/fonts/`, which `make font-sources` downloads from Google Fonts at the commit the `Makefile`
 pins, each held to its SHA-256.
 
-The page links Sauna Demo's listing. Sauna Lite's and Sauna Premium's buttons read "Coming to the
-Connect IQ store" and "Soon on Connect IQ": marked placeholders, which the release PR replaces with the
-listings' links.
+The page links the three listings: Sauna Lite's, Sauna Premium's and Sauna Demo's.
