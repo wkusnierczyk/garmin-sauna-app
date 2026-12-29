@@ -172,8 +172,9 @@ Uploading it, the owner's steps:
    count of its uploads (#39). The store reads no version from the bundle and refuses only one it has
    already seen, so each upload needs a new string. `make beta` works it out from
    `store/beta/uploads.txt` (`tools/beta_version.py`), counting from 1, a bare `X.Y.Z-beta` (the first
-   upload, `0.1.0-beta`) as 0, and prints it: `0.1.0.1-beta` next. The manifest's version is not raised
-   for it, and the public editions' versions are their own, since the beta is a separate app.
+   upload, `0.1.0-beta`) as 0, and prints it: `0.1.0-beta` was followed by `0.1.0.1-beta`, then
+   `0.1.0.2-beta`. The manifest's version is not raised for it, and the public editions' versions are
+   their own, since the beta is a separate app.
 4. Add the upload to `store/beta/uploads.txt`, the typed version and the commit `make beta` printed,
    and land it through a PR into the current `dev-<version>` (`main` is protected), so that the next
    one counts on. Run `make beta` only on a tree that has the latest log: one without it works out a

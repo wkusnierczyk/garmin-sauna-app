@@ -1,5 +1,6 @@
 # The store beta's uploads, Sauna Beta (docs/development.md, "The store beta"): one a line, the
-# version as typed, then the commit the bundle was built from (on its About page).
+# version as typed, then the commit the bundle was built from (on its About page), or unknown
+# where none was recorded; a # starts a comment. Only the version is read.
 #
 # The store refuses a version it has already seen, so each upload needs a new one. make beta
 # (tools/beta_version.py) names the bundle by the next: X.Y.Z.N-beta, X.Y.Z the development
