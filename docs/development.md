@@ -277,17 +277,19 @@ draw and behave as the app's design does:
   screen, 20 times faster than real time, or in real time at the watch's pace. The page copies the
   simulator's screen onto its canvas.
 - *Try it* runs a second copy, shown, on the page's clock, whose frames stop while it is off
-  screen. Its keys work only while focus is inside it.
+  screen. Its keys work only while focus is inside it, and those held are let go when focus leaves it.
 
 After a change to the simulator, run `make page` and commit the copy with it. The page's pictures are
 `make screens`' and `make pictures`' (`docs/graphics.md`, *The site*), its fonts are in `docs/fonts/`
-(`docs/fonts.md`), and `docs/_config.yml` keeps Jekyll to the page alone. The page opens dark and has
+(`docs/fonts.md`), and `docs/_config.yml` keeps Jekyll to the page alone. `make check-published`, part
+of `make check`, fails when Pages would publish a Git LFS pointer, or when the page refers to a file it
+would not publish. The page opens dark and has
 a light theme, which a visitor's choice keeps in their browser's storage.
 
 ## CI
 
 `.github/workflows/build.yml` runs on every push to `main` and `dev-*` and on every pull request: the checks
-that need no SDK, all four builds for one product per screen size with the store bundles, Sauna Demo's
+that need no SDK, the page's pictures among them, all four builds for one product per screen size with the store bundles, Sauna Demo's
 too, and each build's unit tests on an AMOLED and a MIP watch. The last two run in the family's private tester image, so the
 repository needs read access on that package.
 

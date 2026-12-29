@@ -256,7 +256,7 @@ or PNGs `.gitattributes` keeps out of LFS. All are in `docs/images/`:
 | File | What | Made by |
 |:--|:--|:--|
 | `icon-32.png`, `icon-180.png` | the favicon and the Apple touch icon: the public launcher icon's drawing, the 180 px one on black; out of LFS | `make icons`, checked by `make check-icons` |
-| `SaunaDevCover.png` | not on the site: the development build's cover, the `dev-cover` drawing at 500 x 500 (above), in LFS | `make icons`, checked by `make check-icons` |
+| `SaunaDevCover.png` | not on the site, which excludes it (`docs/_config.yml`): the development build's cover, the `dev-cover` drawing at 500 x 500 (above), in LFS | `make icons`, checked by `make check-icons` |
 | `Sauna1.webp` to `Sauna5.webp`, `Sauna1@2x.webp` to `Sauna5@2x.webp` | the gallery's watch renders, 200 and 400 px wide (the page's `srcset`, for screens of two pixels to the CSS pixel and more), lossless, transparent round the watch so that they sit on the page's light or dark ground; the page shows the first three | `make screens` |
 | `SaunaCapture.webp` | a lossless copy of the gallery's raw screen: the page's screen in clear air | `make screens` |
 | `SaunaCaptureFog.webp` | the same screen through a steamed-up glass, 832 px: the fog is drawn over it, seeded, so the same capture gives the same picture | `make pictures`, checked by `make check-pictures` |
@@ -268,9 +268,11 @@ or PNGs `.gitattributes` keeps out of LFS. All are in `docs/images/`:
 | `preview.jpg` | the link preview, 1200 x 630: the second, third and fifth gallery pictures, larger | `make screens` |
 
 The site's pictures are written by the same run as the store's, from the same captures, but nothing
-checks that the two still agree: a WebP or JPEG edited or left behind passes every check. Rerun
-`make screens`, then `make pictures`, and commit them together whenever a screen changes.
-`make pictures` and its check need [uv](https://docs.astral.sh/uv/), which runs
+checks that `make screens`' own still agree: one of its WebPs or the JPEG edited or left behind passes
+every check. `make check-pictures`, which CI runs, encodes `make pictures`' again and compares what they
+decode to; `make test-pictures` tests that it fails on a source changed by one level or in a small
+spot. Rerun `make screens`, then `make pictures`, and commit them together whenever a screen changes.
+`make pictures` and its checks need [uv](https://docs.astral.sh/uv/), which runs
 `tools/page-pictures.py` with the Pillow and numpy it pins.
 
 The typefaces are in `docs/fonts/` ([`fonts.md`](fonts.md), *The site's web fonts*). Their licences,

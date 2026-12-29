@@ -186,7 +186,7 @@ EXPORT_FLAGS := $(EXPORT_OPTS) -y "$(DEV_KEY)" -f "$(JUNGLES)"
         screens mip check-mip check-palettes rated check-rated programs check-programs check-settings replay golden check-golden \
         check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak test-beta-version check-release test-release test-sideload \
         check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator check-ghg clean help check-help \
-        page check-page test-page-watch pictures check-pictures
+        page check-page test-page-watch check-published test-published pictures check-pictures test-pictures
 
 ## The default: build [DEVICE EDITION DEMO DEV_KEY]
 all: build
@@ -649,6 +649,17 @@ check-page:
 	@cmp design/logo/sauuna-logo.svg docs/images/sauuna-logo.svg
 	@cmp resources/fonts/OFL-Sauuna.txt docs/fonts/OFL-Sauuna.txt
 
+# Pages serves a Git LFS file as its pointer, and whatever docs/_config.yml does not exclude.
+## Check what Pages publishes from docs/: no file is a Git LFS pointer, and every local file the page refers to is among them
+check-published:
+	@echo "Checking what the site publishes..."
+	@python3 tools/check-published.py
+
+## Test the check of what the site publishes on made-up sites: a published pointer, and a file missing, excluded or not in git, must each fail
+test-published:
+	@echo "Testing the check of what the site publishes..."
+	@python3 tools/test-check-published.py
+
 ## Test check-page's generator: a changed simulator, an edited or missing copy, and a substitution that no longer fits must each fail
 test-page-watch:
 	@echo "Testing the product page's copy of the simulator..."
@@ -661,9 +672,13 @@ test-page-watch:
 pictures:
 	@uv run tools/page-pictures.py
 
-## Check the product page's fogged capture and WebP copies against fresh drawings (needs uv)
+## Check the product page's fogged capture and WebP copies against what pictures would write (needs uv)
 check-pictures:
 	@uv run tools/page-pictures.py --check
+
+## Test check-pictures: a source one level lighter or darker, or changed in a small spot, must fail it (needs uv)
+test-pictures:
+	@uv run tools/page-pictures.py --test
 
 # release.yml runs on tags alone, so no pull request exercises the check in front of it: its
 # refusals are tested here, on made-up trees.
@@ -679,9 +694,10 @@ test-release:
 
 # The checks that need no SDK and nothing but Python, so they run on a bare clone; test-dev-leak
 # also needs libarchive's tar, which macOS has. check-golden needs Node.js, check-icons
-# garmin-graphics-generator and check-logo Pillow and rsvg-convert: CI runs those beside it.
-## Run the consistency checks: the manifests and their check's test, the fonts, the settings, the programs, the rated temperatures, the palettes, the product page's copies, the leak check and its test, the tests of the tools, and the help
-check: check-manifests test-manifests check-fonts check-settings check-programs check-rated check-palettes check-page test-page-watch check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
+# garmin-graphics-generator, check-logo Pillow and rsvg-convert, and check-pictures uv: CI runs those
+# beside it.
+## Run the consistency checks: the manifests and their check's test, the fonts, the settings, the programs, the rated temperatures, the palettes, the product page's copies and what its site publishes, the leak check and its test, the tests of the tools, and the help
+check: check-manifests test-manifests check-fonts check-settings check-programs check-rated check-palettes check-page test-page-watch check-published test-published check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
 
 ## Remove build output
 clean:
