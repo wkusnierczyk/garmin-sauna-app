@@ -4,32 +4,42 @@
 
 Every icon and cover is the three steam waves of the Sauuna logo: three tapering strokes, normalised to
 54 units wide in a 100-unit box and centred. `tools/launcher_icon.py` holds their geometry, the one
-copy (`WAVES`), and draws them four ways, and twice more for Sauna Demo, each as an SVG that `rsvg-convert` renders
+copy (`WAVES`), and draws them four ways, twice more for Sauna Demo and twice for Premium, each as an SVG that `rsvg-convert` renders
 (`python3 tools/launcher_icon.py svg <drawing>` prints one):
 
 | Drawing | Waves | Ground | Used by |
 |:--|:--|:--|:--|
-| `icon` | heat orange `#FF8A3D`, at 1.55 | transparent | the launcher icon of Lite and Premium; the site's icons |
+| `icon` | heat orange `#FF8A3D`, at 1.55 | transparent | Lite's launcher icon; the site's icons |
+| `premium` | as `icon`, with the gold star | as `icon` | Premium's launcher icon |
 | `dev` | black, at 1.20 | an orange disc of radius 48 | the launcher icon of the development build, so of Sauna Beta, which is that build |
-| `cover` | orange, at 1.30 | black | the store cover, `store/lite/graphics/SaunaCover.png`: Lite's, and the one Sauna Beta is uploaded with (the store adds its own beta mark) |
+| `cover` | orange, at 1.30 | black | Lite's store cover, `store/lite/graphics/SaunaCover.png`, and the one Sauna Beta is uploaded with (the store adds its own beta mark) |
+| `premium-cover` | as `cover`, with the gold star | as `cover` | Premium's store cover, `store/premium/graphics/SaunaPremiumCover.png` |
 | `dev-cover` | black, at 1.30 | orange | the development build's cover, `docs/images/SaunaDevCover.png`: never uploaded, kept out of `store/` so that it is never taken for a listing's |
 | `demo` | as `dev` | as `dev` | Sauna Demo's launcher icon, the inverse, as the playbook gives a demo |
 | `demo-cover` | as `dev-cover` | as `dev-cover` | Sauna Demo's store cover, `store/demo/graphics/SaunaDemoCover.png`, partly inverted: the picture on its main colour, the waves, of one colour, black |
 
-Premium's icon and cover are Lite's with the family's gold star (decided, #37); until Premium's imagery is drawn (#9), they are Lite's.
+Premium's icon and cover are Lite's with the family's gold star (decided, #37; drawn, #9), and nothing
+else: the `premium` and `premium-cover` drawings are `icon` and `cover` with the star on top, so the two
+editions cannot drift apart. The star is the family's (the playbook's `reference/graphics.md`, *Each
+build's launcher icon and cover*), as Matrix Time, Heartrate Time and Rockits draw it: in the upper
+right corner, five points on a circle of radius 0.19 of the edge, 0.04 from the top and the right, its
+inner corners at 0.45 of that radius, in `#FFC42E`, on a black disc 1.12 times the radius (`STAR_*` in
+`tools/launcher_icon.py`). The disc hides the top of the right wave; the waves are not moved clear of it,
+as the family's rule is.
 
-| `cover` | `dev-cover` | `demo-cover` |
-|:-:|:-:|:-:|
-| ![The store cover](../store/lite/graphics/SaunaCover.png) | ![The development build's cover](images/SaunaDevCover.png) | ![Sauna Demo's cover](../store/demo/graphics/SaunaDemoCover.png) |
+| `cover` | `premium-cover` | `dev-cover` | `demo-cover` |
+|:-:|:-:|:-:|:-:|
+| ![Lite's store cover](../store/lite/graphics/SaunaCover.png) | ![Premium's store cover](../store/premium/graphics/SaunaPremiumCover.png) | ![The development build's cover](images/SaunaDevCover.png) | ![Sauna Demo's cover](../store/demo/graphics/SaunaDemoCover.png) |
 
-`make icons` renders the public icon at every size the products ask for into `resources-icon-<size>/`,
-mapped in `monkey.jungle`, and the development build's into `dev/resources-icon-<size>/`, mapped in
-`dev.jungle` after `monkey.jungle`'s entries, so that its icon wins in that build and no store build
-reads it, and Sauna Demo's into `demo/resources-icon-<size>/`, mapped in `demo.jungle` the same way
+`make icons` renders Lite's icon at every size the products ask for into `resources-icon-<size>/`,
+mapped in `monkey.jungle`, which every build reads; Premium's into `premium/resources-icon-<size>/`,
+mapped in `premium.jungle` after `monkey.jungle`'s entries, so that its icon wins in that build and no
+other reads it; the development build's into `dev/resources-icon-<size>/`, mapped in `dev.jungle` the
+same way; and Sauna Demo's into `demo/resources-icon-<size>/`, mapped in `demo.jungle`
 ([`garmin-graphics-generator`](https://github.com/wkusnierczyk/garmin-graphics-generator) 0.8.1
-or newer, `-R tools/launcher_icon.py`, `-R tools/launcher_icon.py:render_dev` and `:render_demo`). Then
-it draws the three covers and the site's icons (below), all in one Pillow. `make check-icons` checks the
-three mappings and
+or newer, `-R tools/launcher_icon.py`, `-R tools/launcher_icon.py:render_premium`, `:render_dev` and
+`:render_demo`). Then it draws the four covers and the site's icons (below), all in one Pillow.
+`make check-icons` checks the four mappings and
 compares every icon, cover and site icon with its drawing, and the watch simulator's copy of the waves
 (`LOGO_WAVES` in `design/simulations/watch.html`, which draws the public icon in its activity list) with
 `WAVES`.
@@ -156,14 +166,16 @@ SIL Open Font License. Each `drawables.xml` beside a bitmap says so too.
 `docs/images/screens-amoled.png` and `screens-mip.png` show every screen on the epix Pro (Gen 2) 47 mm and
 on the fēnix 7X, drawn by the app itself from made-up sessions. `make screens` captures them in the
 tester image, so it needs Docker and nothing opens on the desktop. No check can tell that they are out
-of date: rerun it after any change to what a screen draws. It also writes the store gallery, the hero
-and the site's pictures (below) from the same two captures.
+of date: rerun it after any change to what a screen draws. It also writes Lite's store gallery and hero
+and the site's pictures (below) from the same two captures, and Premium's store gallery and hero from a
+third, of Premium's capture build on the epix Pro (Gen 2) 47 mm.
 
 ![The screens on the fēnix 7X](images/screens-mip.png)
 
 ## The store's images
 
-Lite's, in `store/lite/graphics/`, beside its texts, as the family keeps them. Premium has none yet.
+Each edition's, in `store/<edition>/graphics/`, beside its texts, as the family keeps them, and named
+as the family names them: Lite's start with `Sauna`, Premium's with `SaunaPremium`. Lite's:
 
 | File | What | Made by |
 |:--|:--|:--|
@@ -184,6 +196,36 @@ are. They are the app's own drawing, never an image model's.
 |:-:|:-:|:-:|
 | ![Paused](images/Sauna4.webp) | ![The summary](images/Sauna5.webp) | |
 
+### Premium's
+
+In `store/premium/graphics/`, the same set:
+
+| File | What | Made by |
+|:--|:--|:--|
+| `SaunaPremiumCover.png` | the store cover, the `premium-cover` drawing (above): Lite's with the gold star | `make icons`, checked by `make check-icons` |
+| `SaunaPremium1.png` to `SaunaPremium5.png` | the gallery, as Lite's: watch renders 200 px wide, on white, of the epix Pro (Gen 2) 47 mm | `make screens` (`tools/make-screens.py --edition premium --gallery`) |
+| `SaunaPremiumCapture.png` | the third picture's screen, 416 x 416, nothing composited | `make screens` |
+| `SaunaPremiumHero.png` | the hero, 1440 x 720, Lite's layout with Premium's five screens | `make screens`, through `ghg` |
+| `SaunaPremiumHero-small.png` | the same, 900 x 450, as the family keeps for each edition; nothing shows it yet | `make screens`, through `ghg` |
+
+Premium's gallery shows what a buyer of Premium gets that Lite has not, on Löyly rounds, one of the five
+programs Lite does not have, in this order: the list of programs, eight of the ten listed (the most the
+watch lists; Lite lists its five, fixed), with Löyly rounds chosen between Steam and plunge and Slow
+evening, Premium's too, in place of Lite's first screen, the two modes, which both editions have; the
+program, its four rounds; its first step under way, on the large running screen, as Lite's third; the
+program complete, with Save and Discard, Save chosen, in place of Lite's End, since Premium records the
+session as a Garmin activity; and the summary, "Saved", with both strips under it, the time in each zone
+and the timeline of the zones, which only Premium can choose. Premium's capture build
+(`capture-premium.jungle`, Premium's sources, resources and exclusions on `capture/`) poses these five
+alone, poses 0 to 4 of `capture/Capture.mc`'s `(:premium)` ones, so it writes no sheet. Lite's capture
+build excludes them, so its screens, the sheets and the site's pictures are untouched by them.
+
+| ![The programs](../store/premium/graphics/SaunaPremium1.png) | ![Löyly rounds](../store/premium/graphics/SaunaPremium2.png) | ![A step under way](../store/premium/graphics/SaunaPremium3.png) |
+|:-:|:-:|:-:|
+| ![Complete, Save or Discard](../store/premium/graphics/SaunaPremium4.png) | ![The summary, saved](../store/premium/graphics/SaunaPremium5.png) | |
+
+![Premium's hero](../store/premium/graphics/SaunaPremiumHero.png)
+
 ### The hero
 
 ![The hero](../store/lite/graphics/SaunaHero.png)
@@ -194,7 +236,7 @@ are a picture with blank screens, drawn once by an image model; `ghg` fills each
 raw screens, by perspective warp. The layout is `5a-white`, five watches in a shallow arc, and the
 screens are the gallery's in its order from left to right, so the step under way is in the centre, the
 nearest. It carries no name and no icon: the cover has the logo. Each of the two sizes is `ghg`'s own
-output, not a resized copy.
+output, not a resized copy. Premium's is made the same way, from Premium's gallery.
 
 `tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, since another version of
 any of them can change the picture; so the same screens give the same file, byte for byte. It runs

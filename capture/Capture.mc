@@ -8,7 +8,9 @@ import Toybox.Lang;
 
 
 // The app's screens one after another, each held for HOLD ms, drawn by the app's own code from
-// sessions run at once from made-up heart rates.
+// sessions run at once from made-up heart rates. Lite's capture build (capture.jungle) poses every
+// screen Lite has, for the sheets and Lite's store images; Premium's (capture-premium.jungle) the five
+// of Premium's store images, its (:premium) poses.
 class CaptureApp extends Application.AppBase {
 
     function initialize() {
@@ -122,16 +124,27 @@ class Silence extends Signals {
 
 module Poses {
 
+    (:lite)
     const COUNT = 19;
+    (:premium)
+    const COUNT = 5;
 
     // When a pose is looked at, on the flow's clock: while the first step's page shows by itself, or
     // its banner is up, or long after; even quarters of a second, where the warning's flash is lit.
+    (:lite)
     function now(pose as Number) as Number {
         return pose == 4 || pose == 18 ? 1000 : 100000;
     }
 
+    // Premium's poses are all long after.
+    (:premium)
+    function now(pose as Number) as Number {
+        return 100000;
+    }
+
     // The running screen in the large layout (design/design.md §5.4.1), the default, but for 17 and
     // 18, in the packed one.
+    (:lite)
     function flow(pose as Number) as Flow {
         var settings = new Settings();
         settings.layout = pose == 17 || pose == 18 ? Settings.PACKED : Settings.LARGE;
@@ -166,6 +179,7 @@ module Poses {
         return new Act(null, from, to, seconds);
     }
 
+    (:lite)
     function acts(pose as Number) as Array<Act> {
         var start = press(Flow.START), back = press(Flow.BACK), down = press(Flow.DOWN), rest = heart(71, 71, 3);
         var program = [rest, down, start, start] as Array<Act>;
@@ -202,7 +216,7 @@ module Poses {
                 var acts = [rest, start, start, heart(71, 152, 660), press(Flow.BACK), heart(152, 96, 95), press(Flow.BACK), heart(96, 72, 420)] as Array<Act>;
                 return pose == 9 ? acts.add(down) : acts;
         }
-        // 10 paused, 11 with End chosen, 12 and 13 the summary, the last with a warning. Lite's: the
+        // 10 paused, 11 with End chosen, 12 and 13 the summary, the last with a warning. Lite's: its
         // capture build excludes (:premium), as Lite does, and its gallery is Lite's.
         var all = [rest, start, start] as Array<Act>;
         for (var r = 0; r < (pose == 13 ? 2 : 1); r++) {
@@ -215,6 +229,50 @@ module Poses {
         }
         if (pose >= 12) {
             all.add(press(Flow.START));
+        }
+        return all;
+    }
+
+    // ---- Premium's store images (docs/graphics.md, The store's images)
+
+    // As a buyer may set Premium up: eight of the ten programs listed, the most the watch lists, four
+    // of them Premium's alone; the large running screen; and both strips in the summary, which Lite
+    // cannot choose.
+    (:premium)
+    function flow(pose as Number) as Flow {
+        var settings = new Settings();
+        settings.layout = Settings.LARGE;
+        settings.programs = [0, 1, 2, 3, 5, 6, 7, 9] as Array<Number>;
+        settings.zoneStrip = Settings.BOTH;
+        var flow = new Flow(settings, Zones.fromMax(175), new Recorder(), new Silence());
+        flow.noticed = true;
+        return flow;
+    }
+
+    // What Premium has and Lite does not, on Löyly rounds, one of its own: 0 the list of programs on
+    // it, between Steam and plunge and Slow evening, Premium's too; 1 the program; 2 its first step
+    // some way in; 3 the program complete, with Save and Discard, Save chosen; 4 its summary, saved.
+    (:premium)
+    function acts(pose as Number) as Array<Act> {
+        var start = press(Flow.START), up = press(Flow.UP), down = press(Flow.DOWN);
+        var all = [heart(71, 71, 3), down, start, up, up, up] as Array<Act>;
+        if (pose >= 1) {
+            all.add(start);
+        }
+        if (pose == 2) {
+            all.addAll([start, heart(71, 128, 400)] as Array<Act>);
+        } else if (pose >= 3) {
+            // Its four rounds as they are timed, 600 s of heat, 60 of cold and 600 of rest, each a
+            // little hotter, staying below the warning's zone 5; the last rest runs over, and the
+            // program completes on its own.
+            all.add(start);
+            var peaks = [142, 146, 150, 154] as Array<Number>;
+            for (var r = 0; r < peaks.size(); r++) {
+                all.addAll([heart(74, peaks[r], 600), heart(peaks[r], 102, 60), heart(102, 74, r == 3 ? 620 : 600)] as Array<Act>);
+            }
+            if (pose == 4) {
+                all.add(start);
+            }
         }
         return all;
     }

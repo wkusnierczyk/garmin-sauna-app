@@ -8,7 +8,8 @@ for the recording's permissions, which its comparison with Lite's drops (PR #25'
 check runs as make runs it, with the Makefile's BETA_ID as --beta-id, and a manifest carrying the
 store beta's id, however it is spelt, or a new manifest carrying it, must fail it (#35). So must
 Sauna Demo's (#53) asking for any permission, carrying a store edition's id, or a phone setting that
-is not Premium's less Watch and Record as.
+is not Premium's less Watch and Record as. Premium's capture build's manifest (#9) is held to
+Premium's: it must keep the recording's permissions and its own id.
 
 Pure Python, no SDK.
 """
@@ -103,6 +104,10 @@ CASES = [
     ("Premium's manifest does not ask for them", 'manifest-premium.xml', loses_recording, False),
     ("the development build's does not ask for them", 'manifest-dev.xml', loses_recording, False),
     ('the capture manifest gains a product', 'manifest-capture.xml', gains_product, False),
+    ("Premium's capture manifest does not ask for the recording's", 'manifest-capture-premium.xml', loses_recording, False),
+    ("Premium's capture manifest gains a product", 'manifest-capture-premium.xml', gains_product, False),
+    ("Premium's capture manifest carries Lite's capture id", 'manifest-capture-premium.xml',
+     lambda text: replace_id(text, '00000000-0000-4000-8000-000000000001'), False),
     ("Premium's manifest gains a product", 'manifest-premium.xml', gains_product, False),
     ("Sauna Demo's manifest asks for Sensor", 'manifest-demo.xml', asks_for_sensor, False),
     ("Sauna Demo's manifest carries Lite's id", 'manifest-demo.xml', lite_id, False),

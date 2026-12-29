@@ -110,7 +110,8 @@ def setting(text, key):
 # has, (:premium) declarations included, and leaves out what only the store builds have.
 EXCLUSIONS = {'lite.jungle': {'premium', 'dev', 'demo'}, 'premium.jungle': {'lite', 'dev', 'demo'},
               'dev.jungle': {'lite', 'store', 'demo'}, 'replay.jungle': {'live'},
-              'capture.jungle': {'premium', 'dev', 'demo'}, 'monkey.jungle': set(),
+              'capture.jungle': {'premium', 'dev', 'demo'}, 'capture-premium.jungle': {'lite', 'dev', 'demo'},
+              'monkey.jungle': set(),
               'demo.jungle': {'lite', 'dev', 'live', 'nodemo'}}
 # The folders of the builds that are never released, which no store build may name.
 PRIVATE = ('dev', 'replay', 'capture')

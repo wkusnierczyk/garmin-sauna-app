@@ -1,0 +1,16 @@
+# Premium's capture build: capture.jungle's, with what Premium draws, for Premium's store gallery and
+# hero (make screens). Layered over monkey.jungle in premium.jungle's place, whose sources, resources
+# and exclusions it repeats, since monkeyc refuses a second project.manifest:
+#
+#   monkeyc -f "monkey.jungle;capture-premium.jungle" ...
+#
+# Only the exclusions are checked (tools/check-dev-leak.py): change the paths here with premium.jungle's.
+#
+# The poses are capture/Capture.mc's (:premium) ones; capture.jungle, Lite's, excludes them. It asks
+# for Premium's permissions, or ActivityRecorder would not compile, but records nothing: its flows have
+# the Recorder that does not. It is never sideloaded and never in the store.
+
+project.manifest = manifest-capture-premium.xml
+base.sourcePath = $(base.sourcePath);premium/source;capture
+base.excludeAnnotations = $(base.excludeAnnotations);lite;dev;demo
+base.resourcePath = $(base.resourcePath);premium/resources-base

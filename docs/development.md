@@ -240,12 +240,13 @@ placeholders, not safe limits.**
 | `premium/`, `dev/` | what only those builds have |
 | `demo/` | Sauna Demo's: its made-up person and faster clock, its strings, phone settings and launcher icons |
 | `programs/` | the built-in programs |
-| `capture/` | the build `make screens` photographs |
+| `capture/` | the builds `make screens` photographs: Lite's (`capture.jungle`) and Premium's (`capture-premium.jungle`) |
 | `replay/` | the recorded session `REPLAY=1` plays |
 | `resources/`, `resources-round-*/` | strings, settings, colours, and the fonts for each screen |
 | `resources-mip/` | the colours of the 64-colour screens |
 | `resources-rated-*/` | the rated temperature of the watches not rated to 45 °C |
 | `resources-icon-*/` | the launcher icon at each size a device asks for (generated) |
+| `premium/resources-icon-*/` | Premium's launcher icon, Lite's with the gold star, at the same sizes (generated) |
 | `dev/resources-icon-*/` | the development build's launcher icon, the inverse, at the same sizes (generated) |
 | `store/<edition>/` | the store listing's texts, and in `graphics/` its images |
 | `docs/` | these pages, and the GitHub Pages site, `index.html`, with its images and fonts |
