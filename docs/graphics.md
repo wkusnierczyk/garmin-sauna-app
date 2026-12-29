@@ -184,7 +184,7 @@ as the family names them: Lite's start with `Sauna`, Premium's with `SaunaPremiu
 | `SaunaCover.png` | the store cover, the `cover` drawing (above) at 500 x 500, at most 300 KB; Sauna Beta is uploaded with it too | `make icons` (`tools/launcher_icon.py cover`), checked by `make check-icons` |
 | `Sauna1.png` to `Sauna5.png` | the gallery: watch renders 200 px wide, on white, of the epix Pro (Gen 2) 47 mm | `make screens` (`tools/make-screens.py --gallery`) |
 | `SaunaCapture.png` | the third picture's screen, 416 x 416, nothing composited | `make screens` |
-| `SaunaHero.png` | the hero, 1440 x 720, the one size the store takes: the gallery's five screens on five epix Pro (Gen 2) 47 mm watches, on white | `make screens`, through `ghg` (below) |
+| `SaunaHero.png` | the hero, 1440 x 720, the one size the store takes: the gallery's five screens on five epix Pro (Gen 2) 47 mm watches, in a sauna | `make screens`, through `ghg` (below) |
 | `SaunaHero-small.png` | the same, 900 x 450: the README's banner, not uploaded | `make screens`, through `ghg` |
 
 The gallery shows what a buyer should see, in this order: the first screen, Tracker or Program; the
@@ -208,7 +208,7 @@ In `store/premium/graphics/`, the same set:
 | `SaunaPremium1.png` to `SaunaPremium5.png` | the gallery, as Lite's: watch renders 200 px wide, on white, of the epix Pro (Gen 2) 47 mm | `make screens` (`tools/make-screens.py --edition premium --gallery`) |
 | `SaunaPremiumCapture.png` | the third picture's screen, 416 x 416, nothing composited | `make screens` |
 | `SaunaPremiumHero.png` | the hero, 1440 x 720, Lite's layout with Premium's five screens | `make screens`, through `ghg` |
-| `SaunaPremiumHero-small.png` | the same, 900 x 450, as the family keeps for each edition; nothing shows it yet | `make screens`, through `ghg` |
+| `SaunaPremiumHero-small.png` | the same, 900 x 450, from which `make pictures` makes the page's Premium card | `make screens`, through `ghg` |
 
 Premium's gallery shows what a buyer of Premium gets that Lite has not, on Löyly rounds, one of the five
 programs Lite does not have, in this order: the list of programs, eight of the ten listed (the most the
@@ -235,15 +235,20 @@ build excludes them, so its screens, the sheets and the site's pictures are unto
 The family's hero generator, `ghg`
 ([`garmin-hero-generator`](https://github.com/wkusnierczyk/garmin-hero-generator)), makes it. The watches
 are a picture with blank screens, drawn once by an image model; `ghg` fills each with one of the app's
-raw screens, by perspective warp. The layout is `5a-white`, five watches in a shallow arc, and the
-screens are the gallery's in its order from left to right, so the step under way is in the centre, the
-nearest. It carries no name and no icon: the cover has the logo. Each of the two sizes is `ghg`'s own
-output, not a resized copy. Premium's is made the same way, from Premium's gallery.
+raw screens, by perspective warp. The layout is `5d`, five watches in a row, the middle one large and
+facing forward, two each side turned slightly outwards, and the screens are the gallery's in its order
+from left to right, so the step under way is in the centre. `tools/hero-scene.py` then sets the watches on
+the site's photo of a sauna, `docs/images/sauna.webp`, blurred and darkened so that the watches stand out,
+and a little lower than `ghg` has them, so that the lamp and the steam show above. It takes the watches'
+outline and shadows from the same layout with blank screens, which `ghg` has on white and on black. The hero
+carries no name and no icon: the cover has the logo. Each of the two sizes is made at its own size, not
+resized. Premium's is made the same way, from Premium's gallery.
 
-`tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, since another version of
+`tools/make-screens.py` pins `ghg` 0.2.1, and the Pillow and numpy it runs on, and `tools/hero-scene.py`
+pins its Pillow, since another version of
 any of them can change the picture; so the same screens give the same file, byte for byte. It runs
 through [uv](https://docs.astral.sh/uv/)'s `uvx`, which downloads it on the first run, and a Python of
-3.12 or newer if the machine has none: only uv has to be installed. `make check-ghg` checks that it runs,
+3.12 or newer if the machine has none: only uv has to be installed. `make check-ghg` checks that both run,
 as `make screens` does before it captures anything. After a change of a pin or of the layout, look at the
 hero before committing it.
 
