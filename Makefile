@@ -185,7 +185,8 @@ EXPORT_FLAGS := $(EXPORT_OPTS) -y "$(DEV_KEY)" -f "$(JUNGLES)"
 .PHONY: all build sim run test sideload export beta fonts font-sources check-fonts icons check-icons logo check-logo \
         screens mip check-mip check-palettes rated check-rated programs check-programs check-settings replay golden check-golden \
         check check-manifests test-manifests check-lite check-dev-leak check-store test-dev-leak test-beta-version check-release test-release test-sideload \
-        check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator check-ghg clean help check-help
+        check-ttf2bmp check-garmin-font-scaler check-garmin-graphics-generator check-ghg clean help check-help \
+        page check-page test-page-watch pictures check-pictures
 
 ## The default: build [DEVICE EDITION DEMO DEV_KEY]
 all: build
@@ -632,6 +633,38 @@ test-sideload:
 	@echo "Testing the device log step of sideload..."
 	@python3 tools/test-sideload.py
 
+# The product page (docs/index.html) runs the watch simulator itself, in two copies: a generated
+# script, docs/js/sauna-watch.js, holds design/simulations/watch.html's script whole, its bench and its
+# stylesheet (docs/development.md, The product page). The page also carries copies of the Sauuna logo's
+# files and of Sauuna's licence. check-page holds all of them to their sources; it needs Python alone.
+## Write the product page's copy of the watch simulator, docs/js/sauna-watch.js, after a change to design/simulations/watch.html
+page:
+	@python3 tools/page-watch.py
+
+## Check the product page's copies against their sources: the simulator's script, the logo's files, Sauuna's licence
+check-page:
+	@echo "Checking the product page's copies..."
+	@python3 tools/page-watch.py --check
+	@cmp design/logo/sauuna-logo-on-dark.svg docs/images/sauuna-logo-on-dark.svg
+	@cmp design/logo/sauuna-logo.svg docs/images/sauuna-logo.svg
+	@cmp resources/fonts/OFL-Sauuna.txt docs/fonts/OFL-Sauuna.txt
+
+## Test check-page's generator: a changed simulator, an edited or missing copy, and a substitution that no longer fits must each fail
+test-page-watch:
+	@echo "Testing the product page's copy of the simulator..."
+	@python3 tools/test-page-watch.py
+
+# The page's pictures that make screens does not write, drawn from pictures already in the tree:
+# the capture through simulated fog, Premium's gallery and both heroes as WebP (*.png is in Git LFS,
+# whose pointers Pages serves). uv runs tools/page-pictures.py with the Pillow and numpy it pins.
+## Write the product page's fogged capture, and its WebP copies of Premium's gallery and the editions' heroes; rerun after screens (needs uv)
+pictures:
+	@uv run tools/page-pictures.py
+
+## Check the product page's fogged capture and WebP copies against fresh drawings (needs uv)
+check-pictures:
+	@uv run tools/page-pictures.py --check
+
 # release.yml runs on tags alone, so no pull request exercises the check in front of it: its
 # refusals are tested here, on made-up trees.
 ## Check that a release could be tagged: make check-release VERSION=x.y.z
@@ -647,8 +680,8 @@ test-release:
 # The checks that need no SDK and nothing but Python, so they run on a bare clone; test-dev-leak
 # also needs libarchive's tar, which macOS has. check-golden needs Node.js, check-icons
 # garmin-graphics-generator and check-logo Pillow and rsvg-convert: CI runs those beside it.
-## Run the consistency checks: the manifests and their check's test, the fonts, the settings, the programs, the rated temperatures, the palettes, the leak check and its test, the tests of the tools, and the help
-check: check-manifests test-manifests check-fonts check-settings check-programs check-rated check-palettes check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
+## Run the consistency checks: the manifests and their check's test, the fonts, the settings, the programs, the rated temperatures, the palettes, the product page's copies, the leak check and its test, the tests of the tools, and the help
+check: check-manifests test-manifests check-fonts check-settings check-programs check-rated check-palettes check-page test-page-watch check-dev-leak test-dev-leak test-beta-version test-release test-sideload check-help
 
 ## Remove build output
 clean:
