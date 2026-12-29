@@ -29,6 +29,7 @@ SDK's documentation says how to make one. The key never enters the repository.
 
 `make check` needs no SDK, but Python 3, Perl and libarchive's `tar`: macOS's own, or `bsdtar` on
 Linux (`libarchive-tools`), since the made-up bundles of `make test-dev-leak` are 7-zip archives.
+`make sideload` needs Perl too, which puts a time limit on every call to the watch.
 
 ## Four builds
 

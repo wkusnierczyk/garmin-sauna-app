@@ -38,7 +38,7 @@ Plans, not promises ([the design](design/design.md)):
 
 ## Build
 
-You need [Git LFS](https://git-lfs.com/), installed before cloning, the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) with the devices' definitions, Python 3, a developer key (`DEV_KEY`, by default `../garmin-keys/developer_key`) and, to install on a watch, Perl and `libmtp` (`brew install libmtp`). The rest: [Development](docs/development.md).
+You need [Git LFS](https://git-lfs.com/), installed before cloning, the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) with the devices' definitions, Python 3, a developer key (`DEV_KEY`, by default `../garmin-keys/developer_key`) and, to install on a watch, `libmtp` (`brew install libmtp`). The rest: [Development](docs/development.md).
 
 ```bash
 make build                                         # the development build, for the epix Pro (Gen 2) 47 mm
