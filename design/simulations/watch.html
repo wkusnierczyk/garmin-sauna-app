@@ -379,7 +379,8 @@ const ZONE_PCT = [0.5, 0.6, 0.7, 0.8, 0.9];
 // Heat response: plateau as a fraction of the reserve (max HR − rest) and how fast HR climbs.
 // Strong overshoots max HR, so it crosses the zone 5 floor in about 8 minutes and the ceiling in about 13.
 const RESPONSE = { mild: { gain: 0.52, tau: 480 }, typical: { gain: 0.65, tau: 420 }, strong: { gain: 1.08, tau: 300 } };
-const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Read at each frame, so that a change of the setting takes effect while the page is open.
+const REDUCED = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 // Tracker phases have no planned length; one ring turn is this long until the phase runs over, then the ring rescales.
 const REF_LEN = { heat: 15 * 60, cold: 3 * 60, rest: 15 * 60 };
 const START_ANGLE = 55;
@@ -1060,14 +1061,19 @@ for (const btn of Object.keys(BTN_ANGLE)) {
   b.dataset.btn = btn;
   b.style.setProperty('--a', BTN_ANGLE[btn] + 'deg');
   b.setAttribute('aria-label', `${btn} button`);
-  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} physDown(btn); });
-  const up = () => physUp(btn);
+  let pointerAt = -Infinity;
+  b.addEventListener('pointerdown', e => { pointerAt = e.timeStamp; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} physDown(btn); });
+  const up = e => { pointerAt = e.timeStamp; physUp(btn); };
   b.addEventListener('pointerup', up);
   b.addEventListener('pointercancel', up);
   b.addEventListener('lostpointercapture', up);
   b.addEventListener('contextmenu', e => e.preventDefault());
-  b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); physDown(btn); } });
-  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); physUp(btn); } });
+  b.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); heldKeys[e.key] = btn; physDown(btn); } });
+  // The button the key went down on, which need not be the one that has the focus when it comes up.
+  b.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); const held = heldKeys[e.key] || btn; delete heldKeys[e.key]; physUp(held); } });
+  // Assistive technology may activate a button with a click alone: a short press. The click that follows a pointer's
+  // press is that press, already sent; the keys' clicks are prevented above.
+  b.addEventListener('click', e => { if (e.timeStamp - pointerAt < 500 || phys[btn]) return; physDown(btn); physUp(btn); });
   watchEl.append(b);
   btnEls[btn] = b;
   const l = document.createElement('div');
@@ -1175,7 +1181,12 @@ window.addEventListener('keyup', e => {
   delete heldKeys[e.key];
   physUp(b);
 });
-window.addEventListener('blur', () => { for (const k of Object.keys(heldKeys)) delete heldKeys[k]; releaseAll(); });
+// A release the page will not see counts as made: the window loses focus, or the page is hidden. releaseKeys lets go of the
+// keys alone, for a page that holds the simulator in a part of itself, when focus leaves that part.
+function releaseKeys() { for (const [k, b] of Object.entries(heldKeys)) { delete heldKeys[k]; physUp(b); } }
+function letGo() { releaseKeys(); releaseAll(); }
+window.addEventListener('blur', letGo);
+document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 
 // ---------- canvas drawing ----------
 const cv = document.getElementById('cv');
@@ -1580,8 +1591,8 @@ function zoneStrips(src, y, x0, x1) {
 function drawRun(now) {
   const s = S.session, st = curStep(s), col = KIND_COLOR[st.kind];
   // Warning flash: 2 Hz, under the 3 flashes per second photosensitivity limit. Steady with reduced motion.
-  if (s.warn && (REDUCED || Math.floor(now / 250) % 2 === 0)) {
-    ctx.fillStyle = REDUCED ? 'rgba(255,40,40,0.3)' : 'rgba(255,40,40,0.5)';
+  if (s.warn && (REDUCED.matches || Math.floor(now / 250) % 2 === 0)) {
+    ctx.fillStyle = REDUCED.matches ? 'rgba(255,40,40,0.3)' : 'rgba(255,40,40,0.5)';
     ctx.fillRect(0, 0, W, W);
   }
   zoneRing(s, st);

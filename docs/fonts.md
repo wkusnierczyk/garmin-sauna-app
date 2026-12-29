@@ -91,8 +91,9 @@ no SDK.
 
 ## The site's web fonts
 
-The GitHub Pages page (`docs/index.html`) credits all three typefaces, and draws its headings in Barlow Semi Condensed SemiBold and
-the watch's button names in Inconsolata Bold, from `docs/fonts/`, with their licences beside them; nothing is
+The GitHub Pages page (`docs/index.html`) credits all three typefaces, and draws its headings in Sauuna,
+its small labels in Barlow Semi Condensed SemiBold and the keys in Inconsolata Bold, from `docs/fonts/`,
+with their licences beside them; its watches draw the app's own faces from the same files. Nothing is
 fetched from a third party. Each WOFF2 is the TTF in `resources/fonts` compressed whole, neither subset
 nor given metadata, with fontTools 4.55.0 and Brotli 1.1.0:
 
@@ -103,4 +104,6 @@ uvx --from fonttools==4.55.0 --with brotli==1.1.0 fonttools ttLib.woff2 compress
 
 Checked on 2026-12-18: every glyph's outline and advance, the glyph order and the character map are
 the TTF's. Neither licence declares a Reserved Font Name, so a subset would be allowed too; the whole
-fonts are about 40 KB each.
+fonts are about 40 KB each. Sauuna's licence reserves its name, so its WOFF2 is the whole font, never a
+subset; made the same way (#73), it is byte for byte the WOFF2 the watch simulator embeds, 6,592 bytes.
+`docs/fonts/OFL-Sauuna.txt` is `resources/fonts/OFL-Sauuna.txt`, which `make check-page` holds it to.
