@@ -2,15 +2,19 @@
 """Capture every screen of the app, and lay them out on one sheet (make screens).
 
     tools/make-screens.py <product> <out.png> [--gallery] [--screen <out.webp>]
+    tools/make-screens.py <product> --edition premium --gallery
     tools/make-screens.py --check-ghg
 
-Builds capture.jungle's app, which poses the screens one after another, and runs it in the Connect
-IQ simulator inside the family's tester image (the one CI pins), through garmin-graphics-generator's
+Builds the edition's capture build, which poses its screens one after another, and runs it in the
+Connect IQ simulator inside the family's tester image (the one CI pins), through garmin-graphics-generator's
 shots command: no simulator on the desktop. Needs Docker, and garmin-graphics-generator and Pillow in
 the Python that runs it. The poses are fixed, so two captures of one build show the same screens.
+Lite's (capture.jungle, the default) poses every screen Lite has, and lays them out on one sheet,
+<out.png>; Premium's (--edition premium, capture-premium.jungle) poses only the five its store images
+show, and writes no sheet.
 
---gallery also writes, from the same capture, Lite's store gallery and hero (EDITIONS) and the GitHub
-Pages site's pictures (docs/graphics.md):
+--gallery also writes, from the same capture, the edition's store gallery and hero (EDITIONS), and,
+from Lite's, the GitHub Pages site's pictures (docs/graphics.md):
 
   store/lite/graphics/Sauna1.png .. 5.png   the gallery's poses as watch renders, 200 px wide
   store/lite/graphics/SaunaCapture.png      the SCREEN pose's raw screen, nothing composited
@@ -23,7 +27,11 @@ Pages site's pictures (docs/graphics.md):
   docs/images/SaunaCapture.webp             the raw screen, the same
   docs/images/preview.jpg                   the link preview, 1200 x 630: the PREVIEW poses
 
---screen writes the SCREEN pose's raw screen as a lossless WebP, for the site (the MIP watch's).
+and from Premium's the same four store images in store/premium/graphics, named SaunaPremium1.png to
+5.png, SaunaPremiumCapture.png, SaunaPremiumHero.png and SaunaPremiumHero-small.png, as the family
+names a Premium edition's.
+
+--screen writes Lite's SCREEN pose's raw screen as a lossless WebP, for the site (the MIP watch's).
 
 The heroes are the family's hero generator's, ghg (wkusnierczyk/garmin-hero-generator): a picture of
 watches with blank screens, each filled with a raw screen by perspective warp. It is pinned, with the
@@ -48,16 +56,22 @@ COLUMNS, GAP, GROUND = 5, 12, (32, 32, 32)
 # Each pose is held for 4 s: a frame every 2 s misses none.
 INTERVAL, SPARE = 2, 1.35
 
-# Each edition's store images: the directory under store/, the name its files start with, and
-# Capture.mc's poses, as Poses.acts numbers them, for the gallery in its order and for the hero's
-# watches from left to right. A buyer sees the two modes, a program, a session under way (the hero's
-# centre), the pause menu and the summary.
+# Each edition's store images, in the directory of its name under store/: the name its files start
+# with, the jungle of its capture build, and Capture.mc's poses, as that build's Poses.acts numbers
+# them, for the gallery in its order, for the hero's watches from left to right, and the one shown raw
+# (the gallery's third, a session under way, which is the hero's centre). A buyer of Lite sees the two
+# modes, a program, a session under way, the pause menu and the summary. One of Premium sees what Lite
+# has not, on one of Premium's own programs: the list of eight of the ten, a program, a session under
+# way, the program complete with Save and Discard, and the summary saved, with both strips.
 EDITIONS = {
-    'lite': {'app': 'Sauna', 'gallery': (0, 2, 5, 10, 12), 'hero': (0, 2, 5, 10, 12)},
+    'lite': {'app': 'Sauna', 'jungle': 'capture.jungle',
+             'gallery': (0, 2, 5, 10, 12), 'hero': (0, 2, 5, 10, 12), 'screen': 5},
+    'premium': {'app': 'SaunaPremium', 'jungle': 'capture-premium.jungle',
+                'gallery': (0, 1, 2, 3, 4), 'hero': (0, 1, 2, 3, 4), 'screen': 2},
 }
-# The screen the store and the site show raw, and the link preview's three watches. The site shows
-# Lite's pictures.
-SCREEN = 5
+# The screen the site shows raw, on the MIP watch too, and the link preview's three watches. The site
+# shows Lite's pictures.
+SCREEN = EDITIONS['lite']['screen']
 PREVIEW = (2, 5, 12)
 SITE = os.path.join(ROOT, 'docs', 'images')
 SITE_EDITION = 'lite'
@@ -152,9 +166,9 @@ def write_store(edition, screens, watches):
         path = os.path.join(store, f'{app}{index}.png')
         image.save(path, optimize=True)
         print(f'  wrote {os.path.relpath(path, ROOT)}: pose {pose}, {GALLERY_WIDTH} x {height}')
-    path = os.path.join(store, f'{app}Capture.png')
-    screens[SCREEN].save(path, optimize=True)
-    print(f'  wrote {os.path.relpath(path, ROOT)}: pose {SCREEN}')
+    path, pose = os.path.join(store, f'{app}Capture.png'), EDITIONS[edition]['screen']
+    screens[pose].save(path, optimize=True)
+    print(f'  wrote {os.path.relpath(path, ROOT)}: pose {pose}')
 
 
 def write_site(screens, watches):
@@ -187,18 +201,27 @@ def write_site(screens, watches):
     print(f'  wrote {os.path.relpath(path, ROOT)}: poses {", ".join(map(str, PREVIEW))}')
 
 
-def main(product, out, gallery=False, screen=None):
-    from PIL import Image, ImageDraw
+def posed(edition):
+    """How many poses the edition's capture build has: Capture.mc's COUNT, the one its jungle keeps."""
+    source = open(os.path.join(ROOT, 'capture', 'Capture.mc'), encoding='utf-8').read()
+    found = re.findall(r'\((:\w+)\)\s+const COUNT = (\d+);', source)
+    counts = {mark.lstrip(':'): int(count) for mark, count in found}
+    if edition not in counts:
+        raise SystemExit(f'capture/Capture.mc has no ({edition}) COUNT')
+    return counts[edition]
+
+
+def main(product, out, edition='lite', gallery=False, screen=None):
+    from PIL import Image
     from garmin_graphics_generator.cli import main as generator
 
     if gallery:
         check_ghg()
-    source = open('capture/Capture.mc', encoding='utf-8').read()
-    poses = int(re.search(r'const COUNT = (\d+);', source).group(1))
+    poses = posed(edition)
     with tempfile.TemporaryDirectory() as work:
         sys.argv = ['garmin-graphics-generator', 'shots', '-d', product, '-o', work,
                     '-n', str(int(poses * 4 / INTERVAL * SPARE)), '-i', str(INTERVAL), '--settle', '1',
-                    '--jungle', 'monkey.jungle;capture.jungle', '--image', IMAGE, '--platform', 'linux/amd64',
+                    '--jungle', f'monkey.jungle;{EDITIONS[edition]["jungle"]}', '--image', IMAGE, '--platform', 'linux/amd64',
                     '--timezone', 'UTC', '-q']
         status = generator()
         if status:
@@ -218,6 +241,22 @@ def main(product, out, gallery=False, screen=None):
     if len(frames) != poses:
         print(f'{len(frames)} different screens captured, not the {poses} posed', file=sys.stderr)
         return 1
+    if out:
+        write_sheet(frames, out)
+    if gallery:
+        write_store(edition, frames, watches)
+        if edition == SITE_EDITION:
+            write_site(frames, watches)
+    if screen:
+        os.makedirs(os.path.dirname(screen) or '.', exist_ok=True)
+        webp(frames[SCREEN], screen)
+    return 0
+
+
+def write_sheet(frames, out):
+    """Every pose's screen, round, in rows of COLUMNS, on GROUND."""
+    from PIL import Image, ImageDraw
+    poses = len(frames)
     side = frames[0].width
     mask = Image.new('L', (side * 4, side * 4))
     ImageDraw.Draw(mask).ellipse((0, 0, side * 4 - 1, side * 4 - 1), fill=255)
@@ -229,13 +268,6 @@ def main(product, out, gallery=False, screen=None):
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     sheet.save(out, optimize=True)
     print(f'  wrote {out}: {poses} screens of {side} x {side}')
-    if gallery:
-        write_store('lite', frames, watches)
-        write_site(frames, watches)
-    if screen:
-        os.makedirs(os.path.dirname(screen) or '.', exist_ok=True)
-        webp(frames[SCREEN], screen)
-    return 0
 
 
 if __name__ == '__main__':
@@ -246,6 +278,13 @@ if __name__ == '__main__':
         sys.exit()
     gallery = '--gallery' in args
     args = [a for a in args if a != '--gallery']
+    edition = 'lite'
+    if '--edition' in args:
+        at = args.index('--edition')
+        edition = args[at + 1] if at + 1 < len(args) else None
+        args = args[:at] + args[at + 2:]
+        if edition not in EDITIONS:
+            args = []
     screen = None
     if '--screen' in args:
         at = args.index('--screen')
@@ -253,6 +292,8 @@ if __name__ == '__main__':
         args = args[:at] + args[at + 2:]
         if not screen:
             args = []
-    if len(args) != 2:
+    # Lite's writes its sheet; Premium's has none, so takes only its store images, and Lite's screen.
+    wanted = 2 if edition == 'lite' else 1
+    if len(args) != wanted or edition != 'lite' and (not gallery or screen):
         sys.exit(__doc__.split('\n\n')[1].strip())
-    sys.exit(main(*args, gallery=gallery, screen=screen))
+    sys.exit(main(args[0], args[1] if len(args) > 1 else None, edition=edition, gallery=gallery, screen=screen))

@@ -483,12 +483,14 @@ check-golden:
 # command and the renderer's own check run in GRAPHICS_PYTHON, so that one Pillow draws
 # everything: the check compares pixels.
 #
-# Every build, every time: the development build's icons are the inverse (black waves on an orange
-# disc), drawn by the same file's render_dev into dev/resources-icon-<size>/ and mapped from
-# dev.jungle, which only the development build reads (and so Sauna Beta, which is that build). No
-# fallback icon for it: every product is mapped. Sauna Demo's are the same drawing, by render_demo
-# into demo/resources-icon-<size>/, mapped from demo.jungle alone. docs/graphics.md's table serves both builds, as
-# their products are the same (make check-manifests): the public call writes it, and both check it.
+# Every build, every time. Premium's icons are Lite's with the family's gold star, drawn by the same
+# file's render_premium into premium/resources-icon-<size>/ and mapped from premium.jungle, which only
+# Premium reads. The development build's are the inverse (black waves on an orange disc), drawn by
+# render_dev into dev/resources-icon-<size>/ and mapped from dev.jungle, which only the development
+# build reads (and so Sauna Beta, which is that build). No fallback icon for either: every product is
+# mapped. Sauna Demo's are the development build's drawing, by render_demo into
+# demo/resources-icon-<size>/, mapped from demo.jungle alone. docs/graphics.md's table serves every
+# build, as their products are the same (make check-manifests): Lite's call writes it, and all check it.
 #
 # The same waves are the watch app's heat icon (source/Icons.mc, HEAT_SIGN), which the renderer
 # writes from its geometry and its check holds to it, so the in-app icon cannot drift from the
@@ -501,6 +503,7 @@ GRAPHICS_TOOL_VERSION := 0.8.1
 ICONS_TOOL = "$(GRAPHICS_PYTHON)" -c 'import sys; from garmin_graphics_generator.cli import main; \
   sys.argv[0] = "garmin-graphics-generator"; sys.exit(main())'
 ICONS_README := --readme docs/graphics.md --readme-anchor 'Each supported product is mapped to the icon its device asks for'
+PREMIUM_ICONS := --manifest manifest-premium.xml --jungle premium.jungle --icon-root premium --no-fallback-icon
 DEV_ICONS := --manifest manifest-dev.xml --jungle dev.jungle --icon-root dev --no-fallback-icon
 DEMO_ICONS := --manifest manifest-demo.xml --jungle demo.jungle --icon-root demo --no-fallback-icon
 
@@ -518,11 +521,13 @@ check-garmin-graphics-generator:
 	$(require_graphics_tool)
 	@echo "garmin-graphics-generator is installed for $(GRAPHICS_PYTHON)."
 
-## Regenerate the launcher icons of the builds, Sauna Demo's too, their mappings in monkey.jungle, dev.jungle and demo.jungle, docs/graphics.md's table, the covers, the site's icons and the in-app heat icon [GRAPHICS_PYTHON]
+## Regenerate the launcher icons of the builds, Premium's and Sauna Demo's too, their mappings in monkey.jungle, premium.jungle, dev.jungle and demo.jungle, docs/graphics.md's table, the covers, the site's icons and the in-app heat icon [GRAPHICS_PYTHON]
 icons:
 	$(require_graphics_tool)
 	@echo "Generating the launcher icons..."
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README)
+	@echo "Generating Premium's launcher icons..."
+	@$(ICONS_TOOL) icons -R tools/launcher_icon.py:render_premium $(PREMIUM_ICONS)
 	@echo "Generating the development build's launcher icons..."
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py:render_dev $(DEV_ICONS)
 	@echo "Generating Sauna Demo's launcher icons..."
@@ -532,11 +537,13 @@ icons:
 	@echo "Writing the in-app heat icon..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py sign
 
-## Check the builds' launcher icons, Sauna Demo's too, their mappings, and their pixels, the covers' and the site's icons' against the renderer, and the in-app heat icon against its geometry [GRAPHICS_PYTHON]
+## Check the builds' launcher icons, Premium's and Sauna Demo's too, their mappings, and their pixels, the covers' and the site's icons' against the renderer, and the in-app heat icon against its geometry [GRAPHICS_PYTHON]
 check-icons:
 	$(require_graphics_tool)
 	@echo "Checking the launcher icons..."
 	@$(ICONS_TOOL) icons $(ICONS_README) --check
+	@echo "Checking Premium's launcher icons..."
+	@$(ICONS_TOOL) icons $(PREMIUM_ICONS) $(ICONS_README) --check
 	@echo "Checking the development build's launcher icons..."
 	@$(ICONS_TOOL) icons $(DEV_ICONS) $(ICONS_README) --check
 	@echo "Checking Sauna Demo's launcher icons..."
@@ -568,13 +575,15 @@ check-ghg:
 
 # The app's own screens, posed by capture/ and captured in the tester image, so nothing opens on
 # the desktop. The AMOLED capture also gives Lite's store gallery and hero, the hero's smaller copy
-# for the README and the site's pictures, the MIP one the site's MIP screen (docs/graphics.md). Rerun
-# it whenever what a screen draws changes: no check can tell.
-## Capture every screen on one AMOLED and one MIP watch into docs/images, with Lite's store gallery and hero and the site's pictures (needs Docker and uv) [GRAPHICS_PYTHON]
+# for the README and the site's pictures, the MIP one the site's MIP screen, and a third, of Premium's
+# capture build (capture-premium.jungle) on the AMOLED watch, Premium's store gallery and hero
+# (docs/graphics.md). Rerun it whenever what a screen draws changes: no check can tell.
+## Capture every screen on one AMOLED and one MIP watch into docs/images, with both store editions' galleries and heroes and the site's pictures (needs Docker and uv) [GRAPHICS_PYTHON]
 screens:
 	$(require_graphics_tool)
 	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm docs/images/screens-amoled.png --gallery
 	@"$(GRAPHICS_PYTHON)" tools/make-screens.py fenix7x docs/images/screens-mip.png --screen docs/images/SaunaCaptureMip.webp
+	@"$(GRAPHICS_PYTHON)" tools/make-screens.py epix2pro47mm --edition premium --gallery
 
 ## Check that the three manifests carry their pinned ids, none the beta's, and agree on everything else
 check-manifests:

@@ -150,19 +150,22 @@ premium_settings = [s for key, s in settings(open(PREMIUM_SETTINGS, encoding='ut
 demo_settings = [s for _, s in settings(open(DEMO_SETTINGS, encoding='utf-8').read())]
 ok(premium_settings == demo_settings, f"{DEMO_SETTINGS} must be {PREMIUM_SETTINGS} less {' and '.join(NOT_IN_DEMO)}")
 
-# The capture build's (capture.jungle) has an entry and an id of its own, and is in no store. It is
-# a Lite build, so it asks for exactly Lite's permissions: checked before shared() drops the
-# recording's, which would otherwise let it gain them unnoticed.
-capture_text = open('manifest-capture.xml', encoding='utf-8').read()
-asked, want = re.findall(r'<iq:uses-permission\s+id="([^"]+)"', capture_text), PERMISSIONS[LITE]
-ok(asked == want, f"manifest-capture.xml must ask for exactly Lite's {want}" + ('' if asked == want else f", not {asked}"))
-capture = re.sub(r'entry="CaptureApp"', 'entry="App"', shared(capture_text))
-CAPTURE_ID = '00000000-0000-4000-8000-000000000001'
-ok(application_id(capture_text) == CAPTURE_ID,
-   f'manifest-capture.xml must carry its pinned application id {CAPTURE_ID}')
-named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open('capture.jungle', encoding='utf-8').read(), re.M)
-ok(named == ['manifest-capture.xml'], 'capture.jungle must name manifest-capture.xml')
-ok(capture == lite, 'manifest-capture.xml must match manifest.xml in everything but id, version and entry')
+# The capture builds' (capture.jungle, Lite's, and capture-premium.jungle, Premium's) have an entry
+# and ids of their own, and are in no store. Each asks for exactly its edition's permissions: checked
+# before shared() drops the recording's, which would otherwise let Lite's gain them unnoticed.
+CAPTURES = {
+    'capture.jungle': ('manifest-capture.xml', LITE, '00000000-0000-4000-8000-000000000001'),
+    'capture-premium.jungle': ('manifest-capture-premium.xml', PREMIUM, '00000000-0000-4000-8000-000000000002'),
+}
+for jungle, (path, edition, capture_id) in CAPTURES.items():
+    capture_text = open(path, encoding='utf-8').read()
+    asked, want = re.findall(r'<iq:uses-permission\s+id="([^"]+)"', capture_text), PERMISSIONS[edition]
+    ok(asked == want, f"{path} must ask for exactly {edition}'s {want}" + ('' if asked == want else f", not {asked}"))
+    ok(application_id(capture_text) == capture_id, f'{path} must carry its pinned application id {capture_id}')
+    named = re.findall(r'^\s*project\.manifest\s*=\s*(\S+)', open(jungle, encoding='utf-8').read(), re.M)
+    ok(named == [path], f'{jungle} must name {path}')
+    capture = re.sub(r'entry="CaptureApp"', 'entry="App"', shared(capture_text))
+    ok(capture == shared(texts[edition]), f'{path} must match {edition} in everything but id, version and entry')
 
 # Every manifest here, not only the pinned ones: a new one with the beta id would build the beta.
 if beta_id is None:
