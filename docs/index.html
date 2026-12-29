@@ -156,6 +156,7 @@ h1 {
 }
 .btn small { font: 400 13px/1.2 var(--sans); letter-spacing: 0; opacity: .85; }
 .btn-primary { background: var(--rain); border-color: var(--rain); color: var(--on-rain); }
+.btn-primary small { opacity: 1; }     /* white on Daylight's orange has no contrast to spare */
 .btn-ghost { background: var(--bg); color: var(--ink); }
 .btn-soon { cursor: default; }
 a.btn:hover { text-decoration: none; border-color: var(--rain); }
@@ -400,16 +401,21 @@ footer a:hover { color: var(--rain); }
 /* The sauna photo behind the hero (the owner, 2026-12-29), images/sauna.webp: a picture made for the
    app with an image model (docs/graphics.md). Decorative, a background, so not announced. Under a veil
    of the page's own ground, denser by the text and at the foot, where the hero meets the menu. The
-   veils are measured: the text keeps 4.5:1 against the rendered pixels behind it, in both themes and
-   at every width, so the light theme's are denser than the owner's first ones, and below 1100 px,
-   where the text reaches further across, the veil by it does too. On a phone, where the text runs
-   over the photo's top, the veil is densest there. Without the file the veil alone is drawn. */
+   veils are measured: the text keeps 4.5:1 against the rendered pixels behind it, the watch's glow
+   included, in both themes and from 320 to 2560 px, so the light theme's are denser than the owner's
+   first ones, and below 1100 px, where the text reaches further across, the veil by it does too. The
+   shares of the width cannot follow the text on a wide window, where it stays in the centred column,
+   so a second veil, the first layer, is set to the column: whole to the end of the small label, gone
+   before the watch. On a phone, where the text runs over the photo's top, the veil is densest there.
+   Without the file the veil alone is drawn. */
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) var(--veil-top), transparent) 0 55%, var(--bg) 100%),
+  --column: calc(max(0px, 50% - var(--wrap) / 2) + var(--gutter));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) var(--veil-column), transparent) 0 calc(var(--column) + 320px), transparent calc(var(--column) + 490px)),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) var(--veil-top), transparent) 0 55%, var(--bg) 100%),
     linear-gradient(90deg, color-mix(in srgb, var(--bg) var(--veil-text), transparent) 0 var(--veil-to), transparent var(--clear-at)),
     url(images/sauna.webp) 50% 62% / cover; }
-:root { --veil-top: 12%; --veil-text: 84%; --veil-phone: 82%; --veil-to: 30%; --clear-at: 72%; }
-:root[data-theme="light"] { --veil-top: 56%; --veil-text: 96%; --veil-phone: 95%; }
+:root { --veil-top: 12%; --veil-text: 84%; --veil-column: 20%; --veil-phone: 82%; --veil-to: 30%; --clear-at: 72%; }
+:root[data-theme="light"] { --veil-top: 56%; --veil-text: 96%; --veil-column: 80%; --veil-phone: 95%; }
 @media (max-width: 1099px) { :root { --veil-to: 62%; --clear-at: 92%; } }
 @media (max-width: 819px) { .hero::before { background:
     linear-gradient(180deg, color-mix(in srgb, var(--bg) var(--veil-phone), transparent) 0 38%, color-mix(in srgb, var(--bg) 40%, transparent) 60%, var(--bg) 100%),
@@ -434,9 +440,10 @@ footer a:hover { color: var(--rain); }
       <a class="btn btn-ghost" href="https://apps.garmin.com/apps/4470f0ab-9ab1-4d97-b2ce-70fb0e655f50">Sauna Demo <small>Free on Connect IQ</small></a>
       <a class="btn btn-ghost try-link" href="#try">Try it here <small>a watch on this page</small></a>
     </div>
+  <!-- Shown by the script that runs them, as Start again and the light/dark switch are. -->
   <div class="rain-controls">
-    <button class="chip" id="pace" type="button" aria-pressed="false" title="Run the session in real time, one step a second, as the watch counts it">Watch pace</button>
-    <button class="chip" id="toggle" type="button">Pause</button>
+    <button class="chip" id="pace" type="button" hidden aria-pressed="false" title="Run the session in real time, one step a second, as the watch counts it">Watch pace</button>
+    <button class="chip" id="toggle" type="button" hidden>Pause</button>
   </div>
 </header>
 
@@ -489,7 +496,7 @@ footer a:hover { color: var(--rain); }
     <h2 id="try-h">Press the buttons</h2>
     <p class="section-lede">Explore the app in the simulator with a made-up heart rate. Press the buttons, or use the keys once it has focus: <kbd>↑</kbd> and <kbd>↓</kbd> for UP and DOWN, <kbd>Enter</kbd> for START, <kbd>Esc</kbd> for BACK. Hold UP for a second before a session for the settings.</p>
     <form id="try-sim" aria-label="A Sauna watch to try"><p class="note">The watch needs JavaScript.</p></form>
-    <p class="try-reset"><button class="chip" id="try-reset" type="button">Start again</button></p>
+    <p class="try-reset"><button class="chip" id="try-reset" type="button" hidden>Start again</button></p>
   </div>
 </section>
 
@@ -512,6 +519,7 @@ footer a:hover { color: var(--rain); }
             <li><strong>Warn at:</strong> zone 5, your maximum heart rate, or off</li>
             <li><strong>Font:</strong> Sauuna or Barlow</li>
           </ul>
+          <!-- STORE LINKS: Sauna Lite is not listed yet. The release PR replaces this span with its link. -->
           <span class="btn btn-ghost btn-soon">Soon on Connect IQ <small>free</small></span>
         </div>
       </article>
@@ -529,6 +537,7 @@ footer a:hover { color: var(--rain); }
             <li><b>Custom warning level</b><span>A heart rate of your choosing, beside zone 5 and the maximum.</span></li>
             <li><b>Zones in the summary</b><span>The time in each zone, a timeline of them, or both.<br><i class="sw" style="background:var(--z1)"></i> <i class="sw" style="background:var(--z2)"></i> <i class="sw" style="background:var(--z3)"></i> <i class="sw" style="background:var(--z4)"></i> <i class="sw" style="background:var(--z5)"></i></span></li>
           </ul>
+          <!-- STORE LINKS: Sauna Premium is not listed yet. The release PR replaces this span with its link. -->
           <span class="btn btn-primary btn-soon">Soon on Connect IQ <small>paid</small></span>
         </div>
       </article>
@@ -574,11 +583,11 @@ footer a:hover { color: var(--rain); }
 <section id="data" aria-labelledby="data-h">
   <div class="wrap">
     <p class="kicker">Privacy</p>
-    <h2 id="data-h">On the watch, and nowhere else</h2>
+    <h2 id="data-h">The apps send nothing</h2>
     <p class="section-lede">None of the three apps sends anything anywhere, or needs an account beyond your Garmin account. Each keeps your settings on the watch. <br>Read the <a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/docs/privacy.md">privacy policy</a>.</p>
     <ul class="reads">
       <li><b>Sauna Lite</b><span>Reads your heart rate and your heart rate zones. It records nothing, and keeps nothing of a session once you leave its summary. Its Sensor permission allows access to the temperature inside the watch, which Sauna Lite does not use.</span></li>
-      <li><b>Sauna Premium</b><span>Reads your heart rate, your zones and the temperature inside the watch. A session you save becomes a Garmin activity on your watch, with your heart rate, the phases and their laps, the watch's temperature and the session's settings; location is not stored. Your watch syncs the activity to Garmin Connect like any other, if you use Connect; delete it on the watch or there.</span></li>
+      <li><b>Sauna Premium</b><span>Reads your heart rate, your zones and the temperature inside the watch. A session you save, or one the app closes on, becomes a Garmin activity on your watch, with your heart rate, the phases and their laps, the watch's temperature and the session's settings; location is not stored. Your watch syncs the activity to Garmin Connect like any other, if you use Connect; delete it on the watch or there.</span></li>
       <li><b>Sauna Demo</b><span>Reads no sensors and asks for no permissions. The heart rate is made-up, and nothing is recorded.</span></li>
     </ul>
     <p class="note">Sauna is not a medical device. It is for wellness, and Sauna Premium for keeping a log too.</p>
@@ -604,7 +613,7 @@ footer a:hover { color: var(--rain); }
 
 <footer>
   <div class="wrap">
-    <span><a href="https://github.com/wkusnierczyk/garmin-sauna-app">wkusnierczyk/garmin-sauna-app</a> on GitHub · <a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/LICENSE">MIT License</a></span>
+    <span><a href="https://github.com/wkusnierczyk/garmin-sauna-app">wkusnierczyk/garmin-sauna-app</a> on GitHub · <a href="https://github.com/wkusnierczyk/garmin-sauna-app/blob/main/LICENSE">MIT License</a>, except the Sauuna logo, copyright 2026 Wacław Kuśnierczyk, all rights reserved</span>
     <span>Set in Sauuna, Barlow Semi Condensed and Inconsolata, SIL Open Font License (<a href="fonts/OFL-Sauuna.txt">Sauuna</a>, <a href="fonts/OFL-BarlowSemiCondensed.txt">Barlow</a>, <a href="fonts/OFL-Inconsolata.txt">Inconsolata</a>) · one of a <a href="https://github.com/wkusnierczyk/garmin-apps">collection of Garmin watch faces and apps</a></span>
   </div>
 </footer>
@@ -638,7 +647,7 @@ footer a:hover { color: var(--rain); }
   let w = 0, h = 0, dpr = 1, side = 0, wx = 0, wy = 0, heroDone = 0;
   // Nothing ticks before boot(), and the reduced-motion state is read before any callback is
   // registered: the observer and visibilitychange call sync() at once, and boot() may wait (a font).
-  let timer = null, userPaused = reduce.matches, visible = true, lastW = -1, booted = false;
+  let timer = null, userPaused = reduce.matches, visible = true, lastW = -1, lastH = -1, booted = false;
   // The session, 5 minutes into the first sauna step, on the timer's page.
   function startHeroSession() {
     const S = hero.S;
@@ -668,7 +677,7 @@ footer a:hover { color: var(--rain); }
       side = Math.max(1, Math.min(w - 64, 340));
       wx = (w - side) / 2; wy = floor - side - 28;
     }
-    lastW = w;
+    lastW = w; lastH = h;
   }
 
   function rgba(hex, a) {
@@ -738,8 +747,11 @@ footer a:hover { color: var(--rain); }
   addEventListener("resize", () => {
     clearTimeout(rt);
     rt = setTimeout(() => {
-      // Only a width change re-lays the grid; a phone's toolbar moving the height does not.
-      if (booted && Math.round(canvas.getBoundingClientRect().width) !== lastW) { layout(); draw(); }
+      // Laid out again when the hero's own size changes, in either direction: the window's height sets
+      // the hero's (92svh). A phone's toolbar does not: svh is the height with the toolbar shown.
+      if (!booted) return;
+      const r = canvas.getBoundingClientRect();
+      if (Math.round(r.width) !== lastW || Math.round(r.height) !== lastH) { layout(); draw(); }
     }, 150);
   });
 
@@ -752,6 +764,7 @@ footer a:hover { color: var(--rain); }
     // asked; a press made before boot() is kept.
     draw();
     sync();
+    toggle.hidden = paceBtn.hidden = false;
   }
   const faces = ['20px "Sauuna"', '20px "Barlow Semi Condensed"', '20px "Inconsolata"'];
   (document.fonts && document.fonts.load ? Promise.all(faces.map(f => document.fonts.load(f))) : Promise.resolve())
@@ -777,6 +790,7 @@ footer a:hover { color: var(--rain); }
     seed: { edition: "lite", speed: "10", layout: "large", noticed: false, font: "sauuna" },
   });
   sim.watch.tabIndex = 0;
+  sim.watch.setAttribute("role", "group");
   sim.watch.setAttribute("aria-label", "The watch: its five buttons are around it; with focus here, the arrow keys, Enter and Esc press them");
   new IntersectionObserver(es => { visible = es[0].isIntersecting; resume(); }).observe(sim.watch);
   document.addEventListener("visibilitychange", resume);
@@ -787,7 +801,7 @@ footer a:hover { color: var(--rain); }
   }
   again();
   const reset = document.getElementById("try-reset");
-  if (reset) reset.addEventListener("click", again);
+  if (reset) { reset.addEventListener("click", again); reset.hidden = false; }
 })();
 </script>
 <script>
