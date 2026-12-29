@@ -19,7 +19,7 @@ A Garmin watch app for sauna, cold plunge and contrast sessions: it times your p
 
 **[Try it on its product page](https://wkusnierczyk.github.io/garmin-sauna-app/)**: the app's screens, its editions, and the watches it runs on.
 
-## What 0.1.0 does
+## What Sauna does
 
 The watch app works on its own. *Tracker* times sauna, cold and rest phases as you mark them; *Program* takes you through a built-in plan step by step, with a vibration at each change. The time and the heart rate are large, one above the other, with the zone in colour and a ring that shows it over the step. A heart rate warning, at a level you choose, vibrates and flashes the screen; a summary ends the session; before the first session on the wrist, the app says what temperature Garmin rates the watch for, and a chest strap can stand in for the watch. It is a wellness tool, not a medical device.
 
@@ -41,13 +41,13 @@ Plans, not promises ([the design](design/design.md)):
 You need [Git LFS](https://git-lfs.com/), installed before cloning, the [Connect IQ SDK](https://developer.garmin.com/connect-iq/sdk/) with the devices' definitions, a developer key (`DEV_KEY`, by default `../garmin-keys/developer_key`) and, to install on a watch, `libmtp` (`brew install libmtp`). The rest: [Development](docs/development.md).
 
 ```bash
-make build                                  # the development build, for the epix Pro (Gen 2) 47 mm
-make run EDITION=lite DEV_KEY=<key>         # Sauna, in the simulator
-make sideload EDITION=premium DEV_KEY=<key> # Sauna Premium, on the watch connected by USB
-make sideload DEMO=1 DEV_KEY=<key>          # Sauna Demo, the same way
-make test                                   # the unit tests, in the simulator
-make check                                  # the consistency checks that need only Python
-make help                                   # every target and variable
+make build                                         # the development build, for the epix Pro (Gen 2) 47 mm
+make run EDITION=lite DEV_KEY=/path/to/key         # Sauna, in the simulator
+make sideload EDITION=premium DEV_KEY=/path/to/key # Sauna Premium, on the watch connected by USB
+make sideload DEMO=1 DEV_KEY=/path/to/key          # Sauna Demo, the same way
+make test                                          # the unit tests, in the simulator
+make check                                         # the consistency checks, no SDK needed
+make help                                          # every target and variable
 ```
 
 ## Links

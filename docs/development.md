@@ -20,12 +20,15 @@ make programs                    # the watch's programs, from programs/*.json
 make golden                      # the tests' expected values, from the watch simulator's page
 make logo                        # the logo's bitmaps, from design/logo/ (Pillow, rsvg-convert)
 make screens                     # every screen, the store gallery and hero, the site's pictures (Docker, uv)
-make check                       # the consistency checks that need only Python
+make check                       # the consistency checks, no SDK needed
 make check-store                 # nothing of the development build is in a store build
 ```
 
 Every build is signed. `DEV_KEY` defaults to `../garmin-keys/developer_key`, beside the checkout; the
 SDK's documentation says how to make one. The key never enters the repository.
+
+`make check` needs no SDK, but Python 3, Perl and libarchive's `tar`: macOS's own, or `bsdtar` on
+Linux (`libarchive-tools`), since the made-up bundles of `make test-dev-leak` are 7-zip archives.
 
 ## Four builds
 
